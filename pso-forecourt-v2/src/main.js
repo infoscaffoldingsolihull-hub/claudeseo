@@ -18,6 +18,8 @@ import { createTitle } from './ui/title.js';
 import { installPlayer, installInteraction } from './player/player.js';
 import { installGround } from './world/ground.js';
 import { INSTALLERS } from './install.js';
+import { createScreens } from './digital/screens.js';
+import { createOrderBook } from './sim/orders.js';
 
 const LITE = typeof __LITE__ !== 'undefined' && __LITE__;
 const params = new URLSearchParams(location.search);
@@ -66,6 +68,11 @@ async function boot() {
   for (const k of texKeys) steps.push([`Texture: ${k}`, () => TEX[k]()]);
   steps.push(['Material library', () => materials()]);
   steps.push(['Sky, weather and wind', () => { ctx.services.weather = createWeather(ctx); }]);
+  steps.push(['Screens and the order pipeline', () => {
+    ctx.screens = createScreens(ctx);
+    ctx.services.orders = createOrderBook({ now: () => ctx.time, emit: (n, o) => ctx.bus.emit(n, o) });
+    ctx.addSystem('orders', () => ctx.services.orders.tick(), { hz: 2 });
+  }]);
   steps.push(['Forecourt paving and the road', () => installGround(ctx)]);
   for (const [id, label, fn] of INSTALLERS) steps.push([label, async () => { const api = await guardAsync(id, () => fn(ctx)); if (api) ctx.services[id] = { ...(ctx.services[id] || {}), ...api }; }]);
   steps.push(['Player', () => { installPlayer(ctx, input); ctx.interaction = installInteraction(ctx, input, hud); }]);

@@ -1,0 +1,22 @@
+{
+  "_source": "Only items verified in src/data/capstone.json (report sections 1.3–1.6, 4.x) plus station notices. No invented real-world news.",
+  "updates": [
+    { "id": "outlets", "en": "3,663 PSO retail outlets nationwide", "ur": "ملک بھر میں 3,663 پی ایس او آؤٹ لیٹس", "attr": "PSO 9MFY26, via capstone report §1.3" },
+    { "id": "raast", "en": "Raast QR payments live at 102 PSO outlets", "ur": "102 آؤٹ لیٹس پر راست کیو آر ادائیگی", "attr": "Capstone report §1.6" },
+    { "id": "ev", "en": "9 EV charging stations on the Karachi–Peshawar route", "ur": "کراچی تا پشاور 9 ای وی چارجنگ اسٹیشن", "attr": "Capstone report §1.6" },
+    { "id": "dualcard", "en": "Dual Interface cards rolled out nationwide", "ur": "ڈوئل انٹرفیس کارڈ ملک بھر میں", "attr": "Capstone report §1.6" },
+    { "id": "shopstop", "en": "18 Shop Stop outlets remodelled; VIBE format expanded", "ur": "18 شاپ اسٹاپ نئے انداز میں", "attr": "Capstone report §1.4" },
+    { "id": "capex", "en": "PKR 13 bn capital expenditure plan announced", "ur": "13 ارب روپے کا سرمایہ کاری منصوبہ", "attr": "Capstone report §1.4" },
+    { "id": "solar", "en": "Solar target: about 1.5 MW installed by end of FY26", "ur": "شمسی توانائی ہدف: تقریباً 1.5 میگاواٹ", "attr": "Capstone report §1.6" }
+  ],
+  "notices": [
+    { "id": "engine", "en": "Switch off your engine while fuelling", "ur": "فیول کے دوران انجن بند رکھیں" },
+    { "id": "phone", "en": "No mobile phone use at the pump", "ur": "پمپ پر موبائل فون کا استعمال منع ہے" },
+    { "id": "smoke", "en": "No smoking or open flame on the forecourt", "ur": "تمباکو نوشی اور کھلی آگ منع ہے" },
+    { "id": "static", "en": "Touch the static pad before the nozzle", "ur": "نوزل سے پہلے اسٹیٹک پیڈ کو چھوئیں" },
+    { "id": "helmet", "en": "Riders: complimentary helmet visor cleaning at island M", "ur": "موٹر سائیکل سوار: ہیلمٹ وائزر کی مفت صفائی" },
+    { "id": "belt", "en": "Seat belt on, helmet on — every journey", "ur": "ہر سفر میں سیٹ بیلٹ اور ہیلمٹ" },
+    { "id": "density", "en": "Ask for a fuel density check — any time, free", "ur": "فیول ڈینسٹی چیک کسی بھی وقت مفت" },
+    { "id": "oneway", "en": "One-way circulation: follow the green lane lights", "ur": "یک طرفہ راستہ: سبز لائٹس کی پیروی کریں" }
+  ]
+}

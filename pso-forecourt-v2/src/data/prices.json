@@ -1,0 +1,13 @@
+{
+  "_note": "Indicative pylon prices for a student concept. OGRA notifies regulated fuel prices fortnightly (Hi-Octane is set by the oil marketing company). These values are plausible placeholders, NOT a live lookup: the build machine had no verified current price, so they must not be read as today's price.",
+  "label": "Indicative — OGRA-notified prices change fortnightly",
+  "lookupDate": "2026-12-04",
+  "lookupNote": "Illustrative values set on 2026-12-04; not verified against the current OGRA notification",
+  "currency": "PKR",
+  "unit": "per litre",
+  "grades": [
+    { "id": "premier", "name": "Premier Euro 5", "short": "PREMIER", "ur": "پریمیئر", "price": 265.6, "colour": "#00A65A" },
+    { "id": "hioctane", "name": "Hi-Octane Euro 5", "short": "HI-OCTANE", "ur": "ہائی آکٹین", "price": 299.9, "colour": "#12509E" },
+    { "id": "diesel", "name": "Hi-Cetane Diesel Euro 5", "short": "HI-CETANE DIESEL", "ur": "ہائی سیٹین ڈیزل", "price": 272.8, "colour": "#FFD520" }
+  ]
+}

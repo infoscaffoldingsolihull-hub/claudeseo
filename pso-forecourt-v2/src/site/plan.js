@@ -171,3 +171,16 @@ export function groundAt(x, z) {
 }
 
 export const inRect = (r, x, z, pad = 0) => x >= r.x0 - pad && x <= r.x1 + pad && z >= r.z0 - pad && z <= r.z1 + pad;
+
+/* ---------- digital anchors (built by the digital workstream at these spots) ---------- */
+// In-lane kiosks at car-window height on each island end, facing the lane (driver's window is on the right of a west-facing car = north side)
+export const IN_LANE_KIOSKS = [];
+for (const isl of ISLANDS) for (const side of [-1, 1]) IN_LANE_KIOSKS.push({ id: `k${isl.id}${side < 0 ? 'N' : 'S'}`, island: isl.id, x: -7.6, z: isl.z + side * 0.55, yaw: side < 0 ? Math.PI : 0, height: 1.25 });
+export const FREE_KIOSKS = [
+  { id: 'kf1', x: -6, z: -14.0, yaw: Math.PI }, { id: 'kf2', x: 6, z: -14.0, yaw: Math.PI }, { id: 'kf3', x: -16, z: -1.2, yaw: Math.PI },
+];
+export const DRIVE_THRU = { board: { x: 36, z: 8, yaw: -Math.PI / 2 }, speaker: { x: 35, z: 9.5 }, window: { x: 32.5, z: 15 } };
+export const QR_PANELS = ISLANDS.map((isl) => ({ id: `qr${isl.id}`, island: isl.id, x: 7.8, z: isl.z, yaw: 0 }));
+export const CANOPY_SCREENS = [{ id: 'cs-west', x: -30.2, y: 5.2, z: -30, yaw: -Math.PI / 2, w: 4, h: 2.2 }, { id: 'cs-east', x: 30.2, y: 5.2, z: -30, yaw: Math.PI / 2, w: 4, h: 2.2 }];
+export const SCREEN_WALL = { x: 0, y: 3.2, z: -0.6, w: 10, h: 2.6, panels: 5, yaw: Math.PI };
+export const PYLON = { x: 80, z: -60, h: 14 };
