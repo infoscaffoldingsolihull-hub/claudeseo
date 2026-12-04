@@ -220,7 +220,7 @@ export function buildIslands(ctx, parent) {
   }
   // extinguishers + stand at each island (by the column), plus spill bucket
   for (const k of kerbs) {
-    const xs = k.no === 'M' ? [-42] : k.no === 'S' ? [52] : [-1.6, 1.6];
+    const xs = k.no === 'M' ? [-46.2] : k.no === 'S' ? [52] : [-1.6, 1.6];
     for (const x of xs) {
       B.cyl(0.09, 0.09, 0.55, red, [x, KERB_H + 0.32, k.z]);
       B.cyl(0.03, 0.04, 0.08, M.black, [x, KERB_H + 0.64, k.z]);

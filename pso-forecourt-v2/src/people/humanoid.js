@@ -203,8 +203,8 @@ function buildBody(L, s) {
     if (st !== 'bald') {
       const g = new THREE.SphereGeometry(0.1, 18, 10, 0, Math.PI * 2, 0, st === 'crop' ? Math.PI * 0.42 : Math.PI * 0.5);
       g.scale(0.99, st === 'side' ? 1.18 : 1.1, 1.07); g.rotateX(-0.22); g.translate(0, 1.645, -0.008); add(g, hc, rigid(B.head));
-      const back = new THREE.SphereGeometry(0.098, 14, 8, Math.PI * 0.6, Math.PI * 0.8, Math.PI * 0.3, Math.PI * 0.35); back.translate(0, 1.63, -0.012); add(back, hc, rigid(B.head));
-    } else { const g = new THREE.SphereGeometry(0.096, 14, 6, Math.PI * 0.55, Math.PI * 0.9, Math.PI * 0.42, Math.PI * 0.18); g.translate(0, 1.63, -0.004); add(g, hc, rigid(B.head)); }
+      const back = new THREE.SphereGeometry(0.098, 14, 8, Math.PI * 1.1, Math.PI * 0.8, Math.PI * 0.3, Math.PI * 0.35); back.translate(0, 1.63, -0.012); add(back, hc, rigid(B.head));
+    } else { const g = new THREE.SphereGeometry(0.096, 14, 6, Math.PI * 0.9, Math.PI * 1.2, Math.PI * 0.42, Math.PI * 0.18); g.translate(0, 1.63, -0.004); add(g, hc, rigid(B.head)); }
     if (st === 'side') { const q = ell(0.06, 0.02, 0.05, 10, 6); q.translate(0.02, 1.74, 0.045); add(q, hc, rigid(B.head)); }
     if (st === 'long' || st === 'ponytail' || st === 'bun') {
       const fr = new THREE.SphereGeometry(0.104, 18, 8, -Math.PI * 0.15, Math.PI * 1.3, 0.25, 1.0); fr.scale(1, 1.12, 1.06); fr.rotateY(Math.PI); fr.translate(0, 1.64, -0.01); add(fr, hc, rigid(B.head));
@@ -217,8 +217,7 @@ function buildBody(L, s) {
   }
   if (L.beard !== 'none' && L.gender === 'm') {
     if (L.beard === 'full' || L.beard === 'trim') {
-      const g = new THREE.SphereGeometry(0.082 * L.jaw, 14, 8, -Math.PI * 0.1, Math.PI * 1.2, Math.PI * 0.42, Math.PI * 0.4); g.rotateY(-Math.PI * 0.6 + Math.PI * 0.5 + Math.PI); g.rotateY(Math.PI);
-      g.scale(1, L.beard === 'full' ? 1.25 : 1, 1.05); g.translate(0, 1.6, 0.02); add(g, hc, rigid(B.jaw));
+      const g = new THREE.SphereGeometry(0.082 * L.jaw, 14, 8, -Math.PI * 0.1, Math.PI * 1.2, Math.PI * 0.42, Math.PI * 0.4);       g.scale(1, L.beard === 'full' ? 1.25 : 1, 1.05); g.translate(0, 1.6, 0.02); add(g, hc, rigid(B.jaw));
     }
     const m = ell(0.028, 0.007, 0.012, 8, 6); m.translate(0, 1.592, 0.1); add(m, hc, rigid(B.head));
   }
@@ -232,7 +231,7 @@ function buildBody(L, s) {
     const g = new THREE.SphereGeometry(0.118, 20, 12, Math.PI * 0.68, Math.PI * 1.64, 0, Math.PI * 0.78); g.scale(1, 1.12, 1.1); g.translate(0, 1.64, -0.005); add(g, L.hijab, rigid(B.head));
     const c = lathe([[0.075, 1.57], [0.1, 1.5], [0.19 * bw, 1.42], [0.2 * bw, 1.34]], 18); c.scale(1.05, 1, 0.75); add(c, L.hijab, (x, y) => (y > 1.5 ? [[B.head, 0.6], [B.neck, 0.4]] : [[B.chest, 1]]));
   }
-  if (L.helmet) { const g = ell(0.13, 0.135, 0.142, 16, 10); g.translate(0, 1.65, 0); add(g, 0x22262c, rigid(B.head)); const v = new THREE.SphereGeometry(0.135, 14, 6, -0.9, 1.8, 1.1, 0.6); v.rotateY(Math.PI / 2 - Math.PI / 2); v.translate(0, 1.64, 0.01); add(v, 0x111418, rigid(B.head)); }
+  if (L.helmet) { const g = ell(0.13, 0.135, 0.142, 16, 10); g.translate(0, 1.65, 0); add(g, 0x22262c, rigid(B.head)); const v = new THREE.SphereGeometry(0.135, 14, 6, Math.PI / 2 - 0.9, 1.8, 1.1, 0.6); v.translate(0, 1.64, 0.01); add(v, 0x111418, rigid(B.head)); }
   // ---- arms
   const sleeveLong = L.sleeves === 'long' || outfit === 'abaya';
   for (const [sd, ua, fa, ha] of [[1, B.upperArmL, B.foreArmL, B.handL], [-1, B.upperArmR, B.foreArmR, B.handR]]) {
@@ -367,7 +366,7 @@ export function createHumanoid(opts = {}) {
   const applyLocal = () => {
     for (let i = 0; i < bones.length; i++) {
       const p = BONES[i][1];
-      if (p < 0) { bones[i].quaternion.copy(Qw[i]); continue; }
+      if (p < 0) { bones[i].quaternion.copy(Qw[i]); bones[i].position.copy(Pw[i]); continue; }
       _q2.copy(Qw[p]).invert().multiply(Qw[i]); bones[i].quaternion.copy(_q2);
     }
   };

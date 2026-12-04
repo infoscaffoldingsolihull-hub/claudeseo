@@ -76,7 +76,7 @@ function rayEnv(env, p, d) {
   const e = [d[0] / env.r[0], d[1] / env.r[1], d[2] / env.r[2]];
   const a = dot(e, e), b = dot(q, e), c = dot(q, q) - 1;
   const disc = b * b - a * c;
-  if (disc < 0) return 0.4;
+  if (disc < 0) return Math.max(0.4, len(sub(env.c, p)) * 0.8);
   const t = (-b + Math.sqrt(disc)) / a;
   return Math.max(0.4, t);
 }
@@ -147,7 +147,7 @@ function growBroadleaf(sp, r) {
 function fitAndRoots(sp, sk, r) {
   // scale so nothing exceeds the nominal crown radius / height (cards included)
   let maxR = 0, maxY = 0;
-  const cs = sp.card * 1.15;
+  const cs = (sp.card || 0.6) * 1.15;
   for (const b of sk.B) for (let i = 0; i < b.pts.length; i++) { const p = b.pts[i]; maxR = Math.max(maxR, Math.hypot(p[0], p[2]) + b.rad[i]); maxY = Math.max(maxY, p[1]); }
   for (const l of sk.L) { maxR = Math.max(maxR, Math.hypot(l.p[0], l.p[2]) + cs); maxY = Math.max(maxY, l.p[1] + cs * 0.8); }
   const sx = clamp((sp.R * 0.97) / maxR, 0.5, 1.3), sy = clamp((sp.H * 0.98) / maxY, 0.6, 1.4);
@@ -333,7 +333,7 @@ function emit(sp, sk, lod, rr) {
     if (l.h > lod.leafKeep) continue;
     cardO.phase = l.phase;
     const nCards = lod.id === 0 ? sp.cards || 2 : 1;
-    const size = (sp.card || 1) * lod.cardScale;
+    const size = (sp.card || 0.6) * lod.cardScale;
     const tile = l.flower ? sp.flower : sp.leaf;
     const hue = 0.9 + 0.2 * rr();
     const col = l.flower ? [1, 1, 1] : [tint[0] * hue, tint[1] * (0.95 + 0.1 * rr()), tint[2] * hue];

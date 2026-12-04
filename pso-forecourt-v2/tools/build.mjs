@@ -14,8 +14,19 @@ export function css() {
   return readdirSync(dir).filter((f) => f.endsWith('.css')).sort().map((f) => readFileSync(resolve(dir, f), 'utf8')).join('\n');
 }
 
+// STUB=vehicles,people builds with those installers replaced by no-ops (to test while an area is mid-work).
+const STUBS = (process.env.STUB || '').split(',').filter(Boolean);
+const stubPlugin = {
+  name: 'stub-installers',
+  setup(b) {
+    if (!STUBS.length) return;
+    const re = new RegExp(`^\\./(?:world/|)(?:${STUBS.join('|')})(?:/index)?\\.js$`);
+    b.onResolve({ filter: re }, (a) => (a.importer.endsWith('install.js') ? { path: a.path, namespace: 'stub' } : null));
+    b.onLoad({ filter: /.*/, namespace: 'stub' }, () => ({ contents: ['Forecourt', 'Buildings', 'Shaheen', 'EVHub', 'Flora', 'Park', 'Traffic', 'People', 'Digital', 'Vehicles', 'Audio', 'Exhibit'].map((n) => `export const install${n} = async () => ({});`).join('\n'), loader: 'js' }));
+  },
+};
 async function variant(lite) {
-  const res = await esbuild.build({
+  const res = await esbuild.build({ plugins: [stubPlugin],
     entryPoints: [resolve(ROOT, 'src/main.js')], bundle: true, format: 'iife', minify: true, write: false,
     target: ['chrome100', 'firefox110', 'safari16'], loader: LOADERS, legalComments: 'none',
     define: { __LITE__: String(lite), __BUILD__: JSON.stringify(new Date().toISOString().slice(0, 16)) },

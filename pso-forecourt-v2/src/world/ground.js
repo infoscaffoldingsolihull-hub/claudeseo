@@ -95,7 +95,7 @@ export function installGround(ctx) {
   dotInst.name = 'led-lane-dots'; grp.add(dotInst);
   ctx.services.laneDots = { mesh: dotInst, mat: dotMat, count: dots.length };
   // dots brighten at night; a pulse runs along when a gate recommends a lane
-  ctx.addSystem('lane-dots', (dt, t) => { dotMat.emissiveIntensity = 0.6 + U.uNight.value * 3.2 + Math.sin(t * 1.2) * 0.15; }, { hz: 10 });
+  ctx.addSystem('lane-dots', (dt, t) => { dotMat.emissiveIntensity = 0.9 + U.uNight.value * 0.5 + Math.sin(t * 1.2) * 0.08; }, { hz: 10 });
 
   // colliders: buildings handled by owners; site boundary walls except gates & park gate
   ctx.colliders.addBox(SITE.x0 - 1, SITE.z0, SITE.x0, SITE.z1, { tag: 'boundary' });

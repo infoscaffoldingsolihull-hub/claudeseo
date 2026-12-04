@@ -13,6 +13,7 @@ import { mulberry32, hashStr } from '../core/rng.js';
 
 export const SR = 32000;        // one-shots and loops
 export const MUSIC_SR = 22050;  // music instrument notes (content < 8 kHz)
+export const LOOP_SR = 24000;   // ambience loops and long beds (memory)
 
 // ------------------------------------------------------------------ DSP kit
 const TAB_N = 4096;
@@ -100,6 +101,13 @@ export function loopify(x, sr, xfSec) {
   return o;
 }
 const secs = (sr, s) => new Float32Array(Math.max(1, Math.round(sr * s)));
+/** Add a (decaying) sine partial with a recursive rotation oscillator: fast, no per-sample sin/exp. */
+export function partial(o, f, amp, tau, sr, phase = 0) {
+  const w = (2 * Math.PI * f) / sr, d = tau > 0 && Number.isFinite(tau) ? Math.exp(-1 / (tau * sr)) : 1;
+  const cr = Math.cos(w) * d, ci = Math.sin(w) * d; let re = Math.cos(phase * 2 * Math.PI) * amp, im = Math.sin(phase * 2 * Math.PI) * amp;
+  for (let i = 0; i < o.length; i++) { o[i] += im; const t = re * cr - im * ci; im = re * ci + im * cr; re = t; if ((i & 1023) === 1023 && d === 1) { const m = Math.hypot(re, im) || 1; re = re / m * amp; im = im / m * amp; } }
+  return o;
+}
 
 /**
  * Harmonic voice synth: pitch contour, harmonic amplitudes, vibrato (FM), AM,
@@ -148,7 +156,7 @@ function noiseBurst(sr, rng, { dur, lo, hi, env: e = (u) => 1 - u, kind = 'white
 function ping(sr, { f, dur, decay, harm = [1], ratios, phase = 0 }) {
   const n = Math.round(dur * sr), o = new Float32Array(n);
   const R = ratios || harm.map((_, k) => k + 1);
-  for (let i = 0; i < n; i++) { const t = i / sr; let s = 0; for (let k = 0; k < R.length; k++) { if (f * R[k] > sr * 0.45) continue; s += harm[k] * fsin(f * R[k] * t + phase) * Math.exp(-t / (decay / (1 + k * 0.6))); } o[i] = s; }
+  for (let k = 0; k < R.length; k++) { if (f * R[k] > sr * 0.45) continue; partial(o, f * R[k], harm[k], decay / (1 + k * 0.6), sr, phase); }
   return o;
 }
 /** Sequence helper: place parts [{at (s), buf, gain}] into one buffer. */
@@ -521,9 +529,9 @@ function waterfall(rng, sr) { const n = Math.round(sr * 7); const o = pink(rng, 
 function cityMurmur(rng, sr) {
   // "Walla": many overlapping indistinct syllables (no words), low-passed, plus distant hum.
   const d = 9, n = Math.round(sr * d), o = brown(rng, n); for (let i = 0; i < n; i++) o[i] *= 0.15;
-  for (let k = 0; k < 90; k++) {
+  for (let k = 0; k < 60; k++) {
     const f = rr(rng, 110, 240), dur = rr(rng, 0.12, 0.3), v = [[700, 1200], [400, 2000], [300, 900], [600, 1700]][Math.floor(rng() * 4)];
-    mixInto(o, tone(sr, { dur, f0: (u) => f * (1 + 0.15 * Math.sin(Math.PI * u)), harm: harmRoll(10, 1), formants: [[v[0], 4, 1], [v[1], 5, 0.5]], env: (u) => Math.sin(Math.PI * u) }, rng), rng() * (d - 0.4) * sr, rr(rng, 0.1, 0.3));
+    mixInto(o, tone(sr, { dur, f0: (u) => f * (1 + 0.15 * Math.sin(Math.PI * u)), harm: harmRoll(6, 1), formants: [[v[0], 4, 1], [v[1], 5, 0.5]], env: (u) => Math.sin(Math.PI * u) }, rng), rng() * (d - 0.4) * sr, rr(rng, 0.1, 0.3));
   }
   biquad(o, 'lp', 2200, 0.707, sr);
   return loopify(o, sr, 1);
@@ -550,10 +558,12 @@ function engine(rng, sr, kind) {
   // Engine loops at idle firing frequency; pitch follows speed and Doppler at play time.
   const P = { car: [42, 0.7, 0.25, 1600], moto: [28, 0.4, 0.5, 2500], rickshaw: [58, 0.3, 0.7, 3000], diesel: [31, 0.9, 0.55, 1200] }[kind];
   const d = 3, n = Math.round(sr * d), o = new Float32Array(n), nz = pink(rng, n); biquad(nz, 'lp', P[3], 0.707, sr);
+  const W = 1024, wave = new Float32Array(W + 1);
+  for (let j = 0; j <= W; j++) { let s = 0; for (let k = 1; k <= 14; k++) s += Math.sin(2 * Math.PI * k * j / W) * Math.pow(k, -P[1]); wave[j] = s; }
   let ph = 0;
   for (let i = 0; i < n; i++) {
     const f = P[0] * (1 + 0.01 * fsin(i / sr * 0.7)); ph += f / sr; const c = ph - Math.floor(ph);
-    let s = 0; for (let k = 1; k <= 14; k++) s += fsin(ph * k) * Math.pow(k, -P[1]);
+    const x = c * W, j = x | 0, s = wave[j] + (wave[j + 1] - wave[j]) * (x - j);
     const knock = Math.exp(-c * 12) * P[2];
     o[i] = s * 0.25 + nz[i] * (0.4 + knock * 2);
   }
@@ -665,11 +675,11 @@ export function renderNote(inst, midi, seed = 1, sr = MUSIC_SR) {
   const f = mtof(midi), L = INSTRUMENTS[inst].len, n = Math.round(L * sr), o = new Float32Array(n);
   if (inst === 'piano') {
     // Felt piano: inharmonic partials, 3 detuned strings, soft hammer, faster HF decay, low-passed.
-    const B = 0.00035, det = [0.9994, 1, 1.0007];
-    for (let k = 1; k <= 14; k++) {
+    const B = 0.00035, det = [0.9995, 1.0006];
+    for (let k = 1; k <= 10; k++) {
       const fk = f * k * Math.sqrt(1 + B * k * k); if (fk > sr * 0.42) break;
       const a = Math.pow(k, -1.3) * (k === 1 ? 1 : 0.8), tau = 2.6 / (1 + 0.35 * (k - 1)) * (midi > 72 ? 0.7 : 1);
-      for (const d of det) { const ff = fk * d; for (let i = 0; i < n; i++) { const t = i / sr; o[i] += a * fsin(ff * t) * Math.exp(-t / tau) / 3; } }
+      for (const d of det) partial(o, fk * d, a / 2, tau, sr, rng());
     }
     for (let i = 0; i < n; i++) { const t = i / sr; o[i] *= Math.min(1, t / 0.006); }
     mixInto(o, noiseBurst(sr, rng, { dur: 0.03, lo: 100, hi: 1200, kind: 'pink', env: (u) => 1 - u }), 0, 0.05);
@@ -687,7 +697,7 @@ export function renderNote(inst, midi, seed = 1, sr = MUSIC_SR) {
     // Soft pad: detuned additive saw voices, slow attack, gently low-passed and chorused.
     for (const d of [0.996, 1, 1.004, 2.002]) {
       const g = d > 2 ? 0.25 : 1; const ph0 = rng();
-      for (let k = 1; k <= 10; k++) { const fk = f * d * k; if (fk > 2400) break; const a = g / Math.pow(k, 1.6); for (let i = 0; i < n; i++) o[i] += a * fsin(fk * i / sr + ph0 * k); }
+      for (let k = 1; k <= 10; k++) { const fk = f * d * k; if (fk > 2400) break; partial(o, fk, g / Math.pow(k, 1.6), Infinity, sr, ph0 * k); }
     }
     for (let i = 0; i < n; i++) { const t = i / sr; o[i] *= Math.min(1, t / 2.5) * Math.min(1, (L - t) / 2.5) * (0.85 + 0.15 * fsin(0.23 * t)); }
     biquad(o, 'lp', 1400, 0.5, sr);
@@ -695,8 +705,9 @@ export function renderNote(inst, midi, seed = 1, sr = MUSIC_SR) {
     // Tanpura-like: rich harmonic pluck with a moving "jawari" spectral peak and long decay.
     for (let k = 1; k <= 26; k++) {
       const fk = f * k; if (fk > sr * 0.42) break;
-      const a = Math.pow(k, -0.7);
-      for (let i = 0; i < n; i++) { const t = i / sr; const kc = 18 - 12 * Math.min(1, t / 3.5); const j = 1 + 1.8 * Math.exp(-Math.pow((k - kc) / 3, 2)); o[i] += a * j * fsin(fk * t * (1 + 0.0004 * Math.exp(-t * 2))) * Math.exp(-t / (3.2 / (1 + 0.04 * k))); }
+      const tmp = partial(new Float32Array(n), fk, Math.pow(k, -0.7), 3.2 / (1 + 0.04 * k), sr, rng());
+      let j = 1;
+      for (let i = 0; i < n; i++) { if ((i & 255) === 0) { const kc = 18 - 12 * Math.min(1, i / sr / 3.5); j = 1 + 1.8 * Math.exp(-Math.pow((k - kc) / 3, 2)); } o[i] += tmp[i] * j; }
     }
     for (let i = 0; i < n; i++) o[i] *= Math.min(1, i / (sr * 0.01));
   } else if (inst === 'rabab') {
@@ -713,7 +724,8 @@ export function renderNote(inst, midi, seed = 1, sr = MUSIC_SR) {
   } else if (inst === 'handpan') {
     // Handpan: fundamental, octave and compound fifth (tuned), faint inharmonic shimmer, soft strike.
     const P = [[1, 1, 3.2], [2, 0.45, 2.2], [3, 0.22, 1.5], [4.17, 0.05, 0.6], [5.3, 0.03, 0.4]];
-    for (const [r, a, tau] of P) { const fk = f * r; if (fk > sr * 0.42) continue; for (let i = 0; i < n; i++) { const t = i / sr; o[i] += a * fsin(fk * t) * Math.exp(-t / tau) * (1 + 0.04 * fsin(4.5 * t)); } }
+    for (const [r, a, tau] of P) { const fk = f * r; if (fk > sr * 0.42) continue; partial(o, fk, a, tau, sr); }
+    for (let i = 0; i < n; i++) o[i] *= 1 + 0.04 * fsin(4.5 * i / sr);
     for (let i = 0; i < n; i++) o[i] *= Math.min(1, i / (sr * 0.004));
     mixInto(o, noiseBurst(sr, rng, { dur: 0.02, lo: 80, hi: 900, kind: 'pink' }), 0, 0.08);
   } else if (inst === 'drumLo' || inst === 'drumHi') {
@@ -732,7 +744,7 @@ export function renderNote(inst, midi, seed = 1, sr = MUSIC_SR) {
 // bus: mixer bus. band: [lo, hi] Hz documented dominant range (spectral check).
 // ref: distance (m) at which the sound plays at its nominal level; range: cull beyond.
 // loop: true for seamless loops. vars: number of seeded variants. gain: relative level.
-const R = (cat, bus, label, render, o = {}) => ({ cat, bus, label, render, vars: o.loop ? 1 : 3, ref: 3, range: 60, gain: 1, ...o });
+const R = (cat, bus, label, render, o = {}) => ({ cat, bus, label, render, vars: o.loop ? 1 : 3, ref: 3, range: 60, gain: 1, sr: o.loop || o.heavy ? LOOP_SR : SR, ...o });
 export const RECIPES = {
   // birds (R10)
   koel: R('bird', 'nature', 'Asian koel — rising "ko-el" bouts', koel, { band: [700, 2600], ref: 6, range: 160, gain: 0.9, info: 'Male call: "ko-el", second syllable up-slurred; a bout of 6–9 notes climbs and accelerates. Dominant 0.8–2.2 kHz.' }),
@@ -793,8 +805,8 @@ export const RECIPES = {
   rainGlass: R('weather', 'ambience', 'Rain — on glass', (r, s) => rainLoop(r, s, 'glass'), { loop: true }),
   rainGround: R('weather', 'ambience', 'Rain — on paving', (r, s) => rainLoop(r, s, 'ground'), { loop: true }),
   rainLake: R('weather', 'ambience', 'Rain — on the lake', (r, s) => rainLoop(r, s, 'lake'), { loop: true, ref: 8, range: 70 }),
-  thunderNear: R('weather', 'ambience', 'Thunder — near crack and roll', (r, s) => thunder(r, s, true), { vars: 2 }),
-  thunderFar: R('weather', 'ambience', 'Thunder — distant rumble', (r, s) => thunder(r, s, false), { vars: 2 }),
+  thunderNear: R('weather', 'ambience', 'Thunder — near crack and roll', (r, s) => thunder(r, s, true), { vars: 2, heavy: true }),
+  thunderFar: R('weather', 'ambience', 'Thunder — distant rumble', (r, s) => thunder(r, s, false), { vars: 2, heavy: true }),
   cicadas: R('weather', 'nature', 'Cicadas — daytime heat', cicadas, { loop: true, ref: 8, range: 60 }),
   cricket: R('weather', 'nature', 'Cricket chirp (rate by temperature)', cricketChirp, { band: [3500, 6000], ref: 2, range: 30, gain: 0.5 }),
   frog: R('weather', 'nature', 'Frogs — after rain by the lake', frog, { band: [150, 1500], ref: 3, range: 60, gain: 0.7 }),
@@ -844,8 +856,9 @@ export const RECIPES = {
 export const RECIPE_NAMES = Object.keys(RECIPES);
 
 /** Render a recipe variant. Deterministic for (name, variant). Returns { sr, data }. */
-export function renderRecipe(name, variant = 0, sr = SR) {
+export function renderRecipe(name, variant = 0, srIn) {
   const r = RECIPES[name]; if (!r) throw new Error(`unknown recipe ${name}`);
+  const sr = srIn || r.sr;
   const rng = mulberry32((hashStr(name) ^ Math.imul(variant + 1, 0x9E3779B1)) >>> 0);
   let data = r.render(rng, sr);
   removeDC(data);

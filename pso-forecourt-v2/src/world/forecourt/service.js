@@ -55,7 +55,7 @@ export function installService(ctx, isl, grp) {
   for (const [id, d] of Object.entries(isl.disp)) {
     if (d.kind === 'car') { const x = d.x - Math.sign(d.x) * 1.15; attFor[id] = mkAtt(new THREE.Vector3(x, KERB_H, d.z), Math.PI / 2); }
   }
-  const motoAtt = mkAtt(new THREE.Vector3(-42, KERB_H, MOTO_ISLAND.z), Math.PI / 2);
+  const motoAtt = mkAtt(new THREE.Vector3(-41.1, KERB_H, MOTO_ISLAND.z), Math.PI / 2);
   attFor.mpd9 = attFor.mpd10 = motoAtt;
   const helmetAtt = mkAtt(new THREE.Vector3(HELMET_CARE.x + 1.2, 0, HELMET_CARE.z + 0.9), Math.PI, { name: 'Faisal' });
   let shaheenFallback = null;

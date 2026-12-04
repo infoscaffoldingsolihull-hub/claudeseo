@@ -1,2 +1,5 @@
-// STUB — owned by the traffic/district (C8) workstream. Replace with the real installer.
-export async function installTraffic(ctx) { return {}; }
+// TRAFFIC + DISTRICT (C8) — work in progress entry
+import { createVehicle, VEHICLE_TYPES } from './models.js';
+export async function installTraffic(ctx) {
+  return { createVehicle, VEHICLE_TYPES };
+}

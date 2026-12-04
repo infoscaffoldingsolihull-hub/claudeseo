@@ -34,7 +34,7 @@ export function tileRect(t) {
 export const SPECIES = {
   gulmohar: {
     name: 'Gulmohar', latin: 'Delonix regia', kind: 'broadleaf', variants: 3, shed: true, flowering: true,
-    H: 10.5, R: 6.0, cy: 8.2, ry: 2.5, trunkH: 3.1, trunkR: 0.32, leader: false, lean: 0.06,
+    H: 10.5, R: 6.0, cy: 7.3, ry: 3.4, trunkH: 3.1, trunkR: 0.32, leader: false, lean: 0.06,
     limbs: 5, limbAngle: [50, 70], n2: 6, n3: 5, len: [0.9, 0.62, 0.5], trop: [0.25, 0.08, -0.06], gnarl: 0.22,
     bark: 'gulmohar', buttress: 0.55, flare: 0.5,
     leaf: TILE.gulLeaf, flower: TILE.gulFlower, flowerRatio: 0.55, card: 1.35, cards: 3, spacing: 0.6,
@@ -139,7 +139,7 @@ export const SPECIES = {
   },
   bamboo: {
     name: 'Bamboo', latin: 'Bambusa vulgaris', kind: 'bamboo', variants: 1, shed: false, flowering: false,
-    H: 7.5, R: 1.7, culms: 16, culmR: 0.04,
+    H: 7.5, R: 1.7, culms: 16, culmR: 0.04, card: 0.6, cards: 2,
     bark: 'bamboo', leaf: TILE.bamboo, tint: [0.95, 1.0, 0.9],
     note: 'Planter clumps behind the building end walls, echoing the LED bamboo motif of the façade.',
   },

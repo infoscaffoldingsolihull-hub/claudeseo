@@ -120,9 +120,9 @@ export function buildCanopy(ctx, parent, r, trees, { name = 'canopy', fasciaText
   ctx.addSystem(name + ':light', (dt, time) => {
     const night = U.uNight.value;
     const breathe = reduced() ? 1 : 0.93 + 0.07 * Math.sin(time * Math.PI * 2 * 0.1); // 0.1 Hz
-    soffitMat.emissiveIntensity = (0.25 + 1.6 * night) * breathe;
-    for (const m of fasciaMats) m.emissiveIntensity = 0.04 + 0.55 * night;
-    for (const L of spots) L.intensity = night * 70;
+    soffitMat.emissiveIntensity = (0.75 - 0.47 * night) * breathe; // night exposure is ~4x day: keep LEDs from blowing out
+    for (const m of fasciaMats) m.emissiveIntensity = 0.03 + 0.1 * night;
+    for (const L of spots) L.intensity = night * 12;
   }, { hz: 15 });
   ctx.colliders.addBox && trees.forEach((t) => ctx.colliders.addCircle(t.x, t.z, 0.5, { y1: 7, tag: 'column' }));
   return { group: grp, nodes, soffit, spots };

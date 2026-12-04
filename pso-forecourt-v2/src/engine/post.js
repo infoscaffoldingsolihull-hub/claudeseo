@@ -7,6 +7,7 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { FXAAShader } from 'three/examples/jsm/shaders/FXAAShader.js';
+import { U } from './materials.js';
 import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 
 const GradeShader = {
@@ -65,6 +66,10 @@ export function createPost(ctx) {
     setSize,
     render(dt) {
       grade.uniforms.uTime.value += dt;
+      // bloom works on linear HDR before exposure: scale the threshold by exposure so only
+      // true highlights (LEDs, the sun's glint, lamps) bloom, never the whole sunlit scene
+      const ex = renderer.toneMappingExposure || 1, n = U.uNight.value;
+      bloom.threshold = 2.2 / ex; bloom.strength = 0.22 + 0.38 * n; bloom.radius = 0.45;
       composer.render(dt);
     },
   };

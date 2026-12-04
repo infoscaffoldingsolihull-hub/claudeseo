@@ -94,11 +94,8 @@ function bodyLathe(len, rx, ry, chest = 1.1, seg = 18) {
   }
   pts.push(new THREE.Vector2(0.0001, len / 2 + ry * 0.25));
   const g = new THREE.LatheGeometry(pts, seg);
-  g.rotateX(Math.PI / 2); // lathe axis Y -> Z ; (rest y up)
-  // lathe +Y became -Z after rotateX(+90) — flip so chest (t=1) is +Z
-  g.scale(rx / ry, 1, -1);
-  // keep winding valid after the mirror
-  const idx = g.index; for (let i = 0; i < idx.count; i += 3) { const a = idx.getX(i + 1); idx.setX(i + 1, idx.getX(i + 2)); idx.setX(i + 2, a); }
+  g.rotateX(Math.PI / 2); // lathe axis +Y -> +Z (chest forward)
+  g.scale(rx / ry, 1, 1);
   g.computeVertexNormals();
   return g;
 }
@@ -166,7 +163,6 @@ export function buildQuadruped(spec, rng, opts = {}) {
 
   /* ---------------- geometry */
   const G = createBuilder();
-  const coatNoise = 1;
   const furK = spec.fluff ?? 1;
   // body
   G.add((() => { const g = bodyLathe(len * 1.02, bw / 2 * furK, cd / 2 * furK, spec.chest ?? 1.12); g.translate(0, yB, (pelvisP.z + chestP.z) / 2 - 0.05 * len); return g; })(),
@@ -312,7 +308,7 @@ export function buildQuadruped(spec, rng, opts = {}) {
   const mesh = new THREE.SkinnedMesh(geo, mat);
   mesh.name = `animal-${spec.id}`;
   const root = new THREE.Group(); root.name = `animal-${spec.id}`;
-  mesh.add(B.root); mesh.bind(skeleton);
+  mesh.add(B.root); mesh.updateMatrixWorld(true); mesh.bind(skeleton);
   root.add(mesh);
   mesh.castShadow = true; mesh.receiveShadow = false;
   mesh.frustumCulled = true;
