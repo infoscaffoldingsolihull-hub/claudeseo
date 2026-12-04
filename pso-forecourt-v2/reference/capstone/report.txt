@@ -1,0 +1,1808 @@
+[]
+
+DECLARATION OF ORIGNALITY
+
+We, the undersigned members of Group 7A, declare that this Capstone Business Project is our own original work, prepared for SZABIST University, Hyderabad Campus, in partial fulfilment of the requirements for the degree of Bachelor of Business Administration.
+
+We confirm the following without reservation.
+
+-   All primary data reported in this document was collected by the authors through three self-administered online questionnaires and a series of field visits to PSO facilities in and around Hyderabad, Sindh.
+
+-   All statistical results reported in Chapter 4 were computed by the authors from the original response files. Every coefficient, test statistic, mean and percentage in this report has been recomputed from the raw data rather than transcribed from any earlier document, and the analysis syntax is reproduced in full in Appendix B so that any reader may verify our figures independently.
+
+-   All secondary material, including company financial results, industry statistics and academic literature, has been attributed to its source in the text and listed in the References. Where a figure could not be verified against a primary source, it has been excluded rather than estimated.
+
+-   A portion of the primary data used in this study was originally gathered during the authors’ six-week internship with Pakistan State Oil in July and August 2026. Its reuse in this capstone is disclosed in full in Section 3.3 and was carried out with the knowledge of the client organization.
+
+-   No part of this work has been submitted previously for any other degree or qualification at this or any other institution.
+
++---------------------------------------+---------------------------------+
+| Name: Arisha Arif Bhurguri            | Name: Shan E Zainab             |
+|                                       |                                 |
+| Registration Number: 2311113          | Registration Number: 2311143    |
+|                                       |                                 |
+| Signature:_____________________       | Signature:_____________________ |
++=======================================+=================================+
+| Name: Sania Sohail                    | Name: Saqlain Ali Rid           |
+|                                       |                                 |
+| Registration Number: 2311140          | Registration Number: 2311142    |
+|                                       |                                 |
+| Signature:_____________________       | Signature:_____________________ |
++---------------------------------------+---------------------------------+
+| Name: Balach Mastoi                   | Supervisor                      |
+|                                       |                                 |
+| Registration Number: 2311114          | Name: DR Mehwish Jaweed         |
+|                                       |                                 |
+| Signature:_____________________       | Signature:_____________________ |
++---------------------------------------+---------------------------------+
+
+ACKNOWLEDMENT
+
+This project could not have been completed without a number of people who gave us their time, their patience and their honest opinions.
+
+Our first and largest debt is to Mr. Tahir Nawaz, Commercial Sales Territory Manager at Pakistan State Oil, Hyderabad. He gave us access to depots, dealers and staff that no amount of desk research could have replaced, and he answered our questions frankly even when the answers were not flattering to the company. A client who is willing to hear uncomfortable findings is the rarest asset a student project can have, and this report is far more useful because of it.
+
+We thank our supervisor, Dr. Mehwish Jawed, for insisting on rigour at moments when it would have been much easier to accept a convenient number. Several of the corrections in this document, including the decision to restate what our six-item scale actually measures, came directly from her questioning.
+
+We are grateful to Mr. Ahmed Mustafa, Capstone Coordinator, and to the Faculty of Management Sciences at SZABIST University Hyderabad Campus, for organising the industry linkage that made this project possible.
+
+We thank the dealers and forecourt staff at the Poonam and KOH-I-NOOR service stations, and the teams at the PSO Hyderabad Lubricants Depot and the Petroleum and Diesel Depot at Daulatpur, who let us stand around asking questions during working hours.
+
+We also thank the 100 people who filled in our questionnaire. Survey work depends entirely on strangers being generous with their attention, and they were.
+
+Finally, in the interests of transparency, we record that artificial-intelligence tools were used during the preparation of this report. Their use was limited to statistical computation and verification, chart generation from our own data, language editing, and assistance in locating and formatting academic references. All research design, data collection, interpretation, judgement and recommendations in this document are our own. Every statistic reported here was recomputed from our original response files and can be reproduced from the analysis syntax in Appendix B.
+
+Table of Contents
+
+CHAPTER 01: INTRODUCTION 7
+
+1.2 Introduction to Market Opportunity 7
+
+1.3 The Company 8
+
+1.3.1 Vision 9
+
+1.3.2 Mission 9
+
+1.3.3 Corporate Strategy 9
+
+1.4 How the Company Will Respond To the Market Opportunity 10
+
+1.5 Marketing and Sales Activities 11
+
+1.6 Product or Service Research And Development 11
+
+1.6.1 Research and Development 12
+
+1.7 Organization and Personnel 13
+
+1.8 Purpose Of The Plan/Problem Identified By The Organization 13
+
+1.8.1 Weak and Inconsistent Marketing 13
+
+1.8.2 PSO Petrol Pumps Lack a Customer-Focused Standard 14
+
+1.8.3 Low Engine Oil Sales Even When Prices Drop 14
+
+1.9 Key Business Question 14
+
+1.10 Expected Outcomes 15
+
+CHAPTER 02: INDUSTRY ANALYSIS 16
+
+2.2 Size of Industry 16
+
+2.3 Industry Evolution 17
+
+2.4 Industry Evolution in Pakistan 18
+
+2.5 Industry Trends 5 to 10 Years Outlook 19
+
+2.6 The Key Players in the Industry 20
+
+2.7 Porters five force model 22
+
+2.9 PESTEL ANALYSIS 25
+
+2.9 Major Characteristics Of The Target Market 27
+
+2.9.1 Demo graphic Diversity 27
+
+2.9.2 Geographical Reach 27
+
+2.9.3 Financial Literacy In Awareness 28
+
+2.9.4 Growing Demand for Shariah Compliant Products 28
+
+2.9.5 Technology adoption 29
+
+2.9.6 Government and Corporate Sector Participation 29
+
+2.10 Expected Target Market Growth For The Next 5-10 Years 29
+
+2.11 Product And Industry Lifecycles 30
+
+CHAPTER 03: RESEARCH METHODOLOGY 32
+
+3.1 Objectives 32
+
+3.2 Research Design 32
+
+3.3 Data Collection Methods 34
+
+3.3.1 Survey Questionnaire 34
+
+3.3.2 Observation 35
+
+3.3.3 Document Analysis 35
+
+3.4 Population and Sample Size 36
+
+3.4.1 Population and Sample Size 36
+
+CHAPTER 01: INTRODUCTION
+
+1.1 Capstone Opportunity
+
+The capstone project is a way for university students to put their learned knowledge into practice. It enables students to use the theories and concepts they have covered in their studies throughout the University to real-life business situations. Application of this will enable the students to develop their analytical, communication, problem solving and decision making skills in a practical way. We are doing the study of Pakistan State Oil (PSO) in detail for this capstone project. Our project's primary aim is to find the innovations in the company and the opportunities to apply PSO to enhance customer satisfaction and market competitiveness. This project will help us to better understand how the company operates today and what changes and new things can be done to add value for the company and its customers.
+
+1.2 Introduction to Market Opportunity
+
+The fuel retail market in Pakistan has a structural characteristic that makes it an interesting sector to study. Motor Gasoline and High-speed diesel are regulated, and the retail price is notified by the Oil and Gas Regulatory Authority. The result is that the product the customer is about to purchase, in all material respects, is the same product which he would have purchased two hundred metres down the road, but under another brand at the identical price per litre. 
+
+This is a typical problem of a commodity. Where the station is, what happens when the customer is there and what the customer thinks about the brand before he/she gets there are the only variables that can be differentiated in a market where the product cannot be differentiated and the price cannot be differentiated. Location is in the short-run and costly to change. The only remaining factors are experience and brand. 
+
+It isn't about selling better fuel, it is about selling fuel. To have the two hundred seconds a customer spends on a forecourt, and the impression he/she takes with him/her, to be something a competitor could not come close to mimicking simply by offering the same price. 
+
+The Company
+
+PSOCL is the largest oil marketing company in Pakistan and is also one of the biggest companies in the country in terms of revenue generation. It has its registered office at PSO House, Clifton, and Karachi. It trades on the Pakistan Stock Exchange and is a state-run enterprise with a dominating stake of the Government of Pakistan, a dual nature that influences many aspects of this report. The business is large. PSO's net profit for nine months ended 31 March 2026 was PKR 38.1 billion on gross sales of PKR 2.4 trillion compared to PKR 15.3 billion in the same period of last year. EPS increased from PKR 32.52 to PKR 81.19. The company's white-oil share of the market was 42.6 per cent, its diesel share was 42.4 per cent, and its motor gasoline share was 37.8 per cent, while its share of the aviation fuel market was 99.2 per cent. It has 3,663 retail locations and commissioned 59 new locations during the period. 
+
+  
+
+Table 1.1. Selected financial and operational indicators, FY2026 Source: PSO unaudited condensed interim financial statements, Q1, Q2 and Q3 FY26. 
+
+  -----------------------------------------------------------------------------------
+  Indicator                        Q1 FY26          1H FY26          9M FY26 
+  -------------------------------- ---------------- ---------------- ----------------
+  Period ended                     30 Sep 2025      31 Dec 2025      31 Mar 2026 
+
+  Profit after tax (PKR bn)        9.4              12.1             38.1 
+
+  Earnings per share (PKR)         20.00            25.82            81.19 
+
+  Retail outlets                   3,649            3,638            3,663 
+
+  Total receivables (PKR bn)       426              412              455 
+
+        of which SNGPL (PKR bn)    294              288              310 
+
+  CSR spend (PKR m)                31               196              394 
+  -----------------------------------------------------------------------------------
+
+Two aspects of this table are worth commenting on, as they set the stage for all that this report recommends: It is important to note 2 features of this table as they set the stage for all that is recommended in this report: The first is the position in the receivables. The total outstanding was PKR 455 billion out of which a single counterparty (Sui Northern Gas Pipelines Limited) owed PKR 310 billion due to PSO as the designated importer of LNG on behalf of the Government of Pakistan. A firm with that kind of receivable doesn't have much enthusiasm for high-risk capital expenditures. Any recommendation in this report ought to be economically affordable to that constraint. The second is that the number of outlets doesn't increase evenly. It falls from 3,649 to 3,638 before rising to 3,663. This is not a growth series, but it is important to note because a report that showed these three numbers as a growth series would be a distortion. During the study period, your leadership will be transferred to a different student. During the study period, another student will take over the leadership. The interim financial statements of FY 2026, for the first and second quarter of the year, were signed by the Managing Director and Chief Executive Officer, Syed Muhammad Taha on 28 October 2025 and 17 February 2026 respectively. The statements for the third quarter ended on 29 April 2026 have been signed by Mr. Jawwad Ahmed Cheema, Chief Executive Officer of the company. Mr. Cheema is honored by the company's in-house publication, PSO Times, in its 24th Issue. We are recording this not as trivia but because it is of practical importance to this report. When an organization is in transition – as it is when a CEO is replaced, it is the time when they are most open to change. A real opportunity to be trialed when leading into a transition, when recommendations might be filed under a fixed leadership elsewhere. This report has been written with that window in mind.
+
+1.3.1 Vision
+
+We enrich lives around the world just as we do in our country. (Oil, 2026)
+
+1.3.2 Mission
+
+To leverage our strengths to grow, diversify, and build value. (Oil, 2026) 
+
+1.3.3 Corporate Strategy
+
+PSO's corporate strategy is based on sustaining leadership in the energy industry while being responsive to the evolving markets, customers and technologies. The company is dedicated to retail expansion, enhancement of products/services and customer service. 
+
+Digital innovation is a key component to PSO strategy. The company leverages digital platforms, loyalty and payment solutions, Fuel ink App and WhatsApp services to enhance customer engagement and convenience. 
+
+Customer centricity is also a primary focus area, with PSO working to gain insight into customer needs and seek to enhance their customer experience. The company also pays attention to the efficient running and providing convenience service to their retail outlets, including convenience stores etc. 
+
+The two opportunities chosen for this capstone are in line with PSO's strategy. Enhancing visibility in digital marketing aids digital innovation and customer engagement and an enhanced customer experience and brand image will aid PSO's customer centricity and focus on improved service. 
+
+1.4 How the Company Will Respond To the Market Opportunity
+
+i.  Two aspects of this table are worth commenting on, as they set the stage for all that this report recommends: It is important to note 2 features of this table as they set the stage for all that is recommended in this report: The first is the position in the receivables. The total outstanding was PKR 455 billion out of which a single counterparty (Sui Northern Gas Pipelines Limited) owed PKR 310 billion due to PSO as the designated importer of LNG on behalf of the Government of Pakistan. A firm with that kind of receivable doesn't have much enthusiasm for high-risk capital expenditures. Any recommendation in this report ought to be economically affordable to that constraint. The second is that the number of outlets doesn't increase evenly. It falls from 3,649 to 3,638 before rising to 3,663. This is not a growth series, but it is important to note because a report that showed these three numbers as a growth series would be a distortion. During the study period, your leadership will be transferred to a different student. During the study period, another student will take over the leadership. The interim financial statements of FY 2026, for the first and second quarter of the year, were signed by the Managing Director and Chief Executive Officer, Syed Muhammad Taha on 28 October 2025 and 17 February 2026 respectively. The statements for the third quarter ended on 29 April 2026 have been signed by Mr. Jawwad Ahmed Cheema, Chief Executive Officer of the company. Mr. Cheema is honored by the company's in-house publication, PSO Times, in its 24th Issue. We are recording this not as trivia but because it is of practical importance to this report. When an organization is in transition as it is when a CEO is replaced – it is the time when they are most open to change. A real opportunity to be trialed when leading into a transition, when recommendations might be filed under a fixed leadership elsewhere. This report has been written with that window in mind. 
+
+ii. State Bank of Pakistan granted Private (PSO) subsidiary, Cerisma (Private) Limited, the pilot approval to become an Electronic Money Institution (EMI). 
+
+iii. A migration to SAP S/4HANA has been completed; 100 percent dispenser sensor connectivity met in the Karachi ring-fencing programmed and SCADA automation implemented at the Faisalabad terminal. 
+
+iv. During the nine-month period, eighteen Shop Stop convenience outlets were remodeled, and the VIBE store format was expanded
+
+v.  A capital expenditure plan worth PKR 13 billion was announced, which included capital expenditure of PKR 5 billion in the retail and marketing network and capital expenditure of PKR 2.5 billion for digital transformation. 
+
+vi. It is an important program. According to our data, it is not the case that PSO is not investing; it is that a significant amount of the investment is not creating perceived value for the customer.
+
+1.5 Marketing and Sales Activities
+
+i.  The marketing ability of PSO is on par with that expected in the conventional standard. The company has won two Gold Dragons and a Silver Dragon, in addition to the Black Dragon in the first quarter of FY 2026.  The grand prizes for the farmers and truckers of the DEO 8000, DEO 6000 and DEO 3000 range of lubricants will include a Toyota Revo and six solar power systems as part of its flagship consumer promotion for the 2026 agricultural season, along with instant mobile balance rewards 
+
+ii. That's the list of “activation assets” that was captured on that campaign in PSO Times: standee, billboard, dangler, monolith wrap, digital, wobbler, key visual and poster. Seven of the eight assets are physical objects that are in or on a forecourt 
+
+1.6 Product or Service Research and Development
+
+Pakistan state oil offers a wide variety of product and service including fuels, lubricants, cards and digital payment solutions, fueling experience facilities, as well as supply-chain and business-to-business (B2B) services. These range of product and services allow PSO to target different customer segments such as individual motorist vehicle owners to industrial, commercial, aviation, marine, and corporate customers.
+
+Enhancement of product and services is an important aspect of PSO as customer expectations changes over time and the energy and fuel retailing industry goes through technological and market changes. Therefore, PSO can implement innovative strategies, digital technologies and enhanced customer experience and through this they can achieve customer convenience, strengthen customer engagement and provide a better more focused fuel retail experience.
+
+1.6.1 Research and Development
+
+R&D can have a significant contribution to make to PSO's business operations regarding their traditional fuel retailing. PSO's current operations span several product / service families and there is potential for a further improvement process of existing services by digitalization, automation and customer-focused solutions. Research and development can identify the potential for improved service as well as the development of new products – it is important to consider how services can be improved so that they are more efficient, responsive and convenient for users as well. PSO continued to implement digital and technology-based initiatives during 9MFY26. The company rolled out Dual Interface cards across the country and also introduced Raast QR payments at 102 retail outlets via its fintech arm, Cerisma. PSO also set up 9 EV charging stations along the Karachi-Peshawar route. The projects signal the shift of the company towards digital payment solutions and new-energy mobility services. Continued R&D work in these areas can enhance PSO's customer convenience and to meet the market needs.
+
++---------------------------------------------------------------------------+---------------------------------------------------------------------------+-----------------------------------------+
+| Product Category                                                          | Representative Products / Brands                                          | Usage/Customer Base                     |
++===========================================================================+===========================================================================+=========================================+
+| High Octane Blending Component (HOBC)                                     | Octane+ Euro 5                                                            | Automobile                              |
++---------------------------------------------------------------------------+---------------------------------------------------------------------------+-----------------------------------------+
+| Premier Motor Gasoline (PMG)                                              | Euro 5 Premier                                                            | Automobile                              |
++---------------------------------------------------------------------------+---------------------------------------------------------------------------+-----------------------------------------+
+| High Speed Diesel (HSD)                                                   | Euro-5 Hi cetane Diesel                                                   | Motorist, Industrial & Power Sector     |
++---------------------------------------------------------------------------+---------------------------------------------------------------------------+-----------------------------------------+
+| Jet Fuelaviation Sector                                                   | JP1                                                                       | Motorist, Industrial & Power Sector     |
++---------------------------------------------------------------------------+---------------------------------------------------------------------------+-----------------------------------------+
+| Furnace Oil                                                               | Furnace OiL                                                               | Power, Industrial And Marine Sector     |
+|                                                                           |                                                                           |                                         |
+|                                                                           |   ----------------------------------------------------------------------- |                                         |
+|                                                                           |                                                                           |                                         |
+|                                                                           |   ----------------------------------------------------------------------- |                                         |
++---------------------------------------------------------------------------+---------------------------------------------------------------------------+-----------------------------------------+
+| Kerosene Oil Industrial, Domestic                                         | SKO                                                                       | Kerosene Oil Industrial, Domestic       |
++---------------------------------------------------------------------------+---------------------------------------------------------------------------+-----------------------------------------+
+| Light Diesel Oil                                                          | LDO                                                                       | Agriculture                             |
+|                                                                           |                                                                           |                                         |
+|   ----------------------------------------------------------------------- |                                                                           |                                         |
+|                                                                           |                                                                           |                                         |
+|   ----------------------------------------------------------------------- |                                                                           |                                         |
++---------------------------------------------------------------------------+---------------------------------------------------------------------------+-----------------------------------------+
+| Liquefied Petroleum Gas (LPG)                                             | LNG                                                                       | Power, Domestic And Industrial          |
++---------------------------------------------------------------------------+---------------------------------------------------------------------------+-----------------------------------------+
+| Liquefied Natural Gas (LNG)                                               | LNG                                                                       | Power, Domestic And Industrial          |
++---------------------------------------------------------------------------+---------------------------------------------------------------------------+-----------------------------------------+
+| Electric Vehicle Charger                                                  | Electr                                                                    | Electric Vehicle                        |
++---------------------------------------------------------------------------+---------------------------------------------------------------------------+-----------------------------------------+
+| Lubricants                                                                | Blaze4t, Carient, DEO                                                     | Automobile, Motorist and Diesel Engines |
++---------------------------------------------------------------------------+---------------------------------------------------------------------------+-----------------------------------------+
+| Cards                                                                     | Digi cash, Fleet cards, Corporate cards And Commercial cards              | Automobile and motorist                 |
++---------------------------------------------------------------------------+---------------------------------------------------------------------------+-----------------------------------------+
+| Retail Outlets                                                            | Shop Stop                                                                 | Retail                                  |
++---------------------------------------------------------------------------+---------------------------------------------------------------------------+-----------------------------------------+
+
+1.7 Organization and Personnel
+
+The Board of Management is chaired by Mr. Asif Baigmohamed, an independent member of the Board of Management for PSO. Mr. Jawwad Ahmed Cheema is the Chief Executive Officer. Ms. Gulzar Khoja is the Company secretary, and Ms. Ambreen Ali is the Company CFO. KPMG Taseer Hadi & Co. have been appointed as the external auditors and Orr, Dignam & Co. are appointed as legal advisors. The relevant organizational fact about the retail network is that the network is run almost exclusively in the form of dealers and not in company-owned, company-run outlets. In the vast majority of cases, the individuals that a customer will encounter on a forecourt are not PSO staff. This one structural reality is responsible for much of the apparent inconsistencies in our data, and any suggestion as to service levels must be made with it and not against it.
+
+1.8 Purpose of the Plan/Problem Identified By the Organization
+
+1.8.1 Weak and Inconsistent Marketing 
+
+PSO did not have a clear advertisement plan for a long time. Instead, it depended on its petrol pumps. The idea was simple. People would see new items when they stopped at the stations. Later, PSO’s own brand team acknowledged that PSO was missing a marketing strategy. The company also put out a television commercial only near its 40th year. It was released on 30 December 2016, after almost ten years with no TV advertisement.
+
+The gap when PSO is compared with rivals is a lot. Shell, Total, and Caltex keep running ad work on a steady schedule. They also use multiple channels and keep their message visible. As a result, even if PSO has the most petrol pumps, PSO is less easy to remember.
+
+1.8.2 PSO Petrol Pumps Lack a Customer-Focused Standard 
+
+PSO petrol stations do not look the same from one place to another. Service and design also differ. PSO’s network grew over more than fifty years. Many stations are operated by independent dealers. So the layout, signs, cleanliness, and the day to day customer feel can change a lot by outlet. This pattern is seen in both towns and countryside areas.
+
+Taj Gasoline shows the contrast. It has a smaller network, yet it keeps common signage, canopy style, and a shared service routine across sites. For PSO, getting the same level of match is difficult because the system is older and larger. When customers notice these differences, trust can drop even if the fuel is still good.
+
+1.8.3 Low Engine Oil Sales Even When Prices Drop
+
+PSO leads in petrol and diesel sales in Pakistan, yet it does not do as well in lubricants. PSO has about 7 to 14% of the market. Shell and Caltex sit well ahead, Shell Pakistan lead at 21%.
+
+PSO also has a strong pump network. Even with that advantage, it still falls behind rivals in lubricant sales. There is some good news in the FY24 update. PSO lubricant sales rose by 9.7%. Market share moved up to 26.9%. That is an increase of 1.6 points from the year before. This suggests PSO treats this as an important goal.
+
+The main issue is price. PSO engine oils are often lower than Shell, Total, and Caltex. Still, those brands sell more. So the lower cost does not seem to be the deciding factor. It looks more like customer faith in the brand and rival marketing carry more weight.
+
+1.9 Key Business Question
+
+  Question 1: What are the specific gaps between customer expectations and actual experience at PSO retail outlets? 
+
+  Question 2: How does PSO's brand image compare to competitors when fuel products and prices are standardized? 
+
+  Question 3: How can SEO, AEO and Geo strategies be integrated to improve PSO'S digital visibility in AL driven customer discovery? 
+
+  Question 4: Which low cost, high impact innovations can most effectively close identified customer experience gaps?
+
+1.10 Expected Outcomes
+
+i.  The research points to a few main things that effect how people view PSO. What matters most is how service is run and how staff act.
+
+ii. PSO should work to reduce differences between stations. If one site treats people well and another does not, customers notice. Using clear work routines can help keep the experience more even.
+
+iii. Customers also need clearer info about PSO’s online tools. They should hear about fuel cards, digital payments, how to file a complaint, and the other web services PSO provides.
+
+iv. PSO should also work on how it looks to the public. The aim is that people see PSO as up to date, solid, and customer focused in the fuel and energy world.
+
+v.  PSO should pull more out of the work it has already paid for. Things like digital upgrades, EV charging, VIBE, Shop Stop, and automation should help make each day’s visit feel better for customers.
+
+vi. If the service gets smoother and the steps become easier, PSO may see more people come back. That can raise overall satisfaction and bring more good comments from customers.
+
+vii. PSO also needs to watch what comes next. EV demand keeps climbing, digital payment are becoming so normal, AI use is expanding, and customer habits are changing quickly. PSO needs to stay prepared.
+
+CHAPTER 02: INDUSTRY ANALYSIS
+
+2.1 The History of Industry
+
+The modern petroleum industry began when people discovered oil in a commercial well near Titusville, Penn. in 1859. That outcome demonstrated to everyone that petroleum could be extracted in a manner that was commercially viable. It also provided a foundation for research, development, transportation and marketing of oil. Toward the end of the 19th and beginning of the 20th century, the vehicle grew in popularity. Factories grew in size, too, and the internal combustion engine became commonplace. During the process, the demand for gas, and also that for petroleum products as a whole, increased. Big oil companies then expanded their networks, encompassing the exploration, refining, and transport and retail sales of oil. The petroleum industry later was not limited in its activities to the production of oil. It grew into a worldwide energy field. Upstream exploration, refining, trading, shipping and storage is a part of that field. Oil marketing companies, fuel station chains and lubricants are also part of it. Includes aviation fuel, too. It is also connected to small convenience retail in many areas. The downstream industry flourished parallel with the demand for transport, factories, agriculture, and aviation in Pakistan. One of the key stakeholders in that rise was Pakistan State Oil (PSO). After noting the government's direction for mergers, PSO's record of corporate steps says that the company was established. On 30 December 1976, Premier Oil Company Limited and State Oil Company Limited merged. It was on that day when State Oil Company Limited (SPOC) came into existence. Currently, PSO is Pakistan's largest energy firm. It is able to locate supply, marketing and distribution of petroleum products. It is also a dealer in lubricants, LPG and other energy items as well. It has more than 3500 retail locations. It also contains terminals, depots, as well as the lubricant facilities used in airports.
+
+2.2 Size of Industry
+
+One of the biggest energy industries in the world is the oil industry. It also has a significant impact on budget planning and the budget systems of countries. Consumption of oil has remained over 100 million barrels per day. However, the speed seems gentler than it was. The IEA thinks that the demand could rise to about 105.5 million barrels daily by 2030. Then it can lose momentum and even out. There are a number of reasons why car and truck fuel demand might decline. One reason is electric vehicles. One is that vehicles and machinery are more effective these days. There are other ways to obtain power as well. Pakistan has a large fuel market as well. According to the Economic Survey of Pakistan 2024-25, the consumption of petroleum for the period July to March 2025 stood at 13.17 million tonnes. The figure for petroleum use in the same period in FY24 is 12.30 million tonnes. At first glance, that seems to be just about a 7.04% increase. The bulk of the fuel is used in transport. About 80% of petroleum demand is used for transport. Pakistan’s retail network is sizable too. A capstone research note estimates that the total is close to 8,600 fuel stations. It also claims the top five companies account for 80-85% of sales in volume. The level of competition has also increased. The number of working OMCs has risen to 42 in 2023 from 24. During that period four new OMCs entered the market, it added. The role of PSO is particularly interesting. PSO's figures include the following for the nine months ending in March 2026. The figures indicate big PSO runs if combined: White-oil market share: 42.6% Diesel market share: 42.4% Motor gasoline market share: 37.8% Aviation market share: 99.2% Retail outlets: 3,663 White-oil sales: 5,163 KMT LPG sales: 46,895 So customer experience, good service quality and digital transformation are strategic. These are not just everyday issues that are part of operating the business.
+
+2.3 Industry Evolution 
+
+The petroleum industry has experienced a series of large eras. Draning, pumping, and refining of the oil. Locating, extracting, and processing the oil. The initial objective was to find oil, recover the crude and process the oil. Kerosene and gasoline were often produced. 2. Cars and the shift to transport As the traffic volume increased rapidly, petrol/diesel became a significant contributor to traffic demand. The fuel stops became a routine part of travelling. The third company is engaged in carrying out many steps. Larger companies began to be able to consolidate more activities into a single location. They were involved in exploration, refining, transporting, storing and even market sales of oil. This facilitated the establishment of inter-national supply chains. 5. Customer expectations for lower prices and greater convenience Increased focus on brand store groups. But it was not entirely fuel itself that drove companies forward; they also leveraged station locations, a reliable supply, brand feel, friendly service and staff. 5. Digital tools and quick-stop retail. In which today, particularly stations act more as than a place to buy fuel. Year on year, the importance of digital pay options, loyalty incentives, convenience goods, phone apps, self-check tools and management of customer data increase. 6. A shift to mixed energy The industry is now heading toward a blend. That would be regular fuels and EV charging. Also covered are renewables, non-fuel fuel sales and non-fuel retail sales. The world picture corroborates this step in the future. By around 2030, oil demand growth is expected to decelerate significantly, according to IEA. It also assumes that EV adoption will help to decrease oil consumption. However, demand from the petrochemicals sector and the rising demand from the Asian sector for aircraft fuel is projected to continue to boost demand.
+
+2.4 Industry Evolution in Pakistan 
+
+The oil & gas industry in Pakistan is moving towards deregulation. It is now becoming more competitive and has clear regulations for companies selling fuel. Curiously, the establishment of the Oil and Gas Regulatory Authority (OGRA) in 2002 was a very significant step. OGRA has been established to advocate fair competition. It was also meant to help private firms invest and take part in midstream and downstream activities. Meanwhile, it's charged with protecting consumers and maintaining regulation. Once OGRA started work, it assumed responsibility for a large portion of the chain of events downstream and midstream. This covers oil marketing companies and companies that produce oil from refineries, lubricant producers, storage facilities, pipelines, and various systems that aid the refineries and pipelines. The cost of fuel has also evolved. A few petroleum products were deregulated over a period of time. Other products and motor spirit were deregulated in 2011. The high-speed diesel was also deregulated later in 2012, as the ex-refinery price. The changes in the level of use are also evident. Petroleum use is still the highest for transportation. Demand for motor gasoline and diesel has gone up in recent times. Furnace oil demand has fallen a lot. This decrease correlates with a shift in power generation towards other sources of energy. However, the imports are also significant and Pakistan relies on imported crude oil and refined products. Sales of Mogas increased 7.3% in the first 9 months of 2026 compared with the same period of the previous year. The sales of diesel grew by 9.7%. Furniture oil sales, on the other hand, dropped by 33%. The business isn't just about pumping and selling fuel. It is moving towards a more retail format. The emphasis is shifting towards contemporary customer services. Digital tools are seeping in, as are energy mix changes and convenience stores, and EV charging. These changes are already evident for PSO. The company has introduced the dual-interface cards nationwide. It has also launched Raast QR.
+
+2.5 Industry Trends 5 to 10 Years Outlook
+
+The petroleum industry will likely experience clear changes over the next 5-10 years.
+
+In many markets, companies will be increasingly challenged to compete on product and service. Customer experience, customer convenience, and other energy options will be more important than fuel sales. The growth of traditional fuels could be slower. Worldwide oil use is likely to rise at a slower pace. There has been an increasing trend of fuel saving cars. Growth in electric vehicles and other forms of energy are also increasing. Nonetheless, petrol and diesel will remain important for Pakistan for a while. Petroleum products continue to be heavily used for transport in Pakistan. 2. The old model will be put to test. The old model will be tested. Retailers whose primary business is fuel sales may be put to the test when it comes to more EVs. In addition, the EV policy in Pakistan is advancing towards an electric mobility system. PSO has already made strides in that direction. It installed 9 EV charging stations along the Karachi to Peshawar road.
+
+3. Stations won't be viewed as merely fuel stations. Fuel stations in many locations are becoming convenience and lifestyle locations. They're not just for fueling anymore. Extras come in the form of shops, food, rest areas and other services that can generate additional income. They can also help ease the customer's experience on their visits. PSO is also making progress on this side, and upgrades to the VIBE stores are also being undertaken.
+
+4. There will be more payments and operations done via technology. There will be increased technology-based payments and operations. Digital payments are poised to be a key component moving forward. More use of mobile services, automation and customer data systems. There are some items already available from PSO. These comprise Dual Interface Cards in the country, Raast QR in 102 outlets, SAP S/4HANA and SCADA automation.
+
+5. Customer experience as a great advantage Fuel is primarily similar in all places. Consumers can easily move from one station to another. Fuel companies will be paying more attention to the 'feel' at the site. This translates into excellent service, friendly service staff, clean forecourts, easy of use and a hassle free visit. For you, the key areas that influenced the customer experience were the service area and the mannerism of the employees. Customer research using digital and AI tools. People are researching online before they make a decision on where to go. They are additionally utilizing AI devices to seek answers regarding brands and services. This is why it is more important for fuel companies to consider SEO, AEO, and GEO. PSO can leverage these offerings to be visible more frequently at fuel stations, lubes, fuel cards, EV charging, and other add-on services. 6. Cleaner power and sustainability work Fuel retailers will be more efficient and will be using renewable energy more. PSO is already taking steps. It aims to achieve an estimated total installed solar capacity of approximately 1.5 MW with its solar push by Q4 FY2026. 8. Forecast for the next five to 10 years It is expected that in the long run the sector will become more diversified and leave the fuel sales business behind. It should be more of a single model that combines energy, mobility and convenience stores. Achievement of PSO will equate to maintaining its fuel position. Meanwhile, PSO should expand EV charging, digital services, non-fuel retail, renewables and a more consistent customer experience at sites..
+
+2.6 The Key Players in the Industry
+
+There are a handful of large OMCs dominating the selling of fuels market in Pakistan. The leading players mentioned in the report are PSO, Shell (via Wafi Energy), Total PARCO, Attock Petroleum, and GO. The remainder of the market is taken up by smaller companies.
+
+2) Australian National University (ANU) PSO is the largest company in Pakistan's retailing business of petroleum products. It has a nationwide retail system. It also has significant interests in white oil, diesel, motor gasoline and aviation fuel. Here are the figures PSO reported in March 2026. –
+
+White oil share: 42.6%
+
+Diesel share: 42.4%
+
+MoGas share: 37.8%
+
+Aviation share: 99.2%
+
+Retail outlets: 3,663 PSO also is allocating more resources to digital systems, EV charging, convenience stores and automation.
+
+3) The Pakistan Forest Corporation / Takaful Baitul Maal Shell Pakistan Limited was acquired by and became a part of Wafi Energy Pakistan Limited. Wafi Energy bought about 87.78% of Shell Pakistan in October 2024. In January 2025, the company's name was changed to Wafi Energy Pakistan. The Shell name is still visible in Pakistan. That is due to a licensing deal. Wafi Energy operates over 680 Shell sites. It continues to search for new stores and provide amenities en route. 5) Total PARCO Total PARCO has always been a competitor in the fuel retail sector in Pakistan. It competes via its brand sites. It is also a seller of top quality fuels and lubricants. In addition, it offers services aimed at customers.
+
+6) Attock Petroleum Limited (APL) Attock Petroleum is also a big OMC in Pakistan. It poses a serious threat to PSO. The company is involved in fuel marketing. It also provides fuels for commercial, industrial and transport customers. Even its official website updates about the financial and corporate affairs of FY 2025-26. 5. GO Petroleum GO is one of the leading private OMCs. It operates a wide retail outlet and is involved in the marketing of petroleum products. Competitive structure: There is keen competition in this area. The bulk of sales are held by large companies. The 5 top companies account for 80-85% of the volume. OGRA found that there were 42 working OMCs from 2023 into 2024. That's a definite problem for PSO. PSO has the largest scale. But it's not just size that makes it a customer choice. Changes of station are minimal in cost to the customer and will occur near other stations. Firms, then, battle it out in different ways. They are more interested in location, service feel, staff conduct, cleanliness, convenience, brand image, digital service and the overall customer experience.
+
+2.7 Porters five force model
+
+Applying Porter’s framework to Pakistani fuel retail produces a result that is unusual, and that result is the analytical foundation of this entire report.
+
+Table 2.1. Five forces assessment for the Pakistani fuel retail market 
+
+  ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  Force                    Intensity        Assessment 
+  ------------------------ ---------------- ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  Competitive rivalry      High             There are five major players that account for 80-85 per cent of volume. Without price as a competitive variable, and with product standardization, competitors are unable to use the two variables they would normally use. It's completely relocated onto site location, forecourt experience and brand. 
+
+  Buyer power              High             The switching costs for a retail motorist are close to zero: the next station is a few hundred meters away and costs the same as the former one. The buyer has no reason to stick around, so his/her sense of experience trumps its actual experience 
+
+  Supplier power           Moderate–High    International price-movements, as experienced in March 2026, are beyond a retailer's control, both in terms of refinery-supply and imported product. Dealers are also suppliers of the service itself and are independent of others, which limits the possibilities for standardization. 
+
+  Threat of substitutes    Rising           The EVs are a real long-term alternative. The vision of Pakistan's New a Energy Vehicle Policy 2025-30 is to achieve 30 per cent NEV market share by 2030. In our own samples, between 60.7-and-84.4 per cent of respondents already own or expect to own an EV. 
+
+  Threat of new entry      Moderate         Entry is possible, and incumbent share can be undermined by meaningful barriers like licensing, storage and infrastructure requirements; the past 10 years have proved that. 
+  ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ 
+
+2.8 SWOT Analysis 
+
++-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| STRENGHTS                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
++===============================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================+
+| 1)  Firstly, the main strength is that, In Pakistan the white oil market which includes petrol and diesel PSO is the leading company with the market share of 42.6% which shows the strong position of PSO in the market                                                                                                                                                                                                                                                                                                      |
++-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| 2)  In the Aviation fuel market, PSO has the leading share of 99.2% which shows the dominant position in this market Basically, PSO has a near-monopoly in this segment.                                                                                                                                                                                                                                                                                                                                                      |
++-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| 3)  In 9MFY26, PSO has posted impressive performance in the financial segment. The company's standalone Profit after Tax (PAT) was PKR 38.1 billion, its Earnings per Share (EPS) rose to PKR 81.19 and gross sales were PKR 2.4 trillion. The results show that the company can still make a profit in the market even in a difficult market. (Oil, 2026)                                                                                                                                                                    |
++-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| 4)  In 9MFY26, the firm deployed 9 EV charging stations along the Karachi-Peshawar route, introduced Dual Interface cards across the country and integrated the Raast QR payments system via its fintech arm, Cerisma. These are designed to reinforce PSOs digital skills and also help the company to get ready for the new energy & mobility markets.                                                                                                                                                                      |
++-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+|                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
++-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+|  WEAKNESSES                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
++-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| 1)  PSO's biggest problem is high level of outstanding receivables. The company's receivables as of 31 March 2026 were approximately PKR 455 billion of which PKR 310 billion consisted of receivables from SNGPL. This may result in a situation that causes the business to experience liquidity and working-capital crunch.                                                                                                                                                                                                |
++-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| 2)  As per PSO's Financial Statements of 9MFY26, around PKR 390 billion of trade debts were overdue as of March 31, 2026. While these were not deemed as impaired, delayed payments can limit the PSO's ability to fund its day-to-day operations and future investments.                                                                                                                                                                                                                                                     |
++-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| 3)  PSO is still heavily reliant on its traditional oil business. In 9MFY26, the company's sales totalled 5,163 KMT, with its prime market share in White Oil, Diesel and Motor Gasoline. The dependence makes the company more vulnerable to fluctuations in the demand, prices and supply of petroleum.                                                                                                                                                                                                                     |
++-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| 4)  PSO has a vast fuel storage and distribution network which is in a constant need for maintenance and rehabilitation. In 9MFY26, the company was rehabilitating over 43k MT of storage. This enhances the operational ability, but the constant demand for infrastructure rehabilitation pose an operational and financial burden as well.                                                                                                                                                                                 |
++-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| OPPORTUNITIES                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
++-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| 1)  PSO can diversify its business from traditional petroleum products to EV with the growing EV market. PSO has installed 9 EV charging stations in the Karachi-Peshawar route during 9MFY26. The company has the possibility of growing this network and gaining a stronger foothold in the growing electric mobility industry.                                                                                                                                                                                             |
++-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| 2)  Renewable energy is a chance for PSO to diversify its energy portfolio. The company has been pursuing the solarization of its key terminals via PSO Renewable Energy (PSORE), where it anticipates installing 1.5 MW of solar PV capacity by the end of FY26. It can assist PSO to explore new business opportunities in energy, other than fuels.                                                                                                                                                                        |
++-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| 3)  Another growth opportunity is PSO's LPG business. For 9MFY26, the company sold 46,895 MT of LPG, which is 10% more than the previous year. The continued growth of this segment can prove useful for PSO in diversifying its energy portfolio and provide additional revenue streams.                                                                                                                                                                                                                                     |
++-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| 4)  With digitalization, PSO has the opportunity to make the customer's life easier and payment more efficient. PSO deployed Dual Interface cards across the country and landed Raast QR payments at 102 outlets in 9MFY26 with its fintech division, Cerisma. Additional digitalization can enhance customer engagement and enhance the efficiency of PSO's payment systems.                                                                                                                                                 |
++-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| THREATS                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
++-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| 1)  Geopolitical turmoil is a significant risk to PSO's fuel supply chain. The Middle East and disruptions in the Strait of Hormuz impacted international energy supplies during 9MFY26. Qatar Energy and Kuwait Petroleum Corporation have declared Force Majeure for LNG and HSD cargo deliveries, respectively, and disrupted the services, PSO reported.QatarEnergy and Kuwait Petroleum Corporation have declared a Force Majeure in LNG and HSD cargo deliveries, respectively, and disrupted deliveries, PSO reported. |
++-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| 2)  Crude-oil price volatility in the international markets can have a significant impact on PSO's business. In 9MFY26, Brent prices rose from around US$69 to US$103 in one month and during this period, tension was rising in the Middle East. Brent prices rose from around US$69 to US$103 in one month in 9MFY26, and during this time, tension was building in the Middle East. This fluctuation can influence the price of procurements, the worth of stock, and market conditions generally.                         |
++-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| 3)  The ongoing issue of circular debt in energy sector of Pakistan is a challenge for PSO. The delayed payments in the energy supply chain are reflected in the company's PKR 455 billion of receivables as of 31st March 2026 Payment problems across the sector could further constrain PSO's liquidity and investment ability.                                                                                                                                                                                            |
++-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| 4)  The more and more common use of electric vehicles and renewables could place pressure on the old-fashioned petroleum industry in the long term. Over time, as consumers and industries turn to other forms of energy, the demand for traditional petroleum products could undergo structural shifts. PSO has already taken steps to counteract this trend by implementing their EV charging and renewable energy program.                                                                                                 |
++-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+
+2.9 PESTEL ANALYSIS
+
+PSO is a government owned company which has the ownership of Government of Pakistan. Hence, the government policies and decisions can make an impact on the business environment of the company and its operations. PSO also is active in a highly regulated petroleum market, where prices for fuels are fixed and announced by the relevant authorities. Consequently, the company does not have a lot of freedom to adjust their fuel prices wherever they deem fit based on the market. Government policy on petroleum imports, energy security and LPG and other petroleum product supply could also impact PSO's operations.
+
+Economic Factors
+
+There are a number of economic considerations that may impact PSO's business. State Bank of Pakistan's policy rate is one of the important factors that affects borrowing and lending cost of business. Another significant factor is the fluctuations in international crude oil prices as they could impact PSO's procurement cost, inventory value, selling prices and profitability. Additionally, it is possible to experience liquidity and Working capital issues if the company experiences delayed payments and receivables in the energy industry.
+
+Social Factors
+
+Social factor has an important significance on PSO, in particular regarding the change in customer preferences. Shopping at fuel stations is becoming increasingly expected to be convenient, organized, clean and modern. Moreover, as lifestyles change and awareness rises about digital services, it could affect the ways that customers interact with businesses and pay for their purchases. Hence, PSO should ensure the same level of service quality and adapt to the evolving expectations of the customers throughout the retail footprint.
+
+Technological Factors
+
+Technology is reshaping the way customers look for products and services, and seek information. Digital platforms are important for customers to get information, with search engines, AI tools, and social media becoming more and more important. Meanwhile, the use of digital payment systems is growing, providing customers with an alternative to cash payments. The company's efforts in dual interface cards and the introduction of Raast QR payments demonstrate its shift towards digital payment solutions and enhanced customer convenience.
+
+Environmental Factors
+
+The transition towards electric vehicles (EVs) and alternative energy sources is one significant environmental influence on PSO. However, if the uptake of EVs begins to ramp up substantially, demand for petrol and diesel may be put under pressure in future. Thus, making the shift to alternative forms of energy is an important consideration for PSO. The company is also taking steps towards renewable energy with its solarization programme. PSO made strides towards adding around 1.5 MW of cumulative solar PV capacity in FY2026, as part of its strategy to integrate renewable energy into its business.
+
+Legal Factors
+
+PSO functions in an industry that is tightly regulated and is subject to government laws and regulations on fuel price, petroleum product handling, environmental control, safety requirement and other industry-related laws. Any changes to these rules may have an impact on the operation and expenses of the company. Hence, the compliance with the regulatory requirements is an important consideration of PSO's business operations.
+
+2.9 Major Characteristics Of The Target Market
+
+2.9.1 Demo graphic Diversity
+
+Pakistan State Oil (PSO) has a wide spread market that has various types of customers having various requirements, purchasing pattern, occupation and reasons for fuel consumption. PSO is not reliant on any one customer sector as it is one of one of the nation's key energy companies. The products and services it provides are focused on a wide variety of individual consumers, motorists, businesses, industries and other organizations that need fuel and energy related products for various uses. The company's retail business is primarily focused on use by individuals for their personal vehicles and transport, whereas its commercial and industrial uses are focused on organizations with greater and differing energy needs.
+
+A company's target market is also reflected in the different sectors that the company operates in, and PSO has a diverse target market, with various operations in different sectors. It's involved in a variety of business operations, including retail fuels, industrial customers, aviation, marin
+
+2.9.2 Geographical Reach
+
+PSO also has a strong geographical presence in the country with a wide retail and distribution network. The latest report of PSO, 9MFY26, covers the period of 9 months ended March 31, 2026, which added 59 new outlets to its network for the period, bringing the total to 3,663 outlets. The wide network allows the company to offer fuel and related products to clients in various parts of the country.
+
+The company is well established in the domestic market and this is evident in its sales, where 99.9% of its sales came from within Pakistan during the period. PSO also further extended its energy infrastructure with installation of nine smart charging stations along the Karachi-Peshawar corridor further enhancing its footprint on a key national transportation route.
+
+Overall, the extensive retail network and ongoing expansion of PSO's infrastructure enables it to serve customers in diverse geographical markets and ensure the availability of its products and services at these locations.
+
+2.9.3 Financial Literacy in Awareness
+
+Financial literacy and awareness is a key element in the development of financial and investment market of Pakistan. With greater knowledge about financial services, customers and investors are demanding more information that is clear and understandable to help them make decisions. To boost digital payments and fintech capabilities, in 2026, Pakistan State Oil (PSO) further rolled out its Dual Interface cards nationwide and introduced Raast QR fintech cards via its fintech subsidiary Cerisma. The projects facilitate easy and convenient electronic transactions. Moreover, PSO offers financial and investor data via their official investor site. This increased financial knowledge is therefore an opportunity for PSO to enhance investor, customer and shareholder communication by giving clear information on the company's financial performance and services.
+
+2.9.4 Growing Demand for Shariah Compliant Products
+
+Need for Shariah compliant financial and investment opportunities is increasingly attracting the attention of Pakistan. The Pakistan Stock Exchange (PSX) further enhanced its Shariah compliant investment framework in 2026 by introducing various initiatives to enhance investor awareness, screening and accessibility to Islamic investment products. Since Pakistan State Oil (PSO) is a listed company on PSX, this trend is applicable to the company. The rising demand for Sharia-compliant investments can boost interest of the investors who like to invest in accordance with the Islamic financial principles. This is a chance for PSO to keep transparency and inform the public with precise and consistent information regarding PSO's financial condition and its place in the Sharia-compliant investment market.
+
+2.9.5 Technology adoption 
+
+Technology has become the most important factor that influence the behavior and expectations of PSO target audience. Customer are now moving towards cashless and digital payments. Young generation is now more comfortable with online banking loyalty cards and QR codes. Not only this, due to rising prices of petrol and diesel the customer are now switching to electric vehicle (EVs) so they may require more EV station rather than just only petrol and diesel. So in simple words, the PSO target audience is now becoming more technological oriented creating a need that PSO should provide better EV facilities to its customer
+
+2.9.6 Government and Corporate Sector Participation
+
+Pakistan State Oil (PSO) is a vital instrument for the Government and corporate sector of Pakistan. PSO as a state owned Energy Corporation has a significant responsibility in providing energy security to the country and supply of petroleum products. PSO has continued its interaction with the Government of Pakistan during 9MFY26 to resolve the circular debt issue and search for a sustainable solution to the solvency problems of the energy sector. PSO also has a strong presence in the corporate and industrial industry. The Company supplies fuels and lubricants to a number of industrial and commercial customers under various contracts, tenders and long term trading arrangements. It serves customers in various industries, including energy, defense, manufacturing, transportation, and others. PSO also has a long standing association with Pakistan Railways and provides fuel and lubricants for the Pakistan Railways' requirements. In addition to this involvement in the government and corporate sectors, the participation helps to keep PSO's customer base diversified, contributing to the strengthening of its position in the overall energy supply chain of Pakistan.
+
+2.10 Expected Target Market Growth for the Next 5-10 Years
+
+The growth of the expected target market within the next 5-10 years is projected to be 2.10%.
+
+It is not anticipated that there will be much increase in fuel volumes in Pakistan over the next 5–10 years. Demand could be impacted by high fuel prices and the National Electric Vehicle (NEV) Policy is projected to help diminish the use of traditional fuel over time. But PSO's target market continues to expand with new services and evolving customer requirements.
+
+In Pakistan, the traffic volume is projected to grow and so will be the demand for fuel and other services. Meanwhile, non-fuel retail, convenience services and digital payments can offer new opportunities for PSO to drive retail spend outside of fuel.
+
+It is also expected that their base will increase and expand from a small size into electric vehicles. Additionally, PSO could potentially be introducing EV charging and other EV related services based on the Government's target of 2.2 million EVs by 2030. The lubricants market is projected to expand by approximately 2% per year, and it is crucial to expand PSO's market share and consumer confidence in the products.
+
+PSO's long-term growth prospects are generally expected to be modest across fuel volumes, while the company will witness improved growth prospects in non-fuel retail, lubricants, digital services and electric mobility businesses during the next few years.
+
+2.11 Product and Industry Lifecycles 
+
+[]
+
+Figure 2.1: Product Life Cycle (authors' design)
+
+Economics of product and industry life cycles
+
+PSO has multiple products and services with various stages of the product life cycle. Conventional products like petrol and HSD are established and can be deemed to be in the mature stage and PSO has great network of retail outlets and its status in the fuel market in Pakistan. (PSO⁠￼) Digital payment services, non-fuel retail developing areas can be assigned to the growth stage. PSO is continuing to grow its digital and convenience services. LPG is also witnessing growth, as PSO mentions LPG sales have increased in 9MFY26. (PSO⁠￼)
+
+EV charging is at the introduction phase, as electric mobility is gaining momentum in Pakistan and PSO has commenced the process of increasing its EV charging network. On the other hand, furnace oil is moving towards the decline stage due to lower demand from the power sector. Lubricants like CARIENT are proven products and can be considered to be in the maturity phase. (PSO⁠￼)
+
+The overall portfolio remains balanced with a mix of mature fuel products, a growth in the digital, non-fuel retail and LPG businesses and EV charging is an emerging space, whilst furnace oil is a declining segment
+
+CHAPTER 03: RESEARCH METHODOLOGY
+
+3.1 Objectives
+
+The main aim of this research is to analyse Pakistan State Oil (PSO) and how it is playing its part in the fuel industry of Pakistan. The aim of the study will be to determine the target market for PSO's, the types of customers that they have, their preferences, and the marketing initiatives that PSO has, as well as how its brand image is perceived. It also seeks to gain insights into how customers are experiencing PSO's fuel stations and services and what areas PSO can better serve its customers through improving the customer experience and digital footprint.
+
+The other goal of the research is to know how satisfied, perceived, and opinions of the customers are for PSO products, services, and retail outlets. This study also explores the awareness and usage of PSO's electronic services and other facilities among customers. The aim of the research through customer response is to determine the strengths of PSO and what could be improved. This will enable the researchers to understand potential market opportunities and offer valuable information to enhance customer experience, digital engagement and PSO's image.
+
+3.2 Research Design
+
+To conduct this research, we have chosen a quantitative research design. It helps us measure customer opinions through tested scales and examine the relationships between them using statistics. Our hypotheses were taken from the existing theory in the literature review and then tested against the data.
+
+Along with that, a descriptive and causal-explanatory design is used. The descriptive approach helps to show how customers currently rate PSO's service, brand and products. The causal-explanatory approach helps to examine the relationships between:
+
+i. Service quality and customer satisfaction.
+ii. Trust in fuel and customer satisfaction.
+iii. Digital marketing engagement, brand image and satisfaction.
+iv. Non-fuel retail experience and customer satisfaction.
+v. Customer satisfaction and customer loyalty.
+
+The data were collected at one point in time (cross-sectional). This type of data cannot fully prove cause and effect, so in this report the word "effect" means a relationship that is statistically supported and matches theory.
+
+The main method is a survey, supported by document analysis and field observation. The research onion for this study is shown in Figure 3.1 and the research process in Figure 3.2.
+
+Figure 3.1: Research Onion for This Study (authors' adaptation of the research onion framework)
+
+[Figure 4.1: Research Onion for This Study (authors' adaptation of the research onion framework)]
+[Figure 4.2: Research Process (authors' design)]
+
+Figure 3.2: Research Process (authors' design)
+
+3.3 Data Collection Methods
+
+3.3.1 Survey Questionnaire
+
+This research used the survey questionnaire as the main primary data collection technique. The questionnaire was designed to collect data and market awareness, opinion, preference and experiences of customer on PSO and its services.
+
+The questionnaire focused on questions about PSO's brand image, fuel services, retail outlets, customer satisfaction, digital services and overall customer experience The participants were also asked about their frequency of PSO outlet visiting, their experience at PSO outlets, their knowledge about the digital facilities provided by PSO, and their views regarding the services of PSO.
+
+The questionnaire was sent to the respondents that have been selected and the answers were gathered for further analysis. The information gathered from the questionnaire enabled the researchers to gain an understanding of how customers perceive PSO, what they enjoy about the services that it provides, and areas which they think could be improved. The answers also included valuable insights regarding customer preferences and expectations of PSO's fuel stations and digital services.
+
+The questionnaire responses as well as relevant information from PSO's reports and secondary sources was also taken into account. The researchers gained insight into the customer findings within the wider context and assisted in the analysis of PSO's current marketing activities, customer experience and their digital presence.
+
+3.3.2 Observation
+
+Observation is a method of collecting data, in which information is collected through observation of an organization's activities, operations, services and customer environment. For PSO, observation can be useful for learning about their retail network, services to customers, digital facilities and operational improvements. In 2026, PSO furthered its transformation of its retail footprint with the opening of more VIBE stores, the refurbishment of Shop Stop stores and the enhancement of its digital payment services. PSO also has expanded its electric vehicle charging network on the Karachi-Peshawar route. All these changes can be seen as a part of PSO's initiatives to make customers' life easier, modernize the services which they provide and meet the evolving needs of customers. Hence, observation can offer practical data on the implementation of PSO's strategies in the day-to-day operations.
+
+3.3.3 Document Analysis
+
+Document analysis is a data collection technique used to gain relevant and reliable information from records and documents about an organization. Secondary information relating to PSO's financial performance, operations, business strategies, customer services and recent developments was gathered using document analysis.
+
+The main documents that have been taken into consideration have been PSO's annual reports, quarterly financial reports, official press releases, information for investors, corporate publications, and information found on PSO's official website. These include details regarding the company's financial standing, its operations, its strategic efforts, and its evolution in the business environment.
+
+Official company documentation is significant due to the fact that it offers published and verifiable information that is directly related to PSO. Such a review also provides a comparison of the information in these documents through various periods and provides a better understanding of the company's present situation and direction. Hence, the document analysis is an important secondary-data base to evaluate PSO and its business environment.information.
+
+3.4 Population and Sample Size
+
+3.4.1 Population and Sample Size
+
+The population of this study consists of current and potential PSO customers who live in Hyderabad and nearby districts and use PSO facilities. These customers differ in age, gender, occupation and the type of vehicle they use.
+
+For our research, we used the convenience sampling method. A total of 100 respondents completed the online questionnaire between 22 October and 11 November 2026, and all 100 responses were complete and usable. This final sample of 100 respondents was used to understand the perception and behaviour of PSO's target audience.
+
+3.4.2 Sample Size Adequacy
+
+The adequacy of the sample of 100 respondents was checked against two common rules for PLS-SEM. Under the ten-times rule, the minimum sample is ten times the largest number of structural paths pointing at any one construct (Hair et al., 2022). In our model, Customer Satisfaction receives four paths, so the minimum is 40 respondents. Under the more conservative inverse square-root method (Kock & Hadaya, 2018), a sample of 100 is enough to detect a path coefficient of about 0.25 or larger at the 5% significance level. The sample of 100 respondents therefore meets both rules, although smaller effects may not reach significance. We return to this point in the limitations.
+
+3.5 Research Instrument and Measurement
+
+The questionnaire was built in Google Forms and had 22 questions in four parts: (a) respondent profile (gender, age, occupation and vehicle); (b) PSO usage behaviour (reason for choosing PSO, lubricant brand, convenience-store visits); (c) eight attitude statements measured on a five-point Likert scale from 1 = strongly disagree to 5 = strongly agree, plus overall satisfaction measured from 1 = very dissatisfied to 5 = very satisfied; and (d) preference questions on improvement areas, new services, digital features and EV-charging amenities. Table 3.1 shows how the statements were grouped into the constructs used in the analysis. The full coding scheme is in Appendix A.
+
+Table 3.1: Constructs, items and measurement
+
+  ----------------------------------------------------------------------------------------------------------------------------------------------------------------
+  Construct                                 Code         Questionnaire statement                                                             Measurement
+  ----------------------------------------- ------------ ----------------------------------------------------------------------------------- ---------------------
+  Fuel Quality & Trust (FQT)                PQ1          PSO products are of consistently high quality                                       Reflective, 3 items
+
+                                            PQ2          Confident PSO petrol is not mixed with water/other substances                       
+
+                                            PQ3          My vehicle runs smoothly and gives good mileage on PSO fuel                         
+
+  Station Service & Digital Quality (SSQ)   DS1          PSO digital services make refuelling more convenient                                Reflective, 3 items
+
+                                            SQ1          PSO stations provide useful facilities                                              
+
+                                            SQ2          PSO responds to comments/complaints on social media/WhatsApp                        
+
+  Brand Reputation (BR)                     BR1          PSO has a better reputation than other fuel brands                                  Single item
+
+  Non-Fuel Retail Engagement (NFR)          StoreVisit   How often do you visit the PSO convenience store? (1 = never ... 4 = every visit)   Single item
+
+  Customer Satisfaction (CS)                SAT1         Overall, I am satisfied with my experience at PSO                                   Single item
+
+  EV awareness (descriptive only)           EV1          I have knowledge of PSO EV-charging stations                                        Not in model
+  ----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Note: Single-item measures are acceptable in PLS-SEM when the concept is concrete and clearly understood by respondents (Diamantopoulos et al., 2012).
+
+3.6 Conceptual Framework and Hypotheses
+
+The framework follows the causal-explanatory design described in Section 3.2. It is based on the expectancy-disconfirmation view of satisfaction (Oliver, 1980) and on service-quality theory (Parasuraman et al., 1988). Customers form a view of PSO's brand from the core product (fuel quality and trust) and from the service experience at the station (facilities, digital services and complaint response). Brand reputation, together with the core product and the service experience, then shapes overall satisfaction. Engagement with the non-fuel retail offer (the Shop Stop/VIBE convenience store) is included as a further driver of satisfaction. Customer loyalty, listed in Section 3.2, was not measured in the final questionnaire and is therefore left for future research. The framework is shown in Figure 3.3.
+
+[]
+
+Figure 3.3: Conceptual framework of the study (authors' design)
+
+The following hypotheses were tested:
+
+  H1: Fuel Quality & Trust has a positive effect on PSO's Brand Reputation.
+
+  H2: Station Service & Digital Quality has a positive effect on PSO's Brand Reputation.
+
+  H3: Fuel Quality & Trust has a positive effect on Customer Satisfaction.
+
+  H4: Station Service & Digital Quality has a positive effect on Customer Satisfaction.
+
+  H5: Brand Reputation has a positive effect on Customer Satisfaction.
+
+  H6: Non-Fuel Retail Engagement has a positive effect on Customer Satisfaction.
+
+  H7: Brand Reputation mediates the relationship between Fuel Quality & Trust and Customer Satisfaction.
+
+  H8: Brand Reputation mediates the relationship between Station Service & Digital Quality and Customer Satisfaction.
+
+3.7 Data Analysis Techniques
+
+The analysis was done in two stages. In the first stage (IBM SPSS Statistics procedures), the responses were coded into numbers and screened. We then ran frequency analysis, descriptive statistics, reliability analysis (Cronbach's alpha), exploratory factor analysis (KMO, Bartlett's test and principal component analysis with varimax rotation) and normality tests (Kolmogorov-Smirnov and Shapiro-Wilk). This was followed by Spearman correlation, multiple linear regression, independent-samples t-tests with Mann-Whitney U, one-way ANOVA with Kruskal-Wallis, and chi-square tests of independence. The coded and cleaned data set was exported as SPSS_Analysis.csv.
+
+In the second stage, SPSS_Analysis.csv was used to estimate the structural model with partial least squares structural equation modelling (PLS-SEM), the method used by SmartPLS 4. PLS-SEM was chosen because the data are not normally distributed (Section 4.7), the sample is modest, the model mixes multi-item and single-item constructs, and the aim is to explain and predict satisfaction (Hair et al., 2022). The SmartPLS 4 default settings were used: the path weighting scheme, a maximum of 3,000 iterations, a stop criterion of 10⁻⁷ and standardised indicators. For significance testing we used bootstrapping with 5,000 subsamples, percentile confidence intervals and two-tailed tests at the 5% level. The evaluation criteria are summarised in Table 3.2.
+
+Table 3.2: PLS-SEM evaluation criteria used in this study
+
+  ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  Assessment              Criterion                                        Threshold                                             Source
+  ----------------------- ------------------------------------------------ ----------------------------------------------------- --------------------------------------------------
+  Indicator reliability   Outer loading                                    ≥ 0.708 (0.40-0.70 kept if CR and AVE are adequate)   Hair et al. (2022)
+
+  Internal consistency    Cronbach's alpha, rho_A, composite reliability   0.70-0.95                                             Nunnally & Bernstein (1994); Hair et al. (2022)
+
+  Convergent validity     Average variance extracted (AVE)                 ≥ 0.50                                                Fornell & Larcker (1981)
+
+  Discriminant validity   Fornell-Larcker; HTMT                            √AVE > inter-construct correlation; HTMT < 0.90       Fornell & Larcker (1981); Henseler et al. (2015)
+
+  Collinearity            Variance inflation factor (VIF)                  < 3.3 (ideal), < 5 (acceptable)                       Kock (2015); Hair et al. (2022)
+
+  Path significance       Bootstrapped t / p values                        |t| > 1.96, p < .05                                   Hair et al. (2022)
+
+  Explanatory power       R²                                               0.25 weak, 0.50 moderate, 0.75 substantial            Hair et al. (2022)
+
+  Effect size             f²                                               0.02 small, 0.15 medium, 0.35 large                   Cohen (1988)
+
+  Predictive power        Q²predict (PLSpredict)                           > 0                                                   Shmueli et al. (2019)
+
+  Model fit               SRMR                                             < 0.08                                                Hu & Bentler (1999)
+  ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+3.8 Ethical Considerations
+
+Participation was voluntary and anonymous. The questionnaire did not collect names, phone numbers or other identifying information, and respondents could stop at any time. The data were used only for this academic project.
+
+CHAPTER 04: DATA ANALYSIS AND FINDINGS
+
+This chapter presents the analysis of the 100 completed questionnaires. Sections 4.1 to 4.12 report the IBM SPSS Statistics analysis. Section 4.13 reports the PLS-SEM (SmartPLS) assessment of the measurement and structural models. Unless stated otherwise, all tables and figures are the authors' own analysis of the survey data (N = 100).
+
+4.1 Data Preparation and Screening
+
+All 100 responses were downloaded from Google Forms and coded in SPSS. Likert answers were coded 1-5 and categorical answers were given numeric codes (Appendix A). Spelling variants were merged. For example, 'House wife', 'Housewife' and 'Housewife ' were combined, and the one teacher and one driver were grouped with salaried respondents. There were no missing values in the model variables. The two optional questions were left blank only by respondents to whom they did not apply. Table 4.1 summarises the screening.
+
+Table 4.1: Data screening summary
+
+  ------------------------------------------------------------------------------------------------------------------------------
+  Screening check                                                                                              Result
+  ------------------------------------------------------------------------------------------------------------ -----------------
+  Responses received                                                                                           100
+
+  Missing values in model variables                                                                            0
+
+  Responses with blank 'reason for not visiting' (visit 'Sometimes'/'Every visit' - question not applicable)   17
+
+  Blank 'digital feature' answers                                                                              4
+
+  Out-of-range codes                                                                                           0
+
+  Contradictory straight-liners (all items 'Strongly disagree' but 'Very satisfied')                           4
+
+  Responses retained for main analysis                                                                         100
+  ------------------------------------------------------------------------------------------------------------------------------
+
+Note: 4 respondents answered 'Strongly disagree' to every attitude statement but still reported being 'Very satisfied' with PSO. This pattern suggests careless responding or a misread scale. To keep the full sample of 100, these cases were retained and flagged (variable Straightliner). A robustness check without them is reported in Section 4.13.6.
+
+4.2 Demographic Profile of Respondents
+
+Table 4.2: Demographic profile of respondents (SPSS frequencies)
+
+  -------------------------------------------------------------------------------------------------------
+  Variable              Category               Frequency   Percent   Valid Percent   Cumulative Percent
+  --------------------- ---------------------- ----------- --------- --------------- --------------------
+  Gender                Male                   37          37.0      37.0            37.0
+
+                        Female                 61          61.0      61.0            98.0
+
+                        Prefer not to say      2           2.0       2.0             100.0
+
+  Age group             18-24                  63          63.0      63.0            63.0
+
+                        25-34                  25          25.0      25.0            88.0
+
+                        35-44                  10          10.0      10.0            98.0
+
+                        45-54                  2           2.0       2.0             100.0
+
+  Occupation            Student                68          68.0      68.0            68.0
+
+                        Salaried / employed    10          10.0      10.0            78.0
+
+                        Business owner         12          12.0      12.0            90.0
+
+                        Housewife              8           8.0       8.0             98.0
+
+                        Medical professional   2           2.0       2.0             100.0
+
+  Vehicle mainly used   Car                    63          63.0      63.0            63.0
+
+                        Motorcycle             25          25.0      25.0            88.0
+
+                        Rickshaw               7           7.0       7.0             95.0
+
+                        Commercial vehicle     4           4.0       4.0             99.0
+
+                        Other (train)          1           1.0       1.0             100.0
+  -------------------------------------------------------------------------------------------------------
+
+Table 4.2 shows that the sample was mostly female (61%) and young: 63% were aged 18-24 and a further 25% were 25-34. Students formed the largest occupational group (68%), followed by business owners (12%) and salaried employees (10%). Most respondents drive a car (63%) or a motorcycle (25%). The sample therefore mainly represents young, urban, educated fuel buyers in Hyderabad. These are PSO's next generation of customers and the group most likely to adopt digital and EV services. Figures 4.1 to 4.4 show the profile.
+
+[]
+
+Figure 4.1: Gender of respondents (authors' analysis of survey data, N = 100)
+
+[]
+
+Figure 4.2: Age group of respondents (authors' analysis of survey data, N = 100)
+
+[]
+
+Figure 4.3: Occupation of respondents (authors' analysis of survey data, N = 100)
+
+[]
+
+Figure 4.4: Vehicle mainly used (authors' analysis of survey data, N = 100)
+
+4.3 Customer Behaviour and Brand Choice
+
+Table 4.3: Customer behaviour (SPSS frequencies)
+
+  ------------------------------------------------------------------------------------------------------------------------------
+  Variable                            Category                        Frequency   Percent   Valid Percent   Cumulative Percent
+  ----------------------------------- ------------------------------- ----------- --------- --------------- --------------------
+  Primary reason for choosing PSO     Fuel quality & trust            48          48.0      48.0            48.0
+
+                                      Location / route convenience    44          44.0      44.0            92.0
+
+                                      Loyalty rewards / PSO cards     5           5.0       5.0             97.0
+
+                                      Shop Stop / non-fuel services   3           3.0       3.0             100.0
+
+  Engine oil / lubricant brand used   PSO                             43          43.0      43.0            43.0
+
+                                      Shell                           23          23.0      23.0            66.0
+
+                                      Caltex                          11          11.0      11.0            77.0
+
+                                      ZIC                             10          10.0      10.0            87.0
+
+                                      TotalEnergies                   6           6.0       6.0             93.0
+
+                                      Other brands                    7           7.0       7.0             100.0
+
+  Visits PSO convenience store        Never                           15          15.0      15.0            15.0
+
+                                      Rarely                          28          28.0      28.0            43.0
+
+                                      Sometimes                       43          43.0      43.0            86.0
+
+                                      Every visit                     14          14.0      14.0            100.0
+  ------------------------------------------------------------------------------------------------------------------------------
+
+Customers choose PSO almost equally for fuel quality and trust (48%) and for location/route convenience (44%). Only 5% are drawn by loyalty rewards and 3% by Shop Stop or other non-fuel services. In other words, PSO's loyalty and retail offers are not yet a reason to choose PSO. In lubricants, PSO is the most-used brand (43%), ahead of Shell (23%), Caltex (11%) and ZIC (10%). Even so, 57% of PSO fuel customers buy a competitor's engine oil, which is the cross-selling gap described in Section 1.8.3. 'Trusted brand' was the most common reason for the lubricant choice (Figure 4.7), so trust, not price, drives lubricant purchases.
+
+[]
+
+Figure 4.5: Primary reason for choosing PSO (authors' analysis of survey data, N = 100)
+
+[]
+
+Figure 4.6: Engine oil / lubricant brand currently used (authors' analysis of survey data, N = 100)
+
+[]
+
+Figure 4.7: Reason for using the chosen lubricant brand (authors' analysis of survey data, N = 100)
+
+Use of the convenience store is low. Only 14% visit the store on every trip, while 43% visit rarely or never. Among those who rarely or never visit, the main reasons are not wanting to leave the vehicle (37%) and the store being not attractive (33%) (Figure 4.9). This supports the case for forecourt-to-car services such as car-window delivery and order-ahead through an app.
+
+[]
+
+Figure 4.8: Frequency of visits to the PSO convenience store (authors' analysis of survey data, N = 100)
+
+[]
+
+Figure 4.9: Reasons for rarely or never visiting the convenience store (authors' analysis of survey data, N = 100)
+
+4.4 Descriptive Statistics of the Attitude Items
+
+Table 4.4: Descriptive statistics
+
+  --------------------------------------------------------------------------------------------------------------------------------------
+  Code   Statement                                                      N     Min   Max   Mean    Std. Deviation   Skewness   Kurtosis
+  ------ -------------------------------------------------------------- ----- ----- ----- ------- ---------------- ---------- ----------
+  PQ1    PSO products are of consistently high quality                  100   1     5     3.440   0.914            -0.508     0.549
+
+  PQ2    Confident PSO petrol is not mixed with water/other substance   100   1     5     3.450   1.019            -0.476     -0.005
+
+  PQ3    My vehicle runs smoothly and gives good mileage on PSO fuel    100   1     5     3.540   0.926            -0.743     0.715
+
+  BR1    PSO has a better reputation than other fuel brands             100   1     5     3.330   1.146            -0.475     -0.468
+
+  DS1    PSO digital services make refuelling more convenient           100   1     5     3.390   1.072            -0.837     0.505
+
+  SQ1    PSO stations provide useful facilities                         100   1     5     3.380   0.982            -0.700     0.536
+
+  SQ2    PSO responds to comments/complaints on social media/WhatsApp   100   1     5     3.000   0.995            -0.377     -0.180
+
+  EV1    I have knowledge of PSO EV-charging stations                   100   1     5     2.760   1.190            0.039      -1.000
+
+  SAT1   Overall, I am satisfied with my experience at PSO              100   1     5     3.680   0.827            -0.431     0.321
+  --------------------------------------------------------------------------------------------------------------------------------------
+
+Note: Scale 1 = strongly disagree to 5 = strongly agree; SAT1: 1 = very dissatisfied to 5 = very satisfied. Std. error of skewness = .241; std. error of kurtosis = .478.
+
+Table 4.4 shows that every item except EV awareness has a mean at or above the neutral midpoint of 3. Overall satisfaction is the highest-rated item (M = 3.68, SD = 0.83). Customers agree that their vehicle runs smoothly on PSO fuel (PQ3, M = 3.54) and that PSO fuel is not adulterated (PQ2, M = 3.45). However, the two lowest scores point to clear gaps: PSO's response to complaints on social media/WhatsApp (SQ2, M = 3.00) and awareness of PSO EV-charging stations (EV1, M = 2.76). Brand reputation versus competitors (BR1) has the widest spread (SD = 1.15), so customers are divided on whether PSO is better than Shell, TotalEnergies or Attock. All skewness and kurtosis values lie within ±2, which is acceptable for Likert data (George & Mallery, 2019). Figures 4.10 to 4.12 show the distributions.
+
+[]
+
+Figure 4.10: Distribution of responses to the attitude statements (authors' analysis of survey data, N = 100)
+
+[]
+
+Figure 4.11: Mean score of each attitude item (authors' analysis of survey data, N = 100)
+
+[]
+
+Figure 4.12: Overall satisfaction with PSO (authors' analysis of survey data, N = 100)
+
+About six in ten respondents are satisfied or very satisfied with PSO (62%), 31% are neutral and only 7% are dissatisfied. The large neutral group is an opportunity: these customers are not unhappy, but PSO has not yet given them a reason to be enthusiastic.
+
+4.5 Reliability Analysis
+
+Table 4.5: Reliability statistics (Cronbach's alpha)
+
+  ------------------------------------------------------------------------------------------------------------------------
+  Scale                                     Cronbach's Alpha   Cronbach's Alpha Based on Standardized Items   N of Items
+  ----------------------------------------- ------------------ ---------------------------------------------- ------------
+  Fuel Quality & Trust (FQT)                0.845              0.846                                          3
+
+  Station Service & Digital Quality (SSQ)   0.713              0.715                                          3
+
+  All eight attitude items                  0.875              0.880                                          8
+  ------------------------------------------------------------------------------------------------------------------------
+
+Table 4.6: Item-total statistics
+
+  --------------------------------------------------------------------------------------------------------------------------------------------------
+  Item   Scale   Scale Mean if Item Deleted   Scale Variance if Item Deleted   Corrected Item-Total Correlation   Cronbach's Alpha if Item Deleted
+  ------ ------- ---------------------------- -------------------------------- ---------------------------------- ----------------------------------
+  PQ1    FQT     6.990                        3.121                            0.710                              0.786
+
+  PQ2    FQT     6.980                        2.828                            0.695                              0.804
+
+  PQ3    FQT     6.890                        3.028                            0.733                              0.763
+
+  DS1    SSQ     6.380                        2.965                            0.488                              0.681
+
+  SQ1    SSQ     6.390                        3.069                            0.547                              0.606
+
+  SQ2    SSQ     6.770                        2.987                            0.564                              0.584
+  --------------------------------------------------------------------------------------------------------------------------------------------------
+
+Cronbach's alpha is 0.845 for Fuel Quality & Trust and 0.713 for Station Service & Digital Quality. Both are above the 0.70 benchmark (Nunnally & Bernstein, 1994), so both scales are internally consistent. All corrected item-total correlations are above 0.30, and deleting any item would lower alpha (Table 4.6). All items were therefore retained.
+
+4.6 Exploratory Factor Analysis
+
+Table 4.7: KMO and Bartlett's test
+
+  --------------------------------------------------------------------------
+  Test                                                 Value
+  ---------------------------------------------------- ---------------------
+  Kaiser-Meyer-Olkin Measure of Sampling Adequacy      0.850
+
+  Bartlett's Test of Sphericity - Approx. Chi-Square   265.685
+
+  Bartlett's Test of Sphericity - df                   15
+
+  Bartlett's Test of Sphericity - Sig.                 < .001
+  --------------------------------------------------------------------------
+
+Table 4.8: Total variance explained (principal component analysis)
+
+  -------------------------------------------------------------------------------------------------------------------------------
+  Component   Initial Eigenvalue - Total   % of Variance   Cumulative %   Rotation SS Loadings - Total   Rotation % of Variance
+  ----------- ---------------------------- --------------- -------------- ------------------------------ ------------------------
+  1           3.629                        60.5            60.5           2.406                          40.1
+
+  2           0.662                        11.0            71.5           1.884                          31.4
+
+  3           0.616                        10.3            81.8                                          
+
+  4           0.510                        8.5             90.3                                          
+
+  5           0.329                        5.5             95.8                                          
+
+  6           0.254                        4.2             100.0                                         
+  -------------------------------------------------------------------------------------------------------------------------------
+
+Note: Extraction method: principal component analysis. Rotation sums of squared loadings shown for the two theory-based components (varimax).
+
+Table 4.9: Rotated component matrix (varimax with Kaiser normalisation)
+
+  -----------------------------------------------------------------------
+  Item       Component 1 (FQT)    Component 2 (SSQ)    Communality
+  ---------- -------------------- -------------------- ------------------
+  PQ1        0.875                0.164                0.793
+
+  PQ2        0.648                0.542                0.713
+
+  PQ3        0.849                0.313                0.818
+
+  DS1        0.286                0.751                0.646
+
+  SQ1        0.600                0.478                0.588
+
+  SQ2        0.243                0.821                0.733
+  -----------------------------------------------------------------------
+
+Note: Loadings above 0.50 indicate the item belongs to that component.
+
+The KMO value of 0.850 is 'meritorious' (Kaiser, 1974), and Bartlett's test is significant (p < .001), so the six items are suitable for factor analysis. Under the eigenvalue-greater-than-one rule, a single component explains 60.5% of the variance (Table 4.8; Figure 4.13). This means customers tend to judge PSO's fuel and service together as one overall impression. When the two theory-based components are extracted, they explain 71.5% of the variance. PQ1 and PQ3 load clearly on Fuel Quality & Trust, and DS1 and SQ2 load clearly on Station Service & Digital Quality. PQ2 and SQ1 load on both components (Table 4.9), which shows the two constructs overlap. Discriminant validity is examined more formally with the Fornell-Larcker and HTMT criteria in Section 4.13.
+
+[]
+
+Figure 4.13: Scree plot of the six FQT and SSQ items (authors' analysis of survey data, N = 100)
+
+4.7 Normality Tests
+
+Table 4.10: Tests of normality
+
+  ---------------------------------------------------------------------------------------------------------------
+  Variable        Kolmogorov-Smirnov Statistic   K-S df   K-S Sig.   Shapiro-Wilk Statistic   S-W df   S-W Sig.
+  --------------- ------------------------------ -------- ---------- ------------------------ -------- ----------
+  FQT (mean)      0.145                          100      <.001      0.926                    100      <.001
+
+  SSQ (mean)      0.186                          100      <.001      0.921                    100      <.001
+
+  BR1             0.221                          100      <.001      0.896                    100      <.001
+
+  StoreVisit      0.255                          100      <.001      0.871                    100      <.001
+
+  SAT1            0.271                          100      <.001      0.864                    100      <.001
+  ---------------------------------------------------------------------------------------------------------------
+
+Note: Lilliefors significance correction applied to the Kolmogorov-Smirnov test.
+
+Both the Kolmogorov-Smirnov and Shapiro-Wilk tests are significant (p < .05) for every variable, so the data are not normally distributed (Table 4.10; Figure 4.14). This is normal for five-point rating scales. For this reason we used Spearman's correlation and non-parametric group tests alongside the parametric ones, and we used PLS-SEM, which does not assume normality, for the structural model.
+
+[]
+
+Figure 4.14: Histograms of the main study variables with normal curve (authors' analysis of survey data, N = 100)
+
+4.8 Correlation Analysis
+
+Table 4.11: Spearman's rank-order correlations between the study variables
+
+  --------------------------------------------------------------------------
+           FQT        SSQ        BR         NFR        EV         CS
+  -------- ---------- ---------- ---------- ---------- ---------- ----------
+  FQT      1                                                      
+
+  SSQ      0.629**    1                                           
+
+  BR       0.532**    0.510**    1                                
+
+  NFR      0.041      0.036      -0.155     1                     
+
+  EV       0.410**    0.414**    0.292**    0.111      1          
+
+  CS       0.240*     0.261**    0.207*     0.311**    0.178      1
+  --------------------------------------------------------------------------
+
+Note: * Correlation is significant at the 0.01 level (2-tailed); at the 0.05 level. FQT and SSQ are scale means; BR = BR1; NFR = StoreVisit; EV = EV1; CS = SAT1.
+
+All four proposed drivers are positively and significantly correlated with Customer Satisfaction: store-visit engagement (ρ = .311, p = .002), Station Service & Digital Quality (ρ = .261, p = .009), Fuel Quality & Trust (ρ = .240, p = .016) and Brand Reputation (ρ = .207, p = .039). These are weak-to-moderate correlations. Fuel quality and station service are strongly related to each other (ρ = .629) and to brand reputation (ρ = .532 and .510). This suggests that a good forecourt experience and trusted fuel together build the PSO brand. EV awareness is linked to the fuel and service perceptions but not to satisfaction.
+
+4.9 Multiple Regression Analysis
+
+Table 4.12: Model summary (dependent variable: overall satisfaction, SAT1)
+
+  ----------------------------------------------------------------------------------------------
+  Model     R        R Square   Adjusted R Square   Std. Error of the Estimate   Durbin-Watson
+  --------- -------- ---------- ------------------- ---------------------------- ---------------
+  Model 1   0.385    0.148      0.112               0.779                        1.970
+
+  ----------------------------------------------------------------------------------------------
+
+Note: Predictors: (Constant), FQT, SSQ, BR1, StoreVisit.
+
+Table 4.13: ANOVA for the regression model
+
+  ------------------------------------------------------------------------------
+  Model 1        Sum of Squares   df      Mean Square   F          Sig.
+  -------------- ---------------- ------- ------------- ---------- -------------
+  Regression     10.051           4       2.513         4.136      .004
+
+  Residual       57.709           95      0.607                    
+
+  Total          67.760           99                               
+  ------------------------------------------------------------------------------
+
+Table 4.14: Regression coefficients
+
+  -------------------------------------------------------------------------------------------------------------
+  Predictor                                 B        Std. Error   Beta     t        Sig.    Tolerance   VIF
+  ----------------------------------------- -------- ------------ -------- -------- ------- ----------- -------
+  (Constant)                                2.401    0.441                 5.439    <.001               
+
+  Fuel Quality & Trust (FQT)                -0.102   0.146        -0.103   -0.699   .486    0.413       2.422
+
+  Station Service & Digital Quality (SSQ)   0.061    0.143        0.059    0.422    .674    0.454       2.204
+
+  Brand Reputation (BR1)                    0.186    0.089        0.258    2.090    .039    0.587       1.704
+
+  Store visit frequency (NFR)               0.319    0.087        0.353    3.649    <.001   0.960       1.041
+  -------------------------------------------------------------------------------------------------------------
+
+The regression model is statistically significant, F(4, 95) = 4.136, p = .004, and explains 14.8% of the variance in satisfaction (adjusted R² = 0.112). Two predictors are significant when the others are held constant: store-visit engagement (β = 0.353, p < .001) and brand reputation (β = 0.258, p = .039). Fuel Quality & Trust and Station Service & Digital Quality are not significant in this model. Because they correlate with satisfaction on their own (Table 4.11), their effect is most likely carried through brand reputation, which is tested in the PLS-SEM mediation analysis. All VIF values are below 2.5, so multicollinearity is not a concern, and the Durbin-Watson value of 1.97 shows independent residuals. The P-P plot in Figure 4.15 shows residuals close to the diagonal.
+
+[]
+
+Figure 4.15: Regression diagnostics: normal P-P plot and residual scatter plot (authors' analysis of survey data, N = 100)
+
+4.10 Group Comparisons
+
+Table 4.15: Gender differences: independent-samples t-test and Mann-Whitney U (male n = 37, female n = 61)
+
+  ----------------------------------------------------------------------------------------------------------------------------------------
+  Variable     Male Mean   Male SD   Female Mean   Female SD   Levene Sig.   t        t-test Sig. (2-tailed)   Mann-Whitney U   M-W Sig.
+  ------------ ----------- --------- ------------- ----------- ------------- -------- ------------------------ ---------------- ----------
+  FQT (mean)   3.495       0.636     3.481         0.946       .123          0.083    .934                     1053.000         .577
+
+  SSQ (mean)   3.306       0.713     3.235         0.881       .477          0.417    .678                     1130.500         .991
+
+  BR1          3.432       1.094     3.295         1.188       .435          0.571    .569                     1198.500         .596
+
+  SAT1         3.541       0.869     3.770         0.804       .275          -1.331   .186                     970.000          .211
+  ----------------------------------------------------------------------------------------------------------------------------------------
+
+Note: 'Prefer not to say' (n = 2) excluded. Equal variances assumed where Levene's test p > .05.
+
+Table 4.16: One-way ANOVA and Kruskal-Wallis tests by vehicle type and age group
+
+  ------------------------------------------------------------------------------------------------------------------------------------------------------
+  Grouping   Variable     Group means                                                               ANOVA F   ANOVA Sig.   Kruskal-Wallis H   K-W Sig.
+  ---------- ------------ ------------------------------------------------------------------------- --------- ------------ ------------------ ----------
+  Vehicle    FQT (mean)   Car: 3.48 (n = 63); Motorcycle: 3.44 (n = 25); Other: 3.53 (n = 12)       0.047     .954         0.112              .945
+
+  Vehicle    SSQ (mean)   Car: 3.28 (n = 63); Motorcycle: 3.23 (n = 25); Other: 3.22 (n = 12)       0.043     .958         0.285              .867
+
+  Vehicle    SAT1         Car: 3.71 (n = 63); Motorcycle: 3.72 (n = 25); Other: 3.42 (n = 12)       0.687     .506         1.756              .416
+
+  Age        FQT (mean)   18-24: 3.60 (n = 63); 25-34: 3.19 (n = 25); 35 and above: 3.42 (n = 12)   2.333     .102         4.280              .118
+
+  Age        SSQ (mean)   18-24: 3.41 (n = 63); 25-34: 2.96 (n = 25); 35 and above: 3.06 (n = 12)   3.363     .039         7.219              .027
+
+  Age        SAT1         18-24: 3.68 (n = 63); 25-34: 3.76 (n = 25); 35 and above: 3.50 (n = 12)   0.396     .674         1.399              .497
+  ------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Note: Small groups were merged: vehicle = car / motorcycle / rickshaw-commercial-other; age = 18-24 / 25-34 / 35 and above.
+
+Male and female respondents rate PSO similarly on every variable (all p > .05). Perceptions also do not differ by vehicle type. The one significant difference is by age for Station Service & Digital Quality (ANOVA p = .039; Kruskal-Wallis p = .027). Respondents aged 18-24 rate PSO's service and digital offer more favourably than those aged 25-34. Older, working customers appear more demanding of station facilities and complaint handling, so service improvements should not be designed for young customers only.
+
+4.11 Chi-Square Test of Independence
+
+Table 4.17: Cross-tabulation: primary reason for choosing PSO × lubricant brand used
+
+  -------------------------------------------------------------------------------
+  Primary reason for choosing PSO   PSO lubricant   Other brand    Total
+  --------------------------------- --------------- -------------- --------------
+  Fuel quality & trust              24 (50.0%)      24 (50.0%)     48 (100.0%)
+
+  Location / route convenience      15 (34.1%)      29 (65.9%)     44 (100.0%)
+
+  Rewards / non-fuel services       4 (50.0%)       4 (50.0%)      8 (100.0%)
+
+  Total                             43 (43.0%)      57 (57.0%)     100 (100.0%)
+  -------------------------------------------------------------------------------
+
+Table 4.18: Chi-square tests
+
+  --------------------------------------------------------------------------------------
+  Test                     Value           df        Asymptotic Significance (2-sided)
+  ------------------------ --------------- --------- -----------------------------------
+  Pearson Chi-Square       2.544           2         .280
+
+  Likelihood Ratio         2.566           2         .277
+
+  Cramér's V               0.160                     .280
+  --------------------------------------------------------------------------------------
+
+Note: 2 cells (33.3%) have an expected count below 5; the minimum expected count is 3.44.
+
+PSO lubricant use is higher among customers who choose PSO for fuel quality and trust (50%) than among those who choose it for location (34%). However, the association is not statistically significant (χ²(2) = 2.544, p = .280, Cramér's V = 0.160). The pattern still suggests that trust in PSO fuel carries over to PSO lubricants. Customers who stop at PSO only because it is convenient are the main group buying competitor oils, so they are the clearest cross-selling target. One-third of cells have expected counts below 5, so this result should be read with caution.
+
+[]
+
+Figure 4.16: Lubricant brand used by primary reason for choosing PSO (authors' analysis of survey data, N = 100)
+
+4.12 Customer Insights for Service Development
+
+Table 4.19: Customer priorities for improvement and new services
+
+  ------------------------------------------------------------------------------------------------------
+  Variable                              Response                   Frequency   Percent   Valid Percent
+  ------------------------------------- -------------------------- ----------- --------- ---------------
+  Area needing most improvement         Cleanliness & washrooms    46          46.0      46.0
+
+                                        Staff service              19          19.0      19.0
+
+                                        Shop layout                17          17.0      17.0
+
+                                        Lighting & safety          10          10.0      10.0
+
+                                        Complaint handling         8           8.0       8.0
+
+  New service of most interest          Grab & Go snacks           29          29.0      29.0
+
+                                        Fresh hot food             23          23.0      23.0
+
+                                        Emergency car-care items   18          18.0      18.0
+
+                                        PSO own-brand products     16          16.0      16.0
+
+                                        Car-window delivery        9           9.0       9.0
+
+                                        Motorcycle essentials      5           5.0       5.0
+
+  Digital feature would use             QR discounts at pump       34          34.0      35.4
+
+                                        Fuel & Food app            29          29.0      30.2
+
+                                        Fast / VIP lane            21          21.0      21.9
+
+                                        Personalised rewards       8           8.0       8.3
+
+                                        QR complaint system        4           4.0       4.2
+
+  Amenity wanted while charging an EV   AC lounges & Wi-Fi         30          30.0      30.0
+
+                                        Coffee / snack bar         28          28.0      28.0
+
+                                        Workstations               11          11.0      11.0
+
+                                        Phone-charging lockers     8           8.0       8.0
+
+                                        None                       23          23.0      23.0
+  ------------------------------------------------------------------------------------------------------
+
+Table 4.19 and Figures 4.17 to 4.20 turn the survey into a list of practical priorities for PSO:
+
+  (a) Cleanliness and washrooms is by far the area most in need of improvement (46%). It is followed by staff service (19%) and shop layout (17%). These match the inconsistent dealer standards described in Section 1.8.2.
+
+  (b) For new services, customers want quick food: Grab & Go snacks (29%) and fresh hot food (23%). Emergency car-care items (18%) and PSO own-brand products (16%) come next.
+
+  (c) The most wanted digital features are QR discounts at the pump (35% of those answering) and a Fuel & Food app (30%). This shows customers will adopt digital tools that save money or time.
+
+  (d) While charging an EV, customers would most like AC lounges with Wi-Fi (30%) or a coffee/snack bar (28%). Together with the low EV awareness score (EV1), this shows PSO's EV network is under-promoted.
+
+[]
+
+Figure 4.17: Area needing the most improvement (authors' analysis of survey data, N = 100)
+
+[]
+
+Figure 4.18: New services of most interest (authors' analysis of survey data, N = 100)
+
+[]
+
+Figure 4.19: Digital features respondents would use (authors' analysis of survey data, N = 100)
+
+[]
+
+Figure 4.20: Preferred amenity while charging an EV (authors' analysis of survey data, N = 100)
+
+4.13 Structural Equation Modelling (PLS-SEM / SmartPLS)
+
+4.13.1 Model Specification
+
+The conceptual model in Figure 3.3 was estimated on SPSS_Analysis.csv (N = 100). Fuel Quality & Trust (three indicators) and Station Service & Digital Quality (three indicators) are reflective constructs; Brand Reputation, Non-Fuel Retail Engagement and Customer Satisfaction are single-item constructs. The PLS algorithm (path weighting scheme) converged in 5 iterations, well below the 3,000-iteration limit, and bootstrapping used 5,000 subsamples. Following Hair et al. (2022), the measurement model is assessed first and the structural model second.
+
+[]
+
+Figure 4.21: PLS-SEM algorithm output: outer loadings, path coefficients and R² (inside circles) (authors' analysis of survey data, N = 100)
+
+4.13.2 Measurement Model: Indicator Reliability
+
+Table 4.20: Outer loadings, outer weights and indicator collinearity (VIF)
+
+  -----------------------------------------------------------------------------------------------------------------
+  Indicator    Construct                           Outer loading   T statistics   P values   Outer weight   VIF
+  ------------ ----------------------------------- --------------- -------------- ---------- -------------- -------
+  PQ1          Fuel Quality & Trust                0.876           22.061         <.001      0.383          2.040
+
+  PQ2          Fuel Quality & Trust                0.847           13.116         <.001      0.333          1.939
+
+  PQ3          Fuel Quality & Trust                0.899           32.043         <.001      0.425          2.172
+
+  DS1          Station Service & Digital Quality   0.736           6.807          <.001      0.358          1.313
+
+  SQ1          Station Service & Digital Quality   0.825           13.933         <.001      0.448          1.451
+
+  SQ2          Station Service & Digital Quality   0.830           18.902         <.001      0.443          1.484
+
+  StoreVisit   Non-Fuel Retail Engagement          1.000                                     1.000          1.000
+
+  BR1          Brand Reputation                    1.000                                     1.000          1.000
+
+  SAT1         Customer Satisfaction               1.000                                     1.000          1.000
+  -----------------------------------------------------------------------------------------------------------------
+
+Note: t and p values from 5,000 bootstrap subsamples. Single-item constructs have a fixed loading of 1.000 and are not tested.
+
+All six reflective indicators have outer loadings between 0.736 and 0.899. All are above the 0.708 threshold and significant at p < .001. Each indicator therefore shares more than half of its variance with its construct. All outer VIF values are below 3.3, so there is no indicator collinearity and no sign of common-method bias (Kock, 2015).
+
+4.13.3 Measurement Model: Internal Consistency and Convergent Validity
+
+Table 4.21: Construct reliability and validity
+
+  ---------------------------------------------------------------------------------------------------------------
+  Construct                                 Cronbach's alpha   rho_A    Composite reliability (rho_c)   AVE
+  ----------------------------------------- ------------------ -------- ------------------------------- ---------
+  Fuel Quality & Trust (FQT)                0.846              0.859    0.907                           0.764
+
+  Station Service & Digital Quality (SSQ)   0.715              0.726    0.840                           0.637
+
+  Non-Fuel Retail Engagement (NFR)          1.000              1.000    1.000                           1.000
+
+  Brand Reputation (BR)                     1.000              1.000    1.000                           1.000
+
+  Customer Satisfaction (CS)                1.000              1.000    1.000                           1.000
+  ---------------------------------------------------------------------------------------------------------------
+
+Cronbach's alpha (0.846 and 0.715), rho_A (0.859 and 0.726) and composite reliability (0.907 and 0.840) all fall within the recommended 0.70-0.95 range for the two multi-item constructs. The AVE values (0.764 for FQT and 0.637 for SSQ) exceed 0.50, which confirms convergent validity. Single-item constructs have values of 1.000 by definition.
+
+4.13.4 Measurement Model: Discriminant Validity
+
+Table 4.22: Fornell-Larcker criterion
+
+  ---------------------------------------------------------------------------
+             FQT          SSQ          NFR          BR           CS
+  ---------- ------------ ------------ ------------ ------------ ------------
+  FQT        0.874                                               
+
+  SSQ        0.717        0.798                                  
+
+  NFR        -0.075       -0.128       1.000                     
+
+  BR         0.616        0.560        -0.178       1.000        
+
+  CS         0.075        0.094        0.306        0.166        1.000
+  ---------------------------------------------------------------------------
+
+Note: Diagonal values (in the first cell of each row) are the square root of AVE; off-diagonal values are construct correlations.
+
+Table 4.23: Heterotrait-monotrait ratio (HTMT) with 95% bootstrap confidence intervals
+
+  -------------------------------------------------------------------------
+  Construct pair            HTMT            2.5%            97.5%
+  ------------------------- --------------- --------------- ---------------
+  SSQ <-> FQT               0.926           0.774           1.065
+
+  NFR <-> FQT               0.079           0.006           0.317
+
+  NFR <-> SSQ               0.151           0.009           0.391
+
+  BR <-> FQT                0.665           0.491           0.792
+
+  BR <-> SSQ                0.660           0.481           0.830
+
+  BR <-> NFR                0.178           0.011           0.399
+
+  CS <-> FQT                0.079           0.006           0.415
+
+  CS <-> SSQ                0.102           0.005           0.504
+
+  CS <-> NFR                0.306           0.121           0.473
+
+  CS <-> BR                 0.166           0.009           0.399
+  -------------------------------------------------------------------------
+
+Table 4.24: Cross-loadings
+
+  -----------------------------------------------------------------------------
+  Indicator    FQT          SSQ          NFR          BR           CS
+  ------------ ------------ ------------ ------------ ------------ ------------
+  PQ1          0.876        0.542        -0.105       0.545        0.014
+
+  PQ2          0.847        0.677        -0.024       0.468        0.053
+
+  PQ3          0.899        0.668        -0.063       0.592        0.122
+
+  DS1          0.555        0.736        -0.101       0.396        -0.017
+
+  SQ1          0.629        0.825        -0.127       0.470        0.126
+
+  SQ2          0.536        0.830        -0.078       0.469        0.098
+
+  StoreVisit   -0.075       -0.128       1.000        -0.178       0.306
+
+  BR1          0.616        0.560        -0.178       1.000        0.166
+
+  SAT1         0.075        0.094        0.306        0.166        1.000
+  -----------------------------------------------------------------------------
+
+Under the Fornell-Larcker criterion (Table 4.22), the square root of the AVE of FQT (0.874) and SSQ (0.798) is larger than their correlation with every other construct (highest = 0.717). The cross-loadings (Table 4.24) show that each indicator loads highest on its own construct. Both tests support discriminant validity. The stricter HTMT test (Table 4.23) is met for all pairs except Fuel Quality & Trust and Station Service & Digital Quality (HTMT = 0.926). This is just above the 0.90 limit, and its confidence interval (0.774 to 1.065) includes 1. This agrees with the factor analysis in Section 4.6: customers judge PSO's fuel and its forecourt service as closely related parts of one 'PSO experience'. The two constructs were kept separate because they are conceptually distinct, pass Fornell-Larcker and cross-loadings, and lead to different management actions. Their overlap is acknowledged as a limitation (Section 5.4). When the four contradictory responses are excluded, the HTMT falls to 0.864, below the 0.90 limit (Section 4.13.6).
+
+4.13.5 Structural Model Assessment
+
+Table 4.25: Collinearity statistics (inner VIF)
+
+  -----------------------------------------------------------------------
+  Path                                            VIF
+  ----------------------------------------------- -----------------------
+  FQT -> BR                                       2.060
+
+  SSQ -> BR                                       2.060
+
+  FQT -> CS                                       2.405
+
+  SSQ -> CS                                       2.171
+
+  BR -> CS                                        1.729
+
+  NFR -> CS                                       1.041
+  -----------------------------------------------------------------------
+
+All inner VIF values are below 3.3 (maximum = 2.405), so collinearity between the predictor constructs does not bias the path coefficients.
+
+Table 4.26: Path coefficients: bootstrapping results (direct effects)
+
+  --------------------------------------------------------------------------------------------------------------------
+  Path         Original sample (O)   Sample mean (M)   STDEV   T statistics (|O/STDEV|)   P values   2.5%     97.5%
+  ------------ --------------------- ----------------- ------- -------------------------- ---------- -------- --------
+  FQT -> BR    0.442                 0.458             0.126   3.522                      <.001      0.231    0.710
+
+  SSQ -> BR    0.243                 0.234             0.136   1.784                      .075       -0.041   0.485
+
+  FQT -> CS    -0.108                -0.079            0.169   0.642                      .521       -0.395   0.274
+
+  SSQ -> CS    0.074                 0.074             0.167   0.446                      .656       -0.289   0.368
+
+  BR -> CS     0.254                 0.238             0.134   1.900                      .058       -0.030   0.494
+
+  NFR -> CS    0.353                 0.343             0.089   3.952                      <.001      0.161    0.505
+  --------------------------------------------------------------------------------------------------------------------
+
+Note: 5,000 bootstrap subsamples, percentile confidence intervals, two-tailed test.
+
+[]
+
+Figure 4.22: Bootstrapping output: path coefficients and outer loadings with p-values in brackets (authors' analysis of survey data, N = 100)
+
+[]
+
+Figure 4.23: Bootstrap distribution of the path coefficients (SmartPLS-style histograms) (authors' analysis of survey data, N = 100)
+
+Table 4.26 and Figures 4.22 and 4.23 report the significance of the structural paths. Fuel Quality & Trust has a strong, significant positive effect on Brand Reputation (β = 0.442, t = 3.52, p < .001). Non-Fuel Retail Engagement has a significant positive effect on Customer Satisfaction (β = 0.353, t = 3.95, p < .001). Brand Reputation → Satisfaction (β = 0.254, p = .058) and Station Service → Brand Reputation (β = 0.243, p = .075) are positive and significant only at the 10% level, so they are not supported at the 5% level used in this study. The direct paths from Fuel Quality & Trust and from Station Service to Satisfaction are close to zero and not significant.
+
+Table 4.27: Coefficient of determination (R²)
+
+  ---------------------------------------------------------------------------------
+  Endogenous construct         R-square   R-square adjusted   2.5%       97.5%
+  ---------------------------- ---------- ------------------- ---------- ----------
+  Brand Reputation (BR)        0.409      0.396               0.264      0.579
+
+  Customer Satisfaction (CS)   0.149      0.113               0.075      0.324
+  ---------------------------------------------------------------------------------
+
+Table 4.28: Effect size (f²)
+
+  ------------------------------------------------------------------------
+  Path                               f²                Effect size
+  ---------------------------------- ----------------- -------------------
+  FQT -> BR                          0.161             Medium
+
+  SSQ -> BR                          0.048             Small
+
+  FQT -> CS                          0.006             None
+
+  SSQ -> CS                          0.003             None
+
+  BR -> CS                           0.044             Small
+
+  NFR -> CS                          0.141             Small
+  ------------------------------------------------------------------------
+
+Note: Thresholds: 0.02 small, 0.15 medium, 0.35 large (Cohen, 1988).
+
+The model explains 40.9% of the variance in Brand Reputation (R² = 0.409, weak-to-moderate) and 14.9% of the variance in Customer Satisfaction (R² = 0.149, weak). Satisfaction with a fuel brand depends on many things the model does not capture, such as price, queue time and dealer behaviour, so a modest R² is expected in consumer research. The f² values show that Fuel Quality & Trust has the largest influence on Brand Reputation (f² = 0.161, medium) and store engagement has the largest influence on Satisfaction (f² = 0.141, small-to-medium).
+
+Table 4.29: PLSpredict results (10 folds, 10 repetitions)
+
+  --------------------------------------------------------------------------------------------------
+  Indicator   Q2predict    PLS-SEM RMSE   LM benchmark RMSE   Prediction better than linear model?
+  ----------- ------------ -------------- ------------------- --------------------------------------
+  BR1         0.371        0.915          0.957               Yes
+
+  SAT1        0.022        0.823          0.867               Yes
+  --------------------------------------------------------------------------------------------------
+
+Table 4.30: Model fit
+
+  -----------------------------------------------------------------------
+  Fit measure                             Saturated model
+  --------------------------------------- -------------------------------
+  SRMR                                    0.069
+
+  -----------------------------------------------------------------------
+
+Note: SRMR below 0.08 indicates good fit (Hu & Bentler, 1999).
+
+Both Q²predict values are positive (BR1 = 0.371; SAT1 = 0.022), and the PLS-SEM prediction errors are smaller than those of the naive linear-model benchmark. The model therefore has predictive relevance (Shmueli et al., 2019): strong for brand reputation and small for satisfaction. The SRMR of 0.069 is below 0.08, which indicates an acceptable overall model fit.
+
+4.13.6 Mediation Analysis and Robustness Check
+
+Table 4.31: Specific indirect and total effects on Customer Satisfaction
+
+  ---------------------------------------------------------------------------------------------------------------------------
+  Effect              Original sample (O)   Sample mean (M)   STDEV   T statistics (|O/STDEV|)   P values   2.5%     97.5%
+  ------------------- --------------------- ----------------- ------- -------------------------- ---------- -------- --------
+  FQT -> BR -> CS     0.112                 0.111             0.074   1.513                      .130       -0.012   0.280
+
+  SSQ -> BR -> CS     0.062                 0.054             0.048   1.288                      .198       -0.020   0.165
+
+  FQT -> CS (total)   0.004                 0.033             0.163   0.024                      .981       -0.276   0.366
+
+  SSQ -> CS (total)   0.136                 0.128             0.172   0.793                      .428       -0.255   0.422
+  ---------------------------------------------------------------------------------------------------------------------------
+
+The indirect effect of Fuel Quality & Trust on Satisfaction through Brand Reputation is positive (β = 0.112). It is not significant at the 5% level (p = .130; 95% CI -0.012 to 0.280). The same is true for Station Service & Digital Quality (β = 0.062, p = .198). Following Zhao et al. (2010), mediation is therefore not established in this sample. The direction of both indirect effects is nevertheless consistent with the idea that fuel quality and service improve satisfaction mainly by strengthening the PSO brand, rather than directly.
+
+Table 4.32: Robustness check: path coefficients with and without the 4 contradictory responses
+
+  -----------------------------------------------------------------------------
+  Path             Beta (N = 100)   p (N = 100)   Beta (n = 96)   p (n = 96)
+  ---------------- ---------------- ------------- --------------- -------------
+  FQT -> BR        0.442            <.001         0.384           <.001
+
+  SSQ -> BR        0.243            .075          0.215           .100
+
+  FQT -> CS        -0.108           .521          0.125           .305
+
+  SSQ -> CS        0.074            .656          0.190           .194
+
+  BR -> CS         0.254            .058          0.217           .073
+
+  NFR -> CS        0.353            <.001         0.201           .048
+  -----------------------------------------------------------------------------
+
+Table 4.32 re-estimates the model without the 4 respondents who disagreed with every statement but were 'very satisfied'. The two supported hypotheses keep the same direction and significance: FQT → BR (β = 0.384, p < .001) and NFR → CS (β = 0.201, p = .048). The effect of store engagement is smaller without these cases, the R² of Satisfaction rises to 0.238, and the direct effects of fuel quality and service on satisfaction become positive but remain non-significant. The main conclusions therefore do not depend on the four contradictory responses.
+
+4.13.7 Summary of Hypothesis Testing
+
+Table 4.33: Summary of hypothesis testing
+
+  ---------------------------------------------------------------------------------------------------
+  Hypothesis   Path            β        t value   p value   Decision
+  ------------ --------------- -------- --------- --------- -----------------------------------------
+  H1           FQT → BR        0.442    3.522     <.001     Supported
+
+  H2           SSQ → BR        0.243    1.784     .075      Not supported (significant at 10% only)
+
+  H3           FQT → CS        -0.108   0.642     .521      Not supported
+
+  H4           SSQ → CS        0.074    0.446     .656      Not supported
+
+  H5           BR → CS         0.254    1.900     .058      Not supported (significant at 10% only)
+
+  H6           NFR → CS        0.353    3.952     <.001     Supported
+
+  H7           FQT → BR → CS   0.112    1.513     .130      Not supported
+
+  H8           SSQ → BR → CS   0.062    1.288     .198      Not supported
+  ---------------------------------------------------------------------------------------------------
+
+In summary, two of the eight hypotheses are supported at the 5% level (H1 and H6), and two more (H2 and H5) are supported only at the 10% level. The results show a clear chain. Fuel quality and trust build PSO's brand reputation, while the non-fuel retail experience is what most directly lifts day-to-day customer satisfaction.
+
+CHAPTER 05: RESULTS, CONCLUSIONS AND RECOMMENDATIONS
+
+5.1 Summary of Key Results
+
+  (a) The survey of 100 PSO customers in Hyderabad (61% female, 63% aged 18-24) shows moderate satisfaction: 62% are satisfied or very satisfied, but 31% are neutral.
+
+  (b) Customers choose PSO for fuel quality and trust (48%) and convenient location (44%). Rewards and non-fuel retail are almost never the reason (8% combined).
+
+  (c) PSO leads lubricant use in the sample (43%), but 57% of PSO fuel customers buy a competitor's engine oil, and 'trusted brand' is the main reason for that choice.
+
+  (d) The weakest areas are complaint response on social media/WhatsApp (mean 3.00), EV-charging awareness (mean 2.76) and cleanliness and washrooms (the top improvement priority for 46% of respondents).
+
+  (e) The measurement scales are reliable (α = 0.845 and 0.713) and valid (AVE > 0.50), with some overlap between fuel and service perceptions.
+
+  (f) PLS-SEM shows that fuel quality and trust significantly build brand reputation (β = 0.442), and convenience-store engagement significantly raises satisfaction (β = 0.353). Brand reputation has a positive but marginal effect on satisfaction (p = .058).
+
+5.2 Conclusions
+
+Question 1 (gaps between expectations and experience). The largest gaps are in the forecourt environment (cleanliness and washrooms), complaint handling on digital channels, and the convenience store, which 43% of customers rarely or never enter because they do not want to leave the vehicle or find it unattractive. Fuel quality itself is not the main gap; customers rate PSO fuel positively.
+
+Question 2 (brand image versus competitors). Customers are divided on whether PSO has a better reputation than Shell, TotalEnergies or Attock (BR1 has the highest spread). Our model shows that this reputation rests mainly on trust in fuel quality. If PSO lets fuel-quality trust slip, its brand advantage will weaken, because location alone does not build reputation.
+
+Question 4 (low-cost, high-impact innovations). The strongest statistical lever on satisfaction is engagement with the non-fuel retail offer. Customers have told us exactly what would bring them in: quick food, QR discounts at the pump, a Fuel & Food app and car-window delivery. These are low-cost changes that use PSO's existing Shop Stop/VIBE network and digital channels. Question 3 (SEO, AEO and GEO strategy) is addressed through the secondary analysis in Chapters 1 and 2. The survey data support it indirectly, through the low awareness of PSO's EV and digital services.
+
+5.3 Recommendations
+
+  (a) Bring the store to the car. Introduce car-window delivery and order-ahead through a Fuel & Food app at high-traffic stations, starting with Grab & Go snacks and hot food. This answers the main reason customers avoid the store and targets the strongest driver of satisfaction in our model.
+
+  (b) Launch QR discounts at the pump linked to Raast/PSO card payments. This was the most-wanted digital feature, and it can be tied to bundled offers such as a fuel plus PSO engine-oil discount to convert the 57% of customers who buy competitor lubricants.
+
+  (c) Use fuel-quality trust as the core of the brand message. Fuel quality drives brand reputation (H1). Visible quality assurance, such as 'quality-tested today' displays, density checks on request and consistent communication, should be the centre of PSO's marketing, which Section 1.8.1 identified as weak.
+
+  (d) Set a minimum dealer standard for cleanliness and washrooms, checked through mystery audits and a QR feedback code in every washroom. This addresses the top improvement priority (46%) and the inconsistency problem in Section 1.8.2.
+
+  (e) Fix social-media and WhatsApp complaint handling with a published response time (for example, within 24 hours). SQ2 was the lowest-rated service item.
+
+  (f) Promote the EV-charging network. Awareness is the lowest of all items (mean 2.76). Pair promotion with AC lounges, Wi-Fi and a coffee bar at charging sites, the amenities customers asked for.
+
+  (g) Target cross-selling at convenience-driven customers. Customers who choose PSO only for its location are the least likely to use PSO lubricants (34%). On-the-spot oil-change offers at the forecourt are the most direct way to reach them.
+
+5.4 Limitations and Future Research
+
+  (a) Sample. The sample of 100 respondents was collected through convenience sampling in Hyderabad and is dominated by young students. Results may not reflect older, commercial or rural customers. Future studies should use a larger, stratified sample across cities.
+
+  (b) Single-item constructs. Brand Reputation, Satisfaction and store engagement were measured with one item each. Multi-item scales, plus a loyalty construct, would allow a fuller test of the model in Section 3.2.
+
+  (c) Overlap between constructs. Fuel quality and station service overlap (HTMT = 0.926), which suggests customers judge PSO as one overall experience. Future questionnaires should add more clearly separated service items.
+
+  (d) Cross-sectional design. The data were collected at one point in time, so the relationships are statistically supported associations, not proven cause and effect.
+
+  (e) Response quality. Four respondents gave contradictory answers. Adding an attention-check question would improve data quality in future surveys.
+
+REFERENCES
+
+The references below support the methodology and analysis added in Chapters 3 to 5. They should be merged alphabetically with the sources cited in Chapters 1 and 2.
+
+Cohen, J. (1988). Statistical power analysis for the behavioral sciences (2nd ed.). Lawrence Erlbaum Associates.
+
+Diamantopoulos, A., Sarstedt, M., Fuchs, C., Wilczynski, P., & Kaiser, S. (2012). Guidelines for choosing between multi-item and single-item scales for construct measurement: A predictive validity perspective. Journal of the Academy of Marketing Science, 40(3), 434-449.
+
+Field, A. (2018). Discovering statistics using IBM SPSS Statistics (5th ed.). Sage.
+
+Fornell, C., & Larcker, D. F. (1981). Evaluating structural equation models with unobservable variables and measurement error. Journal of Marketing Research, 18(1), 39-50.
+
+George, D., & Mallery, P. (2019). IBM SPSS Statistics 25 step by step: A simple guide and reference (15th ed.). Routledge.
+
+Hair, J. F., Hult, G. T. M., Ringle, C. M., & Sarstedt, M. (2022). A primer on partial least squares structural equation modeling (PLS-SEM) (3rd ed.). Sage.
+
+Henseler, J., Ringle, C. M., & Sarstedt, M. (2015). A new criterion for assessing discriminant validity in variance-based structural equation modeling. Journal of the Academy of Marketing Science, 43(1), 115-135.
+
+Hu, L., & Bentler, P. M. (1999). Cutoff criteria for fit indexes in covariance structure analysis: Conventional criteria versus new alternatives. Structural Equation Modeling, 6(1), 1-55.
+
+Kaiser, H. F. (1974). An index of factorial simplicity. Psychometrika, 39(1), 31-36.
+
+Kock, N. (2015). Common method bias in PLS-SEM: A full collinearity assessment approach. International Journal of e-Collaboration, 11(4), 1-10.
+
+Kock, N., & Hadaya, P. (2018). Minimum sample size estimation in PLS-SEM: The inverse square root and gamma-exponential methods. Information Systems Journal, 28(1), 227-261.
+
+Nunnally, J. C., & Bernstein, I. H. (1994). Psychometric theory (3rd ed.). McGraw-Hill.
+
+Oliver, R. L. (1980). A cognitive model of the antecedents and consequences of satisfaction decisions. Journal of Marketing Research, 17(4), 460-469.
+
+Parasuraman, A., Zeithaml, V. A., & Berry, L. L. (1988). SERVQUAL: A multiple-item scale for measuring consumer perceptions of service quality. Journal of Retailing, 64(1), 12-40.
+
+Saunders, M., Lewis, P., & Thornhill, A. (2019). Research methods for business students (8th ed.). Pearson.
+
+Shmueli, G., Sarstedt, M., Hair, J. F., Cheah, J.-H., Ting, H., Vaithilingam, S., & Ringle, C. M. (2019). Predictive model assessment in PLS-SEM: Guidelines for using PLSpredict. European Journal of Marketing, 53(11), 2322-2347.
+
+Zhao, X., Lynch, J. G., & Chen, Q. (2010). Reconsidering Baron and Kenny: Myths and truths about mediation analysis. Journal of Consumer Research, 37(2), 197-206.
+
+APPENDIX A: QUESTIONNAIRE ITEMS AND CODING SCHEME
+
+The table below lists every variable in SPSS_Analysis.csv / SPSS_Analysis.sav with its numeric codes.
+
+Table A.1: Variable list and coding scheme
+
+  ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  Variable         Question / description                                          Codes
+  ---------------- --------------------------------------------------------------- -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  ID               Respondent number                                               1-100
+
+  Gender           Gender                                                          1 = Male; 2 = Female; 3 = Prefer not to say
+
+  Age              Age                                                             1 = 18-24; 2 = 25-34; 3 = 35-44; 4 = 45-54
+
+  Occupation       Occupation                                                      1 = Student; 2 = Salaried / employed; 3 = Business owner; 4 = Housewife; 5 = Medical professional
+
+  Vehicle          Vehicle mainly used                                             1 = Car; 2 = Motorcycle; 3 = Rickshaw; 4 = Commercial vehicle; 5 = Other (train)
+
+  Reason           Primary reason for choosing PSO                                 1 = Fuel quality & trust; 2 = Location / route convenience; 3 = Loyalty rewards / PSO cards; 4 = Shop Stop / non-fuel services
+
+  PQ1              PSO products are of consistently high quality                   1 = Strongly disagree ... 5 = Strongly agree
+
+  PQ2              Confident PSO petrol is not mixed with water/other substances   1 = Strongly disagree ... 5 = Strongly agree
+
+  PQ3              My vehicle runs smoothly and gives good mileage on PSO fuel     1 = Strongly disagree ... 5 = Strongly agree
+
+  BR1              PSO has a better reputation than other fuel brands              1 = Strongly disagree ... 5 = Strongly agree
+
+  Lubricant        Engine oil/lubricant brand used                                 1 = PSO; 2 = Shell; 3 = Caltex; 4 = ZIC; 5 = TotalEnergies; 6 = Other brands
+
+  Lub_Reason       Why do you use this brand?                                      1 = Trusted brand; 2 = Easily available; 3 = Better engine performance; 4 = Mechanic recommended it; 5 = Affordable price; 6 = Better engine protection; 7 = Better fuel efficiency; 8 = Family / friends use it; 9 = Vehicle manufacturer recommendation; 10 = Advertisement
+
+  DS1              PSO digital services make refuelling more convenient            1 = Strongly disagree ... 5 = Strongly agree
+
+  StoreVisit       Do you visit the PSO convenience store?                         1 = Never; 2 = Rarely; 3 = Sometimes; 4 = Every visit
+
+  NoVisitReason    If rarely/never, why?                                           1 = Don't want to leave vehicle; 2 = Not attractive; 3 = Nothing worth buying; 4 = Too crowded
+
+  SQ1              PSO stations provide useful facilities                          1 = Strongly disagree ... 5 = Strongly agree
+
+  SQ2              PSO responds to comments/complaints on social media/WhatsApp    1 = Strongly disagree ... 5 = Strongly agree
+
+  EV1              I have knowledge of PSO EV-charging stations                    1 = Strongly disagree ... 5 = Strongly agree
+
+  EV_Pref          While charging an EV, what would you most like at PSO?          1 = AC lounges & Wi-Fi; 2 = Coffee / snack bar; 3 = Workstations; 4 = Phone-charging lockers; 5 = None
+
+  SAT1             Overall, I am satisfied with my experience at PSO               1 = Very dissatisfied; 2 = Dissatisfied; 3 = Neutral; 4 = Satisfied; 5 = Very satisfied
+
+  Improve          Which area needs the most improvement?                          1 = Cleanliness & washrooms; 2 = Staff service; 3 = Shop layout; 4 = Lighting & safety; 5 = Complaint handling
+
+  NewService       Which new services would interest you most?                     1 = Grab & Go snacks; 2 = Fresh hot food; 3 = Emergency car-care items; 4 = PSO own-brand products; 5 = Car-window delivery; 6 = Motorcycle essentials
+
+  DigitalFeature   Which digital features would you use?                           1 = QR discounts at pump; 2 = Fuel & Food app; 3 = Fast / VIP lane; 4 = Personalised rewards; 5 = QR complaint system
+
+  FQT_mean         Computed: mean of PQ1, PQ2, PQ3                                 Scale 1-5
+
+  SSQ_mean         Computed: mean of DS1, SQ1, SQ2                                 Scale 1-5
+
+  Straightliner    Computed: all items 'Strongly disagree' but satisfied           0 = No; 1 = Yes
+  ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+APPENDIX B: ANALYSIS SYNTAX
+
+The IBM SPSS Statistics syntax below reproduces the Chapter 4 SPSS results from SPSS_Analysis.sav. The PLS-SEM settings needed to reproduce Section 4.13 in SmartPLS 4 are listed after the syntax.
+
+* Encoding: UTF-8.
+
+* PSO Capstone - IBM SPSS Statistics syntax for Chapter 4 (N = 100).
+
+* Open SPSS_Analysis.sav (value labels already attached) before running.
+
+GET FILE='SPSS_Analysis.sav'.
+
+DATASET NAME PSO WINDOW=FRONT.
+
+* 4.2-4.3 Frequencies and charts.
+
+FREQUENCIES VARIABLES=Gender Age Occupation Vehicle Reason Lubricant Lub_Reason StoreVisit
+
+NoVisitReason EV_Pref SAT1 Improve NewService DigitalFeature
+
+/BARCHART FREQ
+
+/ORDER=ANALYSIS.
+
+* 4.4 Descriptive statistics.
+
+DESCRIPTIVES VARIABLES=PQ1 PQ2 PQ3 BR1 DS1 SQ1 SQ2 EV1 SAT1
+
+/STATISTICS=MEAN STDDEV MIN MAX KURTOSIS SKEWNESS.
+
+* 4.5 Reliability analysis.
+
+RELIABILITY /VARIABLES=PQ1 PQ2 PQ3 /SCALE('Fuel Quality & Trust') ALL
+
+/MODEL=ALPHA /STATISTICS=DESCRIPTIVE SCALE /SUMMARY=TOTAL.
+
+RELIABILITY /VARIABLES=DS1 SQ1 SQ2 /SCALE('Station Service & Digital Quality') ALL
+
+/MODEL=ALPHA /STATISTICS=DESCRIPTIVE SCALE /SUMMARY=TOTAL.
+
+* 4.6 Exploratory factor analysis.
+
+FACTOR /VARIABLES PQ1 PQ2 PQ3 DS1 SQ1 SQ2
+
+/PRINT INITIAL KMO EXTRACTION ROTATION
+
+/PLOT EIGEN
+
+/CRITERIA FACTORS(2) ITERATE(25)
+
+/EXTRACTION PC
+
+/ROTATION VARIMAX.
+
+* Composite scores (already in the file).
+
+COMPUTE FQT_mean = MEAN(PQ1, PQ2, PQ3).
+
+COMPUTE SSQ_mean = MEAN(DS1, SQ1, SQ2).
+
+EXECUTE.
+
+* 4.7 Normality tests.
+
+EXAMINE VARIABLES=FQT_mean SSQ_mean BR1 StoreVisit SAT1
+
+/PLOT HISTOGRAM NPPLOT
+
+/STATISTICS DESCRIPTIVES.
+
+* 4.8 Spearman correlation.
+
+NONPAR CORR /VARIABLES=FQT_mean SSQ_mean BR1 StoreVisit EV1 SAT1
+
+/PRINT=SPEARMAN TWOTAIL NOSIG LOWER.
+
+* 4.9 Multiple regression.
+
+REGRESSION
+
+/STATISTICS COEFF OUTS R ANOVA COLLIN TOL
+
+/DEPENDENT SAT1
+
+/METHOD=ENTER FQT_mean SSQ_mean BR1 StoreVisit
+
+/SCATTERPLOT=(*ZRESID ,*ZPRED)
+
+/RESIDUALS DURBIN NORMPROB(ZRESID).
+
+* 4.10 Group comparisons.
+
+T-TEST GROUPS=Gender(1 2) /VARIABLES=FQT_mean SSQ_mean BR1 SAT1.
+
+NPAR TESTS /M-W= FQT_mean SSQ_mean BR1 SAT1 BY Gender(1 2).
+
+RECODE Vehicle (1=1) (2=2) (ELSE=3) INTO VehGrp.
+
+RECODE Age (1=1) (2=2) (ELSE=3) INTO AgeGrp.
+
+EXECUTE.
+
+ONEWAY FQT_mean SSQ_mean SAT1 BY VehGrp /STATISTICS DESCRIPTIVES HOMOGENEITY.
+
+ONEWAY FQT_mean SSQ_mean SAT1 BY AgeGrp /STATISTICS DESCRIPTIVES HOMOGENEITY.
+
+NPAR TESTS /K-W=FQT_mean SSQ_mean SAT1 BY VehGrp(1 3).
+
+NPAR TESTS /K-W=FQT_mean SSQ_mean SAT1 BY AgeGrp(1 3).
+
+* 4.11 Chi-square test.
+
+RECODE Lubricant (1=1) (ELSE=2) INTO LubPSO.
+
+RECODE Reason (1=1) (2=2) (ELSE=3) INTO ReasonGrp.
+
+VALUE LABELS LubPSO 1 'PSO lubricant' 2 'Other brand'
+
+/ReasonGrp 1 'Fuel quality & trust' 2 'Location / route convenience' 3 'Rewards / non-fuel services'.
+
+EXECUTE.
+
+CROSSTABS /TABLES=ReasonGrp BY LubPSO
+
+/STATISTICS=CHISQ PHI
+
+/CELLS=COUNT ROW EXPECTED
+
+/BARCHART.
+
+SmartPLS 4 settings used for Section 4.13: import SPSS_Analysis.csv; draw the five constructs and six paths shown in Figure 3.3, using the indicators listed in Table 3.1. Run PLS-SEM algorithm: path weighting scheme, maximum iterations 3,000, stop criterion 10⁻⁷, default initial weights. Run Bootstrapping: 5,000 subsamples, percentile bootstrap, two-tailed, significance level 0.05, complete output. Run PLSpredict: 10 folds, 10 repetitions. For the robustness check, filter Straightliner = 0 (n = 96). Small differences in the third decimal can arise from random bootstrap subsamples.

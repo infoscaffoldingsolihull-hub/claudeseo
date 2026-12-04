@@ -1,0 +1,30 @@
+{
+  "_source": "PSO_Capstone_Report_UPDATED.docx (Group 7A, SZABIST Hyderabad). Every value below was checked against the extracted report text (reference/capstone/report.txt). Section = report section; N = sample size.",
+  "survey": { "N": 100, "city": "Hyderabad", "section": "4.2", "female": 61, "male": 37, "age18to24": 63, "age25to34": 25, "students": 68, "car": 63, "motorcycle": 25, "rickshaw": 7, "commercial": 4 },
+  "satisfaction": { "section": "4.4", "mean": 3.68, "sd": 0.83, "satisfiedPct": 62, "neutralPct": 31, "dissatisfiedPct": 7, "item": "SAT1" },
+  "store": { "section": "4.3", "rarelyOrNeverPct": 43, "everyVisitPct": 14, "dontWantToLeaveVehiclePct": 37, "notAttractivePct": 33, "figure": "4.9" },
+  "h6": { "section": "4.13 (Table 4.26, 4.33)", "path": "Non-fuel retail engagement → Customer satisfaction", "beta": 0.353, "t": 3.952, "p": "<.001", "supported": true },
+  "h1": { "section": "4.13 (Table 4.26, 4.33)", "path": "Fuel quality & trust → Brand reputation", "beta": 0.442, "t": 3.522, "p": "<.001", "supported": true },
+  "h5": { "section": "4.13", "path": "Brand reputation → Satisfaction", "beta": 0.254, "p": ".058", "supported": false, "note": "significant at 10% only" },
+  "whyPSO": { "section": "4.3", "fuelQualityTrustPct": 48, "locationPct": 44, "loyaltyPct": 5, "shopStopPct": 3 },
+  "lubes": { "section": "4.3, 4.11", "psoLubePct": 43, "competitorLubePct": 57, "trustDrivenPsoLubePct": 50, "locationDrivenPsoLubePct": 34, "chi2": 2.544, "p": ".280", "cramersV": 0.16, "significant": false },
+  "improve": { "section": "4.12 (Table 4.19)", "cleanlinessWashroomsPct": 46, "staffPct": 19, "shopLayoutPct": 17, "lightingSafetyPct": 10, "complaintsPct": 8 },
+  "complaints": { "section": "4.4", "item": "SQ2", "mean": 3.0, "sd": 0.995, "note": "lowest-rated service item" },
+  "ev": { "section": "4.4, 4.12", "item": "EV1", "mean": 2.76, "note": "lowest-scored item", "acLoungeWifiPct": 30, "coffeeSnackPct": 28, "workstationsPct": 11, "lockersPct": 8 },
+  "newServices": { "section": "4.12 (Table 4.19)", "grabAndGoPct": 29, "hotFoodPct": 23, "emergencyCarCarePct": 18, "psoOwnBrandPct": 16, "carWindowDeliveryPct": 9, "motorcycleEssentialsPct": 5 },
+  "digital": { "section": "4.12 (Table 4.19, valid %)", "qrDiscountsPct": 35.4, "fuelFoodAppPct": 30.2, "fastLanePct": 21.9, "personalisedRewardsPct": 8.3, "qrComplaintsPct": 4.2 },
+  "age": { "section": "4.10 (Table 4.16)", "ssqAnovaP": ".039", "kwP": ".027", "note": "Station service & digital quality rated lower by 25–34s than 18–24s" },
+  "dwell": { "section": "1.2", "seconds": 200, "wording": "the two hundred seconds a customer spends on a forecourt" },
+  "company": { "section": "1.3–1.6", "outlets": 3663, "raastQrOutlets": 102, "evChargersKhiPew": 9, "shopStopsRemodelled": 18, "capexPKRbn": 13, "solarMWtarget": 1.5, "receivablesPKRbn": 455, "sngplPKRbn": 310, "dualInterfaceCards": true },
+  "recommendations": {
+    "section": "5.3",
+    "a": "Bring the store to the car: car-window delivery and order-ahead through a Fuel & Food app, starting with Grab & Go snacks and hot food.",
+    "b": "Launch QR discounts at the pump linked to Raast/PSO card payments, tied to bundles such as fuel plus PSO engine oil.",
+    "c": "Use fuel-quality trust as the core of the brand message: 'quality-tested today' displays and density checks on request.",
+    "d": "Set a minimum dealer standard for cleanliness and washrooms, checked through mystery audits and a QR feedback code in every washroom.",
+    "e": "Fix social-media and WhatsApp complaint handling with a published response time (for example, within 24 hours).",
+    "f": "Promote the EV-charging network; pair it with AC lounges, Wi-Fi and a coffee bar at charging sites.",
+    "g": "Target cross-selling at convenience-driven customers with on-the-spot oil-change offers at the forecourt."
+  },
+  "team": { "group": "Group 7A", "university": "SZABIST University, Hyderabad Campus", "members": ["Arisha Arif Bhurguri", "Shan E Zainab", "Sania Sohail", "Saqlain Ali Rid", "Balach Mastoi"], "supervisor": "Dr Mehwish Jawed", "client": "Mr Tahir Nawaz, Commercial Sales Territory Manager, PSO Hyderabad" }
+}

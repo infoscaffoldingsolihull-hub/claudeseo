@@ -1,0 +1,22 @@
+{
+  "name": "pso-future-forecourt-v2",
+  "version": "2.0.0",
+  "description": "PSO Future Forecourt V2 - Hyderabad Flagship. Student capstone concept by Group 7A, SZABIST Hyderabad. Not an official PSO product.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node tools/dev.mjs",
+    "test": "node --test \"test/**/*.test.js\"",
+    "build": "node tools/build.mjs",
+    "e2e": "node e2e/run.mjs",
+    "exhibit": "node tools/exhibit-server.mjs",
+    "shots": "node tools/shots.mjs",
+    "lint": "node tools/lint.mjs"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
