@@ -25,11 +25,19 @@ const stubPlugin = {
     b.onLoad({ filter: /.*/, namespace: 'stub' }, () => ({ contents: ['Forecourt', 'Buildings', 'Shaheen', 'EVHub', 'Flora', 'Park', 'Traffic', 'People', 'Digital', 'Vehicles', 'Audio', 'Exhibit'].map((n) => `export const install${n} = async () => ({});`).join('\n'), loader: 'js' }));
   },
 };
+// the texture worker is bundled on its own and inlined as a string (one offline HTML, no extra files)
+let texWorker = null;
+async function workerSource() {
+  if (texWorker) return texWorker;
+  const r = await esbuild.build({ entryPoints: [resolve(ROOT, 'src/engine/texworker.js')], bundle: true, format: 'iife', minify: true, write: false,
+    target: ['chrome100', 'firefox110', 'safari16'], legalComments: 'none', logLevel: 'warning' });
+  return (texWorker = r.outputFiles[0].text);
+}
 async function variant(lite) {
   const res = await esbuild.build({ plugins: [stubPlugin],
     entryPoints: [resolve(ROOT, 'src/main.js')], bundle: true, format: 'iife', minify: true, write: false,
     target: ['chrome100', 'firefox110', 'safari16'], loader: LOADERS, legalComments: 'none',
-    define: { __LITE__: String(lite), __BUILD__: JSON.stringify(new Date().toISOString().slice(0, 16)) },
+    define: { __TEXWORKER__: JSON.stringify(await workerSource()), __LITE__: String(lite), __BUILD__: JSON.stringify(new Date().toISOString().slice(0, 16)) },
     logLevel: 'warning',
   });
   const js = res.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');

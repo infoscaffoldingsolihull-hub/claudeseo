@@ -5,7 +5,7 @@ import { guard, guardAsync, diag, report } from './core/guard.js';
 import { createContext } from './core/context.js';
 import { createRenderer, watchContext } from './engine/renderer.js';
 import { TIERS, detectTier } from './engine/quality.js';
-import { TEX, setAnisotropy } from './engine/textures.js';
+import { TEX, setAnisotropy, pregenTextures } from './engine/textures.js';
 import { materials, U } from './engine/materials.js';
 import { createPost } from './engine/post.js';
 import { createWeather } from './engine/weather.js';
@@ -66,6 +66,8 @@ async function boot() {
   // ---- time-sliced build with a real progress bar
   const steps = [];
   const texKeys = Object.keys(TEX);
+  // all textures in parallel worker threads first; any that fail are generated below on the main thread
+  steps.push(['Painting textures (parallel)', () => pregenTextures(texKeys, (d, n) => title.progress(0.05 + 0.3 * (d / n), `Textures ${d}/${n}`))]);
   for (const k of texKeys) steps.push([`Texture: ${k}`, () => TEX[k]()]);
   steps.push(['Material library', () => materials()]);
   steps.push(['Sky, weather and wind', () => { ctx.services.weather = createWeather(ctx); }]);

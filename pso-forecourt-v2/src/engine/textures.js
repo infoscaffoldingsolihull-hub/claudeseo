@@ -25,6 +25,9 @@ export function canvasTexture(canvas, { srgb = true, repeat = [1, 1], mips = tru
  * Generic per-pixel PBR generator. fn(u, v, x, y) -> [r,g,b, height(0..1), rough(0..1), metal(0..1)]
  * u,v in [0,1). Normal map is derived from height with wrap-around Sobel.
  */
+// In the texture worker (see pregenTextures) genPBR returns the raw arrays instead of textures.
+let rawMode = false;
+export function setRawMode(v) { rawMode = v; }
 export function genPBR(key, size, fn, { normalStrength = 2.0, repeat = [1, 1] } = {}) {
   if (cache.has(key)) return cache.get(key);
   const N = size;
@@ -50,6 +53,10 @@ export function genPBR(key, size, fn, { normalStrength = 2.0, repeat = [1, 1] } 
       nrm[j] = (nx * 0.5 + 0.5) * 255; nrm[j + 1] = (ny * 0.5 + 0.5) * 255; nrm[j + 2] = (nz * 0.5 + 0.5) * 255; nrm[j + 3] = 255;
     }
   }
+  if (rawMode) return { key, N, repeat, alb, nrm, orm };
+  return wrapPBR({ key, N, repeat, alb, nrm, orm });
+}
+function wrapPBR({ key, N, repeat, alb, nrm, orm }) {
   const put = (data) => { const c = mkCanvas(N, N); c.getContext('2d').putImageData(new ImageData(data, N, N), 0, 0); return c; };
   const set = {
     map: canvasTexture(put(alb), { srgb: true, repeat }),
@@ -58,6 +65,34 @@ export function genPBR(key, size, fn, { normalStrength = 2.0, repeat = [1, 1] } 
   };
   cache.set(key, set);
   return set;
+}
+
+/**
+ * Generate the TEX library in parallel Web Workers (the pixel + Sobel work is pure JS), so boot is not
+ * serialised on one core. Results are wrapped exactly as genPBR would, so the textures are identical.
+ * Falls back silently (the caller's TEX[k]() then generates on the main thread).
+ * onEach(doneCount, total) reports progress.
+ */
+export async function pregenTextures(keys, onEach = () => {}) {
+  // eslint-disable-next-line no-undef
+  const src = typeof __TEXWORKER__ !== 'undefined' ? __TEXWORKER__ : null;
+  if (!src || typeof Worker === 'undefined' || typeof Blob === 'undefined') { console.info('textures: no worker build, generating on the main thread'); return false; }
+  const t0 = performance.now();
+  let url;
+  try { url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' })); } catch { return false; }
+  const n = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1, keys.length));
+  const queue = keys.slice(); let done = 0; const workers = [];
+  try {
+    await Promise.all(Array.from({ length: n }, () => new Promise((res, rej) => {
+      const w = new Worker(url); workers.push(w);
+      const next = () => { const k = queue.shift(); if (k === undefined) { res(); return; } w.postMessage(k); };
+      w.onmessage = (e) => { if (e.data.error) { rej(new Error(e.data.error)); return; } if (!cache.has(e.data.key)) wrapPBR(e.data); onEach(++done, keys.length); next(); };
+      w.onerror = (e) => rej(e instanceof Error ? e : new Error(e.message || 'texture worker failed'));
+      next();
+    })));
+    console.info(`textures: ${done} sets in ${n} workers, ${Math.round(performance.now() - t0)} ms`);
+    return true;
+  } catch (e) { console.warn('texture workers unavailable, generating on the main thread:', e?.message || e); return false; } finally { for (const w of workers) w.terminate(); URL.revokeObjectURL(url); }
 }
 
 const rgb = (hex) => [(hex >> 16) & 255, (hex >> 8) & 255, hex & 255];
