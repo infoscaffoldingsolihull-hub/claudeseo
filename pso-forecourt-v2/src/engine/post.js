@@ -11,7 +11,7 @@ import { U } from './materials.js';
 import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 
 const GradeShader = {
-  uniforms: { tDiffuse: { value: null }, uVignette: { value: 0.22 }, uLift: { value: new THREE.Vector3(0, 0, 0) }, uSat: { value: 1.06 }, uTime: { value: 0 }, uLens: { value: 0 } },
+  uniforms: { tDiffuse: { value: null }, uVignette: { value: 0.22 }, uLift: { value: new THREE.Vector3(0, 0, 0) }, uSat: { value: 1.12 }, uTime: { value: 0 }, uLens: { value: 0 } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
   fragmentShader: /* glsl */`uniform sampler2D tDiffuse; uniform float uVignette, uSat, uTime, uLens; uniform vec3 uLift; varying vec2 vUv;
     float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)))*43758.5453); }
@@ -24,6 +24,8 @@ const GradeShader = {
       vec4 c = texture2D(tDiffuse, uv);
       float l = dot(c.rgb, vec3(0.2126,0.7152,0.0722));
       c.rgb = mix(vec3(l), c.rgb, uSat) + uLift;
+      // gentle S-curve for crisp, high-contrast highlights and shadows (no milky mid-tones)
+      vec3 s = clamp(c.rgb, 0.0, 1.0); c.rgb = mix(c.rgb, s * s * (3.0 - 2.0 * s), 0.22);
       vec2 v = vUv - 0.5; c.rgb *= 1.0 - dot(v,v)*uVignette*1.6;
       c.rgb += (h(vUv*1000.0 + uTime) - 0.5)/255.0;
       gl_FragColor = c; }`,
@@ -69,7 +71,7 @@ export function createPost(ctx) {
       // bloom works on linear HDR before exposure: scale the threshold by exposure so only
       // true highlights (LEDs, the sun's glint, lamps) bloom, never the whole sunlit scene
       const ex = renderer.toneMappingExposure || 1, n = U.uNight.value;
-      bloom.threshold = 2.2 / ex; bloom.strength = 0.22 + 0.38 * n; bloom.radius = 0.45;
+      bloom.threshold = Math.max(1.15, 2.6 / ex); bloom.strength = 0.2 + 0.3 * n; bloom.radius = 0.32;
       composer.render(dt);
     },
   };

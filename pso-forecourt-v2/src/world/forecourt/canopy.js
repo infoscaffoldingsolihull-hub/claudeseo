@@ -46,7 +46,7 @@ function cofferGeometry(cw, cd, depth) {
 }
 
 /** Thin rectangular LED frame (4 strips) just below the inner panel, facing down. */
-function ringGeometry(iw, id, y, w = 0.075) {
+function ringGeometry(iw, id, y, w = 0.14) {
   const parts = [];
   const strip = (sx, sz, x, z) => { const b = new THREE.BoxGeometry(sx, 0.025, sz); b.translate(x, y, z); parts.push(b); };
   strip(iw * 2 + w, w, 0, -id); strip(iw * 2 + w, w, 0, id); strip(w, id * 2 - w, -iw, 0); strip(w, id * 2 - w, iw, 0);
@@ -156,7 +156,7 @@ export function buildCanopy(ctx, parent, r, trees, opts = {}) {
 
   // ---------------- roof slab, edge band, green LED border (batched)
   const B = createBatch(name);
-  for (const c of cells) B.box(cw + 0.002, roofT - depth, cd + 0.002, M.whiteMatte, [c.x, r.soffit + depth + (roofT - depth) / 2, c.z]);
+  for (const c of cells) B.box(cw + 0.002, roofT - depth - 0.03, cd + 0.002, M.whiteMatte, [c.x, r.soffit + depth + 0.03 + (roofT - depth - 0.03) / 2, c.z]);
   const borderParts = [];
   const band = 0.32, sides = [];
   for (const c of cells) {
@@ -265,10 +265,10 @@ export function buildCanopy(ctx, parent, r, trees, opts = {}) {
     const night = U.uNight.value;
     const breathe = calm() ? 1 : 0.94 + 0.06 * Math.sin(time * Math.PI * 2 * 0.1); // 0.1 Hz
     // LEDs: saturated colour by day (below the bloom threshold), blooming at night
-    const ledI = (1.1 + 0.9 * night) * breathe;
-    ringMat.color.setScalar(ledI); barMat.color.setScalar(0.95 + 0.35 * night);
+    const ledI = (1.0 + 0.45 * night) * breathe;
+    ringMat.color.setScalar(ledI); barMat.color.setScalar(0.9 + 0.5 * night);
     borderMat.color.copy(LED.green).multiplyScalar((1.2 + 0.9 * night) * breathe);
-    uGlow.value = (0.25 + 0.9 * night) * breathe;
+    uGlow.value = (0.2 + 0.45 * night) * breathe;
     signMat.emissiveIntensity = 0.05 + 0.35 * night;
     if (area) area.intensity = 0.02 + night * 0.07;
   }, { hz: 15 });

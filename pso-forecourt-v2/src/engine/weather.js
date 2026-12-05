@@ -160,7 +160,7 @@ export function createWeather(ctx) {
     scene.fog.color.copy(fogCol);
     scene.fog.density = 0.0009 + c.haze * 0.00045 + c.dust * 0.006 + c.mist * 0.011 + c.rain * 0.004;
     // exposure (eye adaptation model by sun elevation and cloud)
-    const target = THREE.MathUtils.lerp(2.9, 0.62, THREE.MathUtils.smoothstep(el, -10, 12)) * (1 + oc * 0.55) * (1 + c.mist * 0.15) + (el < -1 ? (1 - mp.fraction) * 0.4 : 0);
+    const target = THREE.MathUtils.lerp(2.0, 0.6, THREE.MathUtils.smoothstep(el, -10, 12)) * (1 + oc * 0.55) * (1 + c.mist * 0.15) + (el < -1 ? (1 - mp.fraction) * 0.4 : 0);
     state.exposure += (target - state.exposure) * Math.min(1, dt * 1.5);
     ctx.renderer.toneMappingExposure = state.exposure * (ctx.exposureBias ?? 1); // ctx.exposureBias: per-view hook (cockpit interior)
     // wetness follows the rain with lag: wets fast, dries slowly
