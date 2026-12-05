@@ -37,7 +37,10 @@ export function installBudget(ctx) {
   ctx.addSystem('budget:cull', () => {
     const cam = ctx.camera.position, n = items.length; if (!n) return;
     const near = cfg.interiorD ?? 22;
-    for (const it of interiors) { const far = it.box.distanceToPoint(cam) > near; if (far) { if (it.o.visible) { it.o.visible = false; it.o.userData._culled = true; } } else if (it.o.userData._culled) { it.o.visible = true; it.o.userData._culled = false; } }
+    // Cull an interior by hiding its non-light children only: hiding the group would also hide its fill light, and a
+    // changing light count forces every lit material in view to recompile (the café front flashing blank/white).
+    const setKids = (o, v) => { for (const c of o.children) { if (c.isLight) continue; if (!v) { c.userData._ivis = c.visible; c.visible = false; } else if (c.userData._ivis !== undefined) { c.visible = c.userData._ivis; delete c.userData._ivis; } } };
+    for (const it of interiors) { const far = it.box.distanceToPoint(cam) > near; if (far) { if (!it.o.userData._culled) { setKids(it.o, false); it.o.userData._culled = true; } } else if (it.o.userData._culled) { setKids(it.o, true); it.o.userData._culled = false; } }
     const per = Math.ceil(n / 4); // whole list every 4 ticks
     for (let j = 0; j < per; j++) {
       const it = items[(k + j) % n]; const o = it.o;
