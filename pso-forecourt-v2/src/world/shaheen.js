@@ -10,7 +10,8 @@
 import * as THREE from 'three';
 import { materials, std, emissive, BRAND, U } from '../engine/materials.js';
 import { ZONES, SHAHEEN_ISLAND, DISPENSERS } from '../site/plan.js';
-import { createBatcher, createAtlas, T, boxG, boxAt, rboxG, cylG, rodBetween, groundRect, nightGlow, text, ur, sd, rrect, icon, simTag, drawFalcon } from './ev/kit.js';
+import { createBatcher, createAtlas, T, boxG, boxAt, rboxG, cylG, rodBetween, groundRect, nightGlow, text, ur, sd, rrect, icon, simTag, drawFalcon, terrazzo } from './ev/kit.js';
+import { SHAHEEN, WALK, shaheenArrival, shaheenDeparture } from './ev/layout.js';
 import { createChargerKit } from './ev/chargers.js';
 import { createFleet } from './ev/fleet.js';
 import { buildPavilion, interiorMats, sofa, armchair, table, plant, shelf, lockers, counter } from './ev/furniture.js';
@@ -22,17 +23,15 @@ import { makePlate } from '../sim/plates.js';
 import capstone from '../data/capstone.json';
 
 const PINK = BRAND.shaheenPink, NAVY = BRAND.navy;
-const L = ZONES.shaheenLounge;
-const BAY_Z0 = -22.6, BAY_Z1 = -17.2, CHG_Z = -16.4, CAR_Z = -19.9;
-const BAYS = [
-  { id: 'S1', kind: 'ac', type: 'acShaheen', x: 42.8 },
-  { id: 'S2', kind: 'ac', type: 'acShaheen', x: 45.8 },
-  { id: 'S3', kind: 'dc', type: 'dcShaheen', x: 48.8 },
-];
-const DOCKS = [{ id: 'D1', x: 51.6 }, { id: 'D2', x: 52.5 }, { id: 'D3', x: 53.4 }];
-const DOCK_Z = -16.2, SCOOTER_Z = -17.25;
-const CAB = { x0: 53.38, x1: 53.95, z0: -21.7, z1: -19.5 };
-const HELP = { x: 51.0, z: -23.4 };
+// every position comes from src/site/plan.js through the pure layout module
+const LY = SHAHEEN;
+const L = ZONES.shaheenLounge, ZS = ZONES.shaheen;
+const BAY_Z0 = LY.bayZ0, BAY_Z1 = LY.bayZ1, CHG_Z = LY.chgZ, CAR_Z = LY.carZ;
+const BAYS = LY.bays.map((b) => ({ ...b }));
+const DOCKS = LY.docks.map((d) => ({ ...d }));
+const DOCK_Z = LY.dockZ, SCOOTER_Z = LY.scooterZ;
+const CAB = LY.cab;
+const HELP = LY.help;
 
 export async function installShaheen(ctx) {
   const M = materials();
@@ -49,9 +48,11 @@ export async function installShaheen(ctx) {
     line: std({ color: 0xeeeeea, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2 }),
     walk: std({ color: 0xd9c9bd, roughness: 0.85 }),
     lamp: new THREE.MeshStandardMaterial({ color: 0x111111, emissive: 0xfff2f6, emissiveIntensity: 0.3 }),
+    border: new THREE.MeshStandardMaterial({ color: 0x2a0614, emissive: 0xff4f93, emissiveIntensity: 0.9, roughness: 0.4 }),
   };
+  sm.border.name = 'shaheen-led-border';
   sm.roofTop.name = 'shaheen-rooftop'; sm.led.name = 'shaheen-led'; sm.cctv.name = 'cctv-glass'; sm.bayPink.name = 'shaheen-bay'; sm.line.name = 'shaheen-lines'; sm.walk.name = 'shaheen-walk'; sm.lamp.name = 'shaheen-lamp';
-  glow.push([sm.led, 0.35, 1.5], [sm.lamp, 0.2, 2.2]);
+  glow.push([sm.led, 0.35, 1.5], [sm.lamp, 0.2, 1.4], [sm.border, 0.9, 2.6]);
 
   // ---------- signs atlas
   const atlas = createAtlas(2080, 3072, 'shaheen-signs');
@@ -70,53 +71,55 @@ export async function installShaheen(ctx) {
   glow.push([can.soffit, 0.08, 0.95]);
   await ctx.yield();
   // wordmark sign boxes standing on the roof (north face for the forecourt, south face for the lounge)
-  const yTop = CANOPY.soffit + CANOPY.k * 4.6 + CANOPY.thick;
-  for (const [z, yaw] of [[CANOPY.cz - 4.6, Math.PI]]) {
-    B.add(boxG(0.12, 0.7, 0.12), M.white, T(CANOPY.cx - 2.6, yTop + 0.2, z + 0.3)); B.add(boxG(0.12, 0.7, 0.12), M.white, T(CANOPY.cx + 2.6, yTop + 0.2, z + 0.3));
-    signBox(R.wordmark, 7.2, 1.8, CANOPY.cx, yTop + 1.4, z, yaw, R.wordmarkDark);
+  const yTop = CANOPY.soffit + CANOPY.k * CANOPY.rz * 0.62 + CANOPY.thick;
+  for (const [z, yaw] of [[CANOPY.cz - CANOPY.rz * 0.62, Math.PI]]) {
+    B.add(boxG(0.12, 0.7, 0.12), M.white, T(CANOPY.cx - 2.0, yTop + 0.2, z + 0.3)); B.add(boxG(0.12, 0.7, 0.12), M.white, T(CANOPY.cx + 2.0, yTop + 0.2, z + 0.3));
+    signBox(R.wordmark, 5.6, 1.4, CANOPY.cx, yTop + 1.2, z, yaw, R.wordmarkDark);
   }
   // under-canopy hanging lane sign at the island west end
   const arch = buildArch(ctx, B, M, sm);
-  signBox(R.arch, 4.4, 0.86, arch.cx, 5.0, -40.6, Math.PI, R.priority, M.white, 0.12);
+  signBox(R.arch, 2.9, 0.57, arch.cx, arch.signPos.y, arch.z, Math.PI, R.priority, M.white, 0.1);
 
   // ---------- check-in screen on a pedestal by the arch's west foot (faces arriving drivers, north)
-  const ck = { x: 60.9, z: -41.4 };
-  B.add(rboxG(1.5, 2.3, 0.3, 0.08), M.shaheenPink, T(ck.x, 1.15 + 0.05, ck.z));
-  B.add(boxG(1.56, 0.06, 0.36), M.gold, T(ck.x, 2.33, ck.z));
-  B.add(boxAt(ck.x - 0.85, 0, ck.z - 0.3, ck.x + 0.85, 0.1, ck.z + 0.3), M.concrete);
-  ctx.colliders.addBox(ck.x - 0.8, ck.z - 0.2, ck.x + 0.8, ck.z + 0.2, { tag: 'shaheen-checkin' });
+  const ck = LY.checkin; // faces east, toward the driver's (right-hand) window of a south-bound car
+  B.add(rboxG(1.5, 2.3, 0.3, 0.08), M.shaheenPink, T(ck.x, 1.15 + 0.05, ck.z, ck.yaw));
+  B.add(boxG(1.56, 0.06, 0.36), M.gold, T(ck.x, 2.33, ck.z, ck.yaw));
+  B.add(boxAt(ck.x - 0.3, 0, ck.z - 0.85, ck.x + 0.3, 0.1, ck.z + 0.85), M.concrete);
+  ctx.colliders.addBox(ck.x - 0.2, ck.z - 0.8, ck.x + 0.2, ck.z + 0.8, { tag: 'shaheen-checkin' });
   const checkState = { name: null, plate: null, optedIn: false, t: -99 };
   const checkScreen = ctx.screens.create({ id: 'shaheen-checkin', w: 1.3, h: 1.0, px: 512, hz: 3, emissive: 0.9,
     draw: (g, W, H, t) => drawCheckin(g, W, H, t, ctx, checkState, api) });
-  checkScreen.mesh.position.set(ck.x, 1.45, ck.z - 0.16); checkScreen.mesh.rotation.y = Math.PI; group.add(checkScreen.mesh);
+  checkScreen.mesh.position.set(ck.x + 0.16, 1.45, ck.z); checkScreen.mesh.rotation.y = ck.yaw; group.add(checkScreen.mesh);
 
   // ---------- ground: bays, markings, kerbs, walkway
   const kit = createChargerKit(ctx, { B, M, group, name: 'shaheen-chg', pink: true, atlasRegion: { quad: (w, h) => atlas.quad(R.electro, w, h) }, atlasMat: AM.lit, accentMat: M.shaheenPink });
   // charger kerb island
-  B.add(boxAt(41.2, 0, -17.05, 50.4, 0.15, -15.75, 1), M.kerb);
-  B.add(boxAt(50.9, 0, -16.6, 54.0, 0.15, -15.75, 1), M.kerb);
-  ctx.groundFns.push((x, z) => ((x > 41.2 && x < 50.4 && z > -17.05 && z < -15.75) || (x > 50.9 && x < 54 && z > -16.6 && z < -15.75) ? 0.15 : undefined));
+  const K1 = { x0: BAYS[0].x - 1.6, x1: BAYS[BAYS.length - 1].x + 1.6, z0: LY.kerb.z0, z1: LY.kerb.z1 }, K2 = LY.dockKerb;
+  for (const k of [K1, K2]) {
+    B.add(boxAt(k.x0, 0, k.z0, k.x1, 0.15, k.z1, 1), M.kerb);
+    B.add(boxAt(k.x0 - 0.02, 0.15, k.z0 - 0.02, k.x1 + 0.02, 0.16, k.z0 + 0.12), sm.line); // white-painted nosing
+  }
+  ctx.groundFns.push((x, z) => ((x > K1.x0 && x < K1.x1 && z > K1.z0 && z < K1.z1) || (x > K2.x0 && x < K2.x1 && z > K2.z0 && z < K2.z1) ? 0.15 : undefined));
   for (const b of BAYS) {
     B.add(groundRect(b.x - 1.35, BAY_Z0, b.x + 1.35, BAY_Z1 - 0.1, 0.006), sm.bayPink);
     B.add(groundRect(b.x - 1.5, BAY_Z0, b.x - 1.4, BAY_Z1, 0.008), sm.line);
     B.add(groundRect(b.x + 1.4, BAY_Z0, b.x + 1.5, BAY_Z1, 0.008), sm.line);
-    const dg = atlas.quad(R[`bay${BAYS.indexOf(b) + 1}`], 1.4, 2.1); B.add(dg, AM.decal, T(b.x, 0.012, -20.4, Math.PI, -Math.PI / 2));
-    B.add(rboxG(1.6, 0.12, 0.18, 0.05), M.rubber, T(b.x, 0.06, -17.6));
-    for (const dx of [-1.1, 1.1]) { B.add(cylG(0.09, 0.09, 0.95, 14), M.white, T(b.x + dx, 0.15 + 0.47, -16.95)); B.add(cylG(0.095, 0.095, 0.12, 14), M.shaheenPink, T(b.x + dx, 0.15 + 0.75, -16.95)); ctx.colliders.addCircle(b.x + dx, -16.95, 0.12, { tag: 'bollard' }); }
+    const dg = atlas.quad(R[`bay${BAYS.indexOf(b) + 1}`], 1.4, 2.1); B.add(dg, AM.decal, T(b.x, 0.012, CAR_Z - 0.5, Math.PI, -Math.PI / 2));
+    B.add(rboxG(1.6, 0.12, 0.18, 0.05), M.rubber, T(b.x, 0.06, BAY_Z1 - 0.45));
+    for (const dx of [-1.1, 1.1]) { const bz = BAY_Z1 + 0.18; B.add(cylG(0.09, 0.09, 0.95, 14), M.white, T(b.x + dx, 0.15 + 0.47, bz)); B.add(cylG(0.095, 0.095, 0.12, 14), M.shaheenPink, T(b.x + dx, 0.15 + 0.75, bz)); ctx.colliders.addCircle(b.x + dx, bz, 0.12, { tag: 'bollard' }); }
     const rec = b.kind === 'dc'
       ? kit.addDC({ id: b.id, x: b.x, z: CHG_Z, yaw: Math.PI, title: 'Shaheen DC', label: b.id, kw: CHARGER_TYPES[b.type].kw, connector: 'CCS2', tariff: CHARGER_TYPES[b.type].tariff, rng })
       : kit.addAC({ id: b.id, x: b.x, z: CHG_Z, yaw: Math.PI, title: 'Shaheen AC', label: b.id, kw: CHARGER_TYPES[b.type].kw, connector: 'Type 2', tariff: CHARGER_TYPES[b.type].tariff, rng });
     b.rec = rec; ctx.colliders.addCircle(b.x, CHG_Z, rec.colliderR, { y1: 2.8, tag: 'charger' });
   }
   for (const d of DOCKS) {
-    B.add(groundRect(d.x - 0.42, -18.5, d.x + 0.42, -16.65, 0.006), sm.bayPink);
-    B.add(atlas.quad(R.dockDecal, 0.7, 0.7), AM.decal, T(d.x, 0.012, -17.9, Math.PI, -Math.PI / 2));
+    B.add(groundRect(d.x - 0.42, BAY_Z1 - 1.7, d.x + 0.42, K2.z0, 0.006), sm.bayPink);
+    B.add(atlas.quad(R.dockDecal, 0.7, 0.7), AM.decal, T(d.x, 0.012, BAY_Z1 - 1.1, Math.PI, -Math.PI / 2));
     d.rec = kit.addDock({ id: d.id, x: d.x, z: DOCK_Z, yaw: Math.PI, label: d.id, kw: CHARGER_TYPES.scooter.kw, connector: '3-pin', tariff: CHARGER_TYPES.scooter.tariff, rng });
     ctx.colliders.addCircle(d.x, DOCK_Z, 0.2, { y1: 1.2, tag: 'dock' });
   }
   // the EV tag sign on a post at the bay row's west end
-  B.add(cylG(0.05, 0.05, 2.4, 10), M.steel, T(41.0, 1.2, -16.4));
-  signBox(R.evTag, 1.6, 0.4, 41.0, 2.55, -16.4, Math.PI, R.evTag, M.white, 0.08);
+  { const ex = K1.x0 + 0.25, ez = CHG_Z; B.add(cylG(0.05, 0.05, 2.4, 10), M.steel, T(ex, 1.35, ez)); signBox(R.evTag, 1.6, 0.4, ex, 2.7, ez, Math.PI, R.evTag, M.white, 0.08); }
   kit.finish();
   await ctx.yield();
 
@@ -159,96 +162,106 @@ export async function installShaheen(ctx) {
     ctx.colliders.addCircle(x, z, 0.32, { tag: 'help-point' });
   }
 
-  // ---------- lounge pavilion
+  // ---------- lounge pavilion (7 x 8 m, ZONES.shaheenLounge): every offset is relative to its walls
+  const X0 = L.x0, X1 = L.x1, Z0 = L.z0, Z1 = L.z1, LCX = (X0 + X1) / 2, LCZ = (Z0 + Z1) / 2;
   const I = interiorMats(ctx, 'shaheen-lounge');
+  const tz = terrazzo('terrazzo-shaheen', [236, 224, 220], [[214, 120, 150], [190, 168, 150], [250, 246, 240], [120, 110, 112], [232, 190, 120]]);
+  const tzRep = (t) => { const c = t.clone(); c.repeat.set(1, 1); c.needsUpdate = true; return c; };
   const lm = {
-    floor: I.mk('floor', { ...texOf(M.wood, [0.5, 0.5]), color: 0xe9d6c4, roughness: 0.5 }, 0.18),
+    floor: I.mk('floor', { map: tzRep(tz.map), normalMap: tzRep(tz.normalMap), roughnessMap: tzRep(tz.roughnessMap), color: 0xffffff, roughness: 1, metalness: 0, envMapIntensity: 1.3 }, 0.14),
     roof: M.white, fascia: M.shaheenPink, frame: M.gold, glass: M.glass, frosted: std({ color: 0xfff4f8, roughness: 0.9, transparent: true, opacity: 0.82, wet: 0, side: THREE.DoubleSide }),
     light: emissive(0xfff1e6, 0.6),
   };
   lm.frosted.name = 'shaheen-frost'; lm.light.name = 'shaheen-ceiling';
   glow.push([lm.light, 0.7, 1.6]);
-  buildPavilion(ctx, B, { x0: L.x0, x1: L.x1, z0: L.z0, z1: L.z1, h: 3.6, frost: true, tag: 'shaheen-lounge', mats: lm,
-    doors: [{ side: 'n', a: 57.0, b: 58.8 }, { side: 's', a: 55.0, b: 56.6 }] });
-  // lounge sign over the north entrance + over the fascia south side
-  signBox(R.lounge, 4.0, 0.78, 59.0, 4.45, L.z0 - 0.82, Math.PI, null, M.white, 0.1);
-  sign(R.lounge, 4.0, 0.78, 59.5, 4.45, L.z1 + 0.86, 0);
-  // interior furniture
+  buildPavilion(ctx, B, { x0: X0, x1: X1, z0: Z0, z1: Z1, h: 3.6, frost: true, tag: 'shaheen-lounge', mats: lm,
+    doors: [{ side: 'n', a: LY.loungeDoors.n[0], b: LY.loungeDoors.n[1] }, { side: 's', a: LY.loungeDoors.s[0], b: LY.loungeDoors.s[1] }] });
+  signBox(R.lounge, 4.0, 0.78, LCX, 4.45, Z0 - 0.82, Math.PI, null, M.white, 0.1);
+  sign(R.lounge, 4.0, 0.78, LCX, 4.45, Z1 + 0.86, 0);
   const fm = {
     fabric: I.mk('fabric', { color: 0xead9d2, roughness: 0.95 }), cushion: I.mk('cushion', { color: 0xf6ece6, roughness: 0.95 }),
-    accent: I.mk('accent', { color: 0xe0628f, roughness: 0.9 }), metal: M.gold, top: I.mk('top', { color: 0xf2efe9, roughness: 0.3 }),
+    accent: I.mk('accent', { color: 0xe0628f, roughness: 0.9 }), metal: M.gold, top: I.mk('top', { color: 0xf2efe9, roughness: 0.22 }),
     pot: I.mk('pot', { color: 0xe8e2da, roughness: 0.6 }), soil: M.soil, leaf: I.mk('leaf', { color: 0x3f7a3a, roughness: 0.8, flatShading: true }, 0.12), stem: I.mk('stem', { color: 0x5a4632, roughness: 0.9 }),
     wood: I.mk('wood', { ...texOf(M.wood, [1, 1]), color: 0xc9a47e, roughness: 0.55 }),
     books: [I.mk('b1', { color: 0x1b2a44 }), I.mk('b2', { color: 0xc94a7a }), I.mk('b3', { color: 0xe8c46a }), I.mk('b4', { color: 0x4f7f74 }), I.mk('b5', { color: 0xf2ede4 })],
     body: I.mk('locker', { color: 0xf4f2ef, roughness: 0.4 }), door: I.mk('lockerdoor', { color: 0xf7d6e2, roughness: 0.35 }),
     ledGreen: emissive(0x22e06b, 1.6), ledPink: emissive(0xff5c9a, 1.6),
-    front: I.mk('counter', { color: 0x1b2a44, roughness: 0.5 }), glow: emissive(0xff8ab4, 1.4),
+    front: I.mk('counter', { ...texOf(M.wood, [1, 1]), color: 0x6b4a3a, roughness: 0.45 }), glow: emissive(0xff8ab4, 1.4),
     rug: I.mk('rug', { color: 0xd8b8b8, roughness: 1 }), partition: std({ color: 0xfbeef3, roughness: 0.85, transparent: true, opacity: 0.9, wet: 0 }),
+    marble: I.mk('marble', { ...texOf(M.tile, [0.6, 0.6]), color: 0xffffff, roughness: 1 }),
   };
   fm.partition.name = 'shaheen-partition';
   const Y0 = 0.06;
-  B.add(boxAt(55.8, Y0, -19.9, 60.6, Y0 + 0.012, -15.9), fm.rug);
-  sofa(B, fm, 58.2, -18.7, 0, 2.2);
-  armchair(B, fm, 56.3, -17.2, Math.PI / 2); armchair(B, fm, 60.1, -17.2, -Math.PI / 2);
-  table(B, fm, 58.2, -17.2, { r: 0.5 });
-  armchair(B, fm, 59.4, -22.2, Math.PI / 2); armchair(B, fm, 59.4, -20.9, Math.PI / 2);
-  table(B, fm, 60.3, -21.55, { r: 0.3, h: 0.5 });
-  ctx.colliders.addBox(57.0, -19.2, 59.4, -18.2, { y1: 1, tag: 'sofa' });
-  ctx.colliders.addCircle(58.2, -17.2, 0.5, { y1: 0.6, tag: 'table' });
-  for (const [x, z] of [[54.7, -22.5], [60.9, -15.55], [55.3, -15.5], [56.6, -22.55]]) plant(B, fm, x, z, { s: 1.1, rng, y: Y0 });
+  // seating: sofa facing south, two armchairs, a low table on a rug
+  B.add(boxAt(X0 + 0.7, Y0, Z1 - 4.4, X0 + 4.4, Y0 + 0.012, Z1 - 0.7), fm.rug);
+  const SOFA = { x: X0 + 2.6, z: Z1 - 4.0 };
+  sofa(B, fm, SOFA.x, SOFA.z, 0, 2.0);
+  armchair(B, fm, X0 + 1.25, Z1 - 2.3, Math.PI / 2); armchair(B, fm, X0 + 4.0, Z1 - 2.3, -Math.PI / 2);
+  table(B, fm, SOFA.x, Z1 - 2.3, { r: 0.45 });
+  ctx.colliders.addBox(SOFA.x - 1.0, SOFA.z - 0.45, SOFA.x + 1.0, SOFA.z + 0.45, { y1: 1, tag: 'sofa' });
+  ctx.colliders.addCircle(SOFA.x, Z1 - 2.3, 0.45, { y1: 0.6, tag: 'table' });
+  // reading nook by the north glass
+  armchair(B, fm, X0 + 2.2, Z0 + 0.85, 0); table(B, fm, X0 + 3.2, Z0 + 0.8, { r: 0.28, h: 0.5 });
+  for (const [x, z, s] of [[X0 + 0.45, Z0 + 3.5, 1.0], [X1 - 0.45, Z1 - 1.5, 1.0], [X0 + 0.45, Z1 - 0.45, 0.9], [X0 + 3.55, Z0 + 2.4, 0.8]]) plant(B, fm, x, z, { s, rng, y: Y0 });
   // reading shelf + phone lockers (west wall, facing east)
-  shelf(B, fm, 54.32, -16.75, Math.PI / 2, { w: 1.6, rng, y: Y0 });
-  sign(R.reading, 1.0, 0.25, 54.5, 2.2, -16.75, Math.PI / 2);
-  lockers(B, fm, 54.36, -21.7, Math.PI / 2, { cols: 4, rows: 4, y: Y0 });
-  sign(R.lockers, 1.4, 0.35, 54.6, 2.35, -21.7, Math.PI / 2);
-  ctx.colliders.addBox(54.0, -22.6, 54.6, -20.8, { tag: 'lockers' }); ctx.colliders.addBox(54.0, -17.6, 54.5, -15.9, { tag: 'shelf' });
+  shelf(B, fm, X0 + 0.32, Z1 - 1.6, Math.PI / 2, { w: 1.4, rng, y: Y0 });
+  sign(R.reading, 1.0, 0.25, X0 + 0.5, 2.2, Z1 - 1.6, Math.PI / 2);
+  lockers(B, fm, X0 + 0.36, Z0 + 1.4, Math.PI / 2, { cols: 4, rows: 4, y: Y0 });
+  sign(R.lockers, 1.4, 0.35, X0 + 0.6, 2.35, Z0 + 1.4, Math.PI / 2);
+  ctx.colliders.addBox(X0, Z0 + 0.5, X0 + 0.6, Z0 + 2.3, { tag: 'lockers' }); ctx.colliders.addBox(X0, Z1 - 2.3, X0 + 0.5, Z1 - 0.9, { tag: 'shelf' });
   // help plate inside (west wall)
-  B.add(rboxG(0.3, 0.6, 0.04, 0.03), M.white, T(54.1, 1.45, -19.6, Math.PI / 2));
-  sign(R.help, 0.26, 0.52, 54.13, 1.45, -19.6, Math.PI / 2);
-  // VIBE coffee & juice counter (east wall, faces west) + back counter + menu + juice fridge
-  const ctrFront = counter(B, fm, 63.3, -17.4, -Math.PI / 2, { len: 2.4, y: Y0 });
-  B.add(boxAt(64.35, Y0, -18.8, 64.95, Y0 + 0.95, -16.0), fm.front);
-  B.add(boxAt(64.3, Y0 + 0.95, -18.85, 65.0, Y0 + 1.0, -15.95), fm.top);
-  B.add(rboxG(0.38, 0.45, 0.4, 0.04), M.steel, T(64.6, Y0 + 1.25, -17.9)); // espresso machine
-  B.add(rboxG(0.3, 0.5, 0.3, 0.04), M.chrome, T(64.6, Y0 + 1.25, -17.0)); // juicer
-  sign(R.menu, 1.5, 1.0, 64.93, 2.4, -17.4, -Math.PI / 2);
-  B.add(boxAt(64.25, Y0, -15.95, 64.95, Y0 + 1.9, -15.25), M.steel);
-  B.add(new THREE.PlaneGeometry(0.66, 1.6), std({ color: 0xffd9e6, emissive: 0xffe0ea, emissiveIntensity: 0.9, roughness: 0.1, wet: 0 }), T(64.24, Y0 + 1.0, -15.6, -Math.PI / 2));
-  ctx.colliders.addBox(62.95, -18.7, 65.0, -16.1, { y1: 1.1, tag: 'counter' }); ctx.colliders.addBox(64.25, -15.95, 65, -15.2, { tag: 'fridge' });
-  // mothers' & baby room (NE corner) with frosted partitions
-  B.add(boxAt(61.45, Y0, -23.0, 61.55, 3.5, -20.5), fm.partition);
-  B.add(boxAt(61.5, Y0, -19.55, 65.0, 3.5, -19.45), fm.partition);
-  B.add(boxAt(61.45, 2.2, -20.5, 61.55, 3.5, -19.5), fm.partition);
-  B.add(boxAt(61.43, Y0, -20.52, 61.57, 2.2, -20.46), M.gold); B.add(boxAt(61.43, Y0, -19.56, 61.57, 2.2, -19.5), M.gold);
-  ctx.colliders.addBox(61.4, -23.0, 61.6, -20.5, { tag: 'partition' }); ctx.colliders.addBox(61.5, -19.6, 65.0, -19.4, { tag: 'partition' });
-  sign(R.mothers, 0.95, 0.37, 61.42, 2.5, -20.05, -Math.PI / 2);
-  B.add(boxAt(63.9, Y0, -22.9, 64.95, Y0 + 0.9, -21.6), fm.body);             // changing table
-  B.add(boxAt(63.95, Y0 + 0.9, -22.85, 64.9, Y0 + 1.0, -21.65), fm.accent);  // pad
-  armchair(B, fm, 62.4, -22.2, 0);                                            // nursing chair
-  B.add(boxAt(64.4, Y0, -20.9, 64.95, Y0 + 0.85, -20.0), fm.top);             // sink unit
-  plant(B, fm, 62.0, -20.0, { s: 0.8, rng, y: Y0 });
-  // Wi-Fi sign hung inside the north glass (faces south) and AC cassettes
-  B.add(rodBetween([59.6, 3.55, -22.85], [59.6, 2.9, -22.85], 0.01, 4), M.steel); B.add(rodBetween([60.6, 3.55, -22.85], [60.6, 2.9, -22.85], 0.01, 4), M.steel);
-  sign(R.wifi, 1.1, 0.55, 60.1, 2.65, -22.84, 0);
-  for (const [x, z] of [[57.0, -19.0], [61.0, -17.5]]) { B.add(boxAt(x - 0.42, 3.5, z - 0.42, x + 0.42, 3.59, z + 0.42), M.whiteMatte); B.add(boxAt(x - 0.3, 3.49, z - 0.3, x + 0.3, 3.5, z + 0.3), M.darkPanel); }
+  B.add(rboxG(0.3, 0.6, 0.04, 0.03), M.white, T(X0 + 0.1, 1.45, Z0 + 3.4, Math.PI / 2));
+  sign(R.help, 0.26, 0.52, X0 + 0.13, 1.45, Z0 + 3.4, Math.PI / 2);
+  // VIBE coffee & juice bar (east wall, serves west): front counter, back counter, machines, menu, juice fridge
+  const CZ = Z1 - 2.5;
+  const ctrFront = counter(B, fm, X1 - 1.55, CZ, -Math.PI / 2, { len: 2.2, y: Y0 });
+  B.add(boxAt(X1 - 0.65, Y0, CZ - 1.3, X1 - 0.05, Y0 + 0.9, CZ + 1.3), fm.front);
+  B.add(boxAt(X1 - 0.7, Y0 + 0.9, CZ - 1.35, X1 - 0.02, Y0 + 0.95, CZ + 1.35), fm.marble);
+  B.add(rboxG(0.42, 0.42, 0.45, 0.04), M.steel, T(X1 - 0.35, Y0 + 1.16, CZ - 0.6)); // espresso machine
+  for (const dz of [-0.75, -0.45]) B.add(cylG(0.04, 0.04, 0.12, 10), M.black, T(X1 - 0.55, Y0 + 1.0, CZ + dz));
+  B.add(cylG(0.08, 0.1, 0.36, 14), M.black, T(X1 - 0.35, Y0 + 1.13, CZ + 0.05)); // grinder
+  B.add(rboxG(0.3, 0.5, 0.3, 0.04), M.chrome, T(X1 - 0.35, Y0 + 1.2, CZ + 0.6)); // juicer
+  sign(R.menu, 1.5, 1.0, X1 - 0.07, 2.4, CZ, -Math.PI / 2);
+  B.add(boxAt(X1 - 0.7, Y0, Z1 - 0.85, X1 - 0.05, Y0 + 1.9, Z1 - 0.12), M.steel);
+  B.add(new THREE.PlaneGeometry(0.62, 1.6), std({ color: 0xffd9e6, emissive: 0xffe0ea, emissiveIntensity: 0.9, roughness: 0.1, wet: 0 }), T(X1 - 0.71, Y0 + 1.0, Z1 - 0.48, -Math.PI / 2));
+  ctx.colliders.addBox(X1 - 1.9, CZ - 1.1, X1, CZ + 1.1, { y1: 1.1, tag: 'counter' }); ctx.colliders.addBox(X1 - 0.7, Z1 - 0.85, X1, Z1 - 0.1, { tag: 'fridge' });
+  // mothers' & baby room (north-east corner) behind frosted partitions with a door
+  const MX = X1 - 3.0, MZ = Z0 + 3.0;
+  B.add(boxAt(MX - 0.05, Y0, Z0, MX + 0.05, 3.5, MZ - 1.0), fm.partition);
+  B.add(boxAt(MX, Y0, MZ - 0.05, X1, 3.5, MZ + 0.05), fm.partition);
+  B.add(boxAt(MX - 0.05, 2.2, MZ - 1.0, MX + 0.05, 3.5, MZ), fm.partition);
+  B.add(boxAt(MX - 0.07, Y0, MZ - 1.02, MX + 0.07, 2.2, MZ - 0.96), M.gold); B.add(boxAt(MX - 0.07, Y0, MZ - 0.06, MX + 0.07, 2.2, MZ), M.gold);
+  ctx.colliders.addBox(MX - 0.1, Z0, MX + 0.1, MZ - 1.0, { tag: 'partition' }); ctx.colliders.addBox(MX, MZ - 0.1, X1, MZ + 0.1, { tag: 'partition' });
+  sign(R.mothers, 0.95, 0.37, MX - 0.08, 2.6, MZ - 0.5, -Math.PI / 2);
+  B.add(boxAt(X1 - 1.05, Y0, Z0 + 0.1, X1 - 0.05, Y0 + 0.9, Z0 + 1.3), fm.body);            // changing table
+  B.add(boxAt(X1 - 1.0, Y0 + 0.9, Z0 + 0.15, X1 - 0.1, Y0 + 1.0, Z0 + 1.25), fm.accent);   // pad
+  armchair(B, fm, MX + 0.9, Z0 + 0.6, 0);                                                   // nursing chair
+  B.add(boxAt(X1 - 0.6, Y0, Z0 + 1.5, X1 - 0.05, Y0 + 0.85, Z0 + 2.4), fm.marble);         // sink unit
+  B.add(cylG(0.015, 0.015, 0.3, 8), M.chrome, T(X1 - 0.15, Y0 + 1.0, Z0 + 1.95));
+  plant(B, fm, MX + 0.45, MZ - 0.45, { s: 0.8, rng, y: Y0 });
+  // Wi-Fi sign hung inside the north glass (faces in) and AC cassettes
+  const wfx = LY.loungeDoors.n[1] + 0.9;
+  B.add(rodBetween([wfx - 0.5, 3.55, Z0 + 0.15], [wfx - 0.5, 2.9, Z0 + 0.15], 0.01, 4), M.steel); B.add(rodBetween([wfx + 0.5, 3.55, Z0 + 0.15], [wfx + 0.5, 2.9, Z0 + 0.15], 0.01, 4), M.steel);
+  sign(R.wifi, 1.1, 0.55, wfx, 2.65, Z0 + 0.16, 0);
+  for (const [x, z] of [[X0 + 2.2, LCZ + 0.6], [X0 + 2.2, Z1 - 1.4], [X1 - 1.5, Z0 + 1.5]]) { B.add(boxAt(x - 0.42, 3.5, z - 0.42, x + 0.42, 3.59, z + 0.42), M.whiteMatte); B.add(boxAt(x - 0.3, 3.49, z - 0.3, x + 0.3, 3.5, z + 0.3), M.darkPanel); }
   // CCTV domes on the lounge corners
-  for (const [x, z] of [[L.x0 + 0.2, L.z0 - 0.5], [L.x1 - 0.2, L.z0 - 0.5], [L.x0 + 0.2, L.z1 + 0.5]]) B.add(new THREE.SphereGeometry(0.1, 12, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), sm.cctv, T(x, 3.58, z));
-  sign(R.cctv, 0.8, 0.4, L.x0 - 0.005, 2.6, -16.2, -Math.PI / 2);
-  // planters along the north façade
-  for (const [a, b] of [[59.2, 64.6], [54.4, 56.6]]) {
-    B.add(boxAt(a, 0, L.z0 - 1.0, b, 0.5, L.z0 - 0.35), M.concrete);
-    for (let x = a + 0.4; x < b - 0.2; x += 0.7) B.add(new THREE.IcosahedronGeometry(0.34, 0), fm.leaf, T(x, 0.68, L.z0 - 0.68, rng() * 6, 0, 0, 1, 0.8 + rng() * 0.4, 1));
-    ctx.colliders.addBox(a, L.z0 - 1.0, b, L.z0 - 0.35, { y1: 0.6, tag: 'planter' });
-  }
+  for (const [x, z] of [[X0 + 0.2, Z0 - 0.5], [X1 - 0.2, Z0 - 0.5], [X0 + 0.2, Z1 + 0.5]]) B.add(new THREE.SphereGeometry(0.1, 12, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), sm.cctv, T(x, 3.58, z));
+  sign(R.cctv, 0.8, 0.4, X0 - 0.005, 2.6, Z1 - 1.0, -Math.PI / 2);
+  // planter along the north façade (east of the door)
+  { const a = LY.loungeDoors.n[1] + 0.6, b = X1 - 0.3;
+    B.add(boxAt(a, 0, Z0 - 1.0, b, 0.5, Z0 - 0.35), M.concrete);
+    for (let x = a + 0.4; x < b - 0.2; x += 0.7) B.add(new THREE.IcosahedronGeometry(0.34, 0), fm.leaf, T(x, 0.68, Z0 - 0.68, rng() * 6, 0, 0, 1, 0.8 + rng() * 0.4, 1));
+    ctx.colliders.addBox(a, Z0 - 1.0, b, Z0 - 0.35, { y1: 0.6, tag: 'planter' }); }
   // the lounge live-card screen (on the mothers' room partition, faces west)
   const lastRes = { r: null };
+  const LCARD = { x: MX - 0.08, z: Z0 + 1.0 };
   const loungeScreen = ctx.screens.create({ id: 'shaheen-lounge-card', w: 1.3, h: 0.74, px: 512, hz: 2, emissive: 1.1, draw: (g, W, H) => drawLoungeCard(g, W, H, api, lastRes) });
-  loungeScreen.mesh.position.set(61.33, 1.7, -22.05); loungeScreen.mesh.rotation.y = -Math.PI / 2; group.add(loungeScreen.mesh);
-  B.add(rboxG(0.06, 0.84, 1.4, 0.02), M.black, T(61.4, 1.7, -22.05));
+  loungeScreen.mesh.position.set(LCARD.x - 0.02, 1.7, LCARD.z); loungeScreen.mesh.rotation.y = -Math.PI / 2; group.add(loungeScreen.mesh);
+  B.add(rboxG(0.06, 0.84, 1.4, 0.02), M.black, T(LCARD.x + 0.01, 1.7, LCARD.z));
   await ctx.yield();
 
-  // ---------- covered walkway toward the women's washroom (lounge -> west along z -13 -> south along x 39.7 -> zebra to x 32)
-  const WZ = -13, WX = 39.7, WH = 2.95;
+  // ---------- covered walkway: lounge south door -> west between the zones -> south along the EV hub's west edge -> zebra to the women's door
+  const WH = WALK.h;
   const walkRoof = (x0, z0, x1, z1) => {
     B.add(boxAt(x0, 0, z0, x1, 0.03, z1, 1.2), sm.walk);
     B.add(boxAt(x0, WH, z0, x1, WH + 0.14, z1), M.white);
@@ -265,61 +278,58 @@ export async function installShaheen(ctx) {
       }
     }
   };
-  walkRoof(54.6, -14.2, L.x0 + 3.0, -11.9);   // from the lounge's south-west door overhang
-  walkRoof(42.0, WZ - 1.1, 54.6, WZ + 1.1);
-  walkRoof(WX - 0.9, WZ - 1.1, 42.0, WZ + 1.1);
-  walkRoof(WX - 0.9, WZ + 1.1, WX + 0.9, -9.7);
-  walkRoof(WX - 0.9, -4.3, WX + 0.9, 0.4);
-  // zebra across the EV exit lane (traffic along x) and across the parking lane (traffic along z)
-  for (let z = -9.5; z < -4.5; z += 1.0) B.add(groundRect(WX - 0.9, z, WX + 0.9, z + 0.5, 0.007), sm.line);
-  for (let x = 32.6; x < 38.6; x += 1.0) B.add(groundRect(x, 0.6, x + 0.5, 2.6, 0.007), sm.line);
-  B.add(groundRect(32.2, 0.4, 38.8, 0.5, 0.007), sm.line); B.add(groundRect(32.2, 2.7, 38.8, 2.8, 0.007), sm.line);
-  // hanging trilingual signs under the walkway roof + a post sign at the washroom block
-  const hang = (r, x, z, yaw, back) => { B.add(rodBetween([x - 0.7, WH, z], [x - 0.7, WH - 0.35, z], 0.012, 4), M.steel); B.add(rodBetween([x + 0.7, WH, z], [x + 0.7, WH - 0.35, z], 0.012, 4), M.steel); signBox(r, 1.9, 0.37, x, WH - 0.55, z, yaw, back, M.white, 0.05); };
-  hang(R.washU, 50, WZ, Math.PI / 2, R.toLounge);
-  hang(R.washL, 43.2, WZ, Math.PI / 2, R.toLounge);
-  // signs across the south leg: the face that a walker heading south sees looks north (yaw = π)
-  { const c = WX; for (const [z, r] of [[-11.0, R.washU], [-1.0, R.washR]]) { B.add(rodBetween([c, WH, z - 0.7], [c, WH - 0.35, z - 0.7], 0.012, 4), M.steel); signBox(r, 1.6, 0.31, c, WH - 0.5, z, Math.PI, R.toLounge, M.white, 0.05); } }
-  B.add(cylG(0.05, 0.05, 2.6, 10), M.steel, T(33.0, 1.3, 3.4));
-  signBox(R.washU, 1.5, 0.29, 33.0, 2.45, 3.4, Math.PI / 2, R.washU, M.white, 0.06);
-  ctx.colliders.addCircle(33.0, 3.4, 0.08, { tag: 'sign-post' });
+  for (const r of WALK.roofs) walkRoof(r.x0, r.z0, r.x1, r.z1);
+  // zebras: over the EV exit lane (cars move along x: bars run along z) and over the drive-thru lane (cars move along z)
+  { const zb = WALK.zebraLane; for (let x = zb.x0 - 0.6; x < zb.x1 + 0.6; x += 1.0) B.add(groundRect(x, zb.z0 + 0.3, x + 0.5, zb.z1 - 0.3, 0.007), sm.line); }
+  { const zb = WALK.zebraDoor; for (let z = zb.z0 - 0.3; z < zb.z1 + 0.3; z += 1.0) B.add(groundRect(zb.x0 + 0.3, z, zb.x1 - 0.3, z + 0.5, 0.007), sm.line); }
+  // hanging trilingual signs under the roof + a post sign at the crossing to the washroom
+  const hang = (r, x, z, yaw, back) => { const c = Math.cos(yaw), s2 = Math.sin(yaw); for (const k of [-0.7, 0.7]) B.add(rodBetween([x + k * c, WH, z - k * s2], [x + k * c, WH - 0.35, z - k * s2], 0.012, 4), M.steel); signBox(r, 1.6, 0.31, x, WH - 0.5, z, yaw, back, M.white, 0.05); };
+  const leg2 = WALK.roofs[1], leg3 = WALK.roofs[2], l2z = (leg2.z0 + leg2.z1) / 2, l3x = (leg3.x0 + leg3.x1) / 2;
+  hang(R.washU, leg2.x1 - 4.5, l2z, Math.PI / 2, R.toLounge);
+  hang(R.washL, leg2.x0 + 2.6, l2z, Math.PI / 2, R.toLounge);
+  hang(R.washU, l3x, leg3.z0 + 1.6, Math.PI, R.toLounge);
+  hang(R.washR, l3x, leg3.z1 - 1.4, Math.PI, R.toLounge);
+  { const px = WALK.x0 - 0.3, pz = WALK.zebraDoor.z0 - 0.5;
+    B.add(cylG(0.05, 0.05, 2.6, 10), M.steel, T(px, 1.3, pz));
+    signBox(R.washU, 1.5, 0.29, px, 2.45, pz, -Math.PI / 2, R.washU, M.white, 0.06);
+    ctx.colliders.addCircle(px, pz, 0.08, { tag: 'sign-post' }); }
 
   // ---------- lighting poles with CCTV (bright, even light at the chargers)
-  for (const [x, z] of [[40.6, -19.6], [50.6, -14.9], [44.5, -12.0]]) {
+  for (const { x, z } of LY.poles) {
     B.add(cylG(0.08, 0.12, 6.2, 12), M.gunmetal, T(x, 3.1, z));
     B.add(rboxG(1.1, 0.1, 0.36, 0.04), M.gunmetal, T(x + 0.45, 6.2, z));
     B.add(boxG(0.95, 0.02, 0.28), sm.lamp, T(x + 0.45, 6.14, z));
     B.add(boxG(0.18, 0.12, 0.28), M.white, T(x, 4.6, z - 0.15)); B.add(boxG(0.1, 0.08, 0.04), sm.cctv, T(x, 4.6, z - 0.31));
     ctx.colliders.addCircle(x, z, 0.15, { y1: 6, tag: 'light-pole' });
   }
-  // litter bin by the lounge door
-  B.add(cylG(0.25, 0.22, 0.9, 16), M.shaheenPink, T(56.0, 0.45, -24.3)); B.add(cylG(0.27, 0.27, 0.06, 16), M.gold, T(56.0, 0.9, -24.3));
-  ctx.colliders.addCircle(56.0, -24.3, 0.27, { tag: 'bin' });
-
+  // litter bin by the lounge's south door
+  const BIN = { x: LY.loungeDoors.s[1] + 0.8, z: Z1 + 0.5 };
+  B.add(cylG(0.25, 0.22, 0.9, 16), M.shaheenPink, T(BIN.x, 0.45, BIN.z)); B.add(cylG(0.27, 0.27, 0.06, 16), M.gold, T(BIN.x, 0.9, BIN.z));
+  ctx.colliders.addCircle(BIN.x, BIN.z, 0.27, { tag: 'bin' });
   B.flush(group, { name: 'shaheen', noShadow: [sm.led, sm.lamp, AM.lit, AM.decal, sm.bayPink, sm.line, lm.light] });
   nightGlow(ctx, glow, 'shaheen-glow');
   nightGlow(ctx, I.list, 'shaheen-interior');
   await ctx.yield();
 
   // ---------- lights (canopy always; lounge interior only on tiers with light budget)
-  const canopyLight = new THREE.PointLight(0xffe3ee, 0, 26, 1.4); canopyLight.position.set(CANOPY.cx, 4.6, CANOPY.cz); group.add(canopyLight);
+  const canopyLight = new THREE.PointLight(0xffe3ee, 0, 20, 1.4); canopyLight.position.set(CANOPY.cx, 4.4, CANOPY.cz + 1.5); group.add(canopyLight);
   let loungeLight = null;
-  if ((ctx.tier.maxLights || 4) >= 6) { loungeLight = new THREE.PointLight(0xffe7d6, 0, 12, 1.5); loungeLight.position.set(59.5, 3.2, -19); group.add(loungeLight); }
+  if ((ctx.tier.maxLights || 4) >= 6) { loungeLight = new THREE.PointLight(0xffe7d6, 0, 12, 1.5); loungeLight.position.set(LCX, 3.2, LCZ); group.add(loungeLight); }
 
   // ---------- attendants (women, pink-and-navy uniforms, optional hijab); C0 drives them for fuelling
   const attendants = [];
-  const homes = [{ x: 47.0, z: -30.45, yaw: 0 }, { x: 56.9, z: -31.55, yaw: Math.PI }];
+  const homes = LY.attendantHomes;
   homes.forEach((hm, i) => {
     const h = createHumanoid({ rng: ctx.rng(`shaheen-att-${i}`), gender: 'f', height: 1.6 + i * 0.03, outfit: { top: 0xe0487f, bottom: 0x1b2a44 }, vest: 0x1b2a44, hijab: i === 0 ? 0x1b2a44 : null, uniform: 'shaheen', skin: i ? 0xc68642 : 0xa0673a });
     h.root.position.set(hm.x, SHAHEEN_ISLAND ? 0.15 : 0, hm.z); h.root.rotation.y = hm.yaw; h.setAnim('idle');
-    h.home = hm; h.busy = false; h.name = i ? 'Sana' : 'Ayesha'; h.role = 'Shaheen attendant';
+    h.home = hm; h.homeFace = hm.yaw; h.busy = false; h.name = i ? 'Sana' : 'Ayesha'; h.role = 'Shaheen attendant';
     group.add(h.root); attendants.push(h);
   });
   // optional calm lounge guest (reading) on richer tiers
   const guests = [];
   if ((ctx.tier.npc || 0) >= 24 && !ctx.settings.calm) {
     const g = createHumanoid({ rng: ctx.rng('shaheen-guest'), gender: 'f', outfit: { top: 0x7fb3c8, bottom: 0xf2ede4 }, hijab: 0xe9d7c9 });
-    g.root.position.set(58.7, Y0, -18.55); g.setAnim('sit'); group.add(g.root); guests.push(g);
+    g.root.position.set(SOFA.x + 0.3, Y0, SOFA.z + 0.15); g.setAnim('sit'); group.add(g.root); guests.push(g);
   }
 
   // ---------- fleets
@@ -345,7 +355,7 @@ export async function installShaheen(ctx) {
     kit.setPlug(b.rec, null); b.rec.state = 'free'; b.rec.session = null; b.session = null; b.rec.plate = null; b.player = false;
     if (b.slot !== null) (b.fleet === 'car' ? cars : scooters).setPort(b.slot, 'off');
   }
-  const carIn = (b) => [[63.5, -26.6], [b.x + 5, -26.6], [b.x + 1.8, -25.6], [b.x, -23.5], [b.x, CAR_Z]];
+  const carIn = (b) => shaheenArrival(b.x);
   async function arriveCar(b, opts = {}) {
     const slot = cars.free(); if (!slot) return null;
     slot.claimed = true; b.slot = slot.i; b.rec.state = 'reserved'; b.rec.reservedFor = opts.who || 'Arriving';
@@ -358,8 +368,8 @@ export async function installShaheen(ctx) {
     const i = b.slot; endOn(b); b.slot = null; if (i === null) return;
     cars.slots[i].claimed = true;
     await new Promise((r) => setTimeout(r, 1800));
-    await cars.drive(i, [[b.x, -24.6]], { reverse: true, speed: 1.6 });
-    await cars.drive(i, [[b.x - 2.5, -26.7], [40.4, -26.9], [38.3, -21.5], [36.6, -14]]);
+    await cars.drive(i, [[b.x, LY.laneZ + 0.3]], { reverse: true, speed: 1.6 });
+    await cars.drive(i, shaheenDeparture(b.x));
     cars.hide(i); cars.slots[i].claimed = false;
   }
   function dockScooter(b, soc) {
@@ -465,9 +475,9 @@ export async function installShaheen(ctx) {
   const it = (id, pos, r, label, use) => ctx.addInteractable({ id, pos, r, label, use, modes: ['foot'] });
   it('shaheen-swap', { x: CAB.x0 - 0.6, y: 1.2, z: (CAB.z0 + CAB.z1) / 2 }, 1.8, 'Swap an e-scooty battery', () => doSwap());
   it('shaheen-help', { x: HELP.x, y: 1.2, z: HELP.z }, 1.8, 'Press the help button', help);
-  it('shaheen-help-lounge', { x: 54.4, y: 1.4, z: -19.6 }, 1.6, 'Press the help button', help);
-  it('shaheen-checkin', { x: ck.x, y: 1.4, z: ck.z - 0.6 }, 2.2, 'Check in at PSO Shaheen', () => { checkin({ plate: 'Walk-in', optedIn: false }); ctx.toast('Checked in. A woman attendant will guide you to the Shaheen island.', 'good'); });
-  it('shaheen-reserve', { x: 60.6, y: 1.5, z: -22.05 }, 2.0, () => 'Reserve an e-scooty charger (PSO app)', () => {
+  it('shaheen-help-lounge', { x: X0 + 0.4, y: 1.4, z: Z0 + 3.4 }, 1.6, 'Press the help button', help);
+  it('shaheen-checkin', { x: ck.x + 0.7, y: 1.4, z: ck.z }, 2.2, 'Check in at PSO Shaheen', () => { checkin({ plate: 'Walk-in', optedIn: false }); ctx.toast('Checked in. A woman attendant will guide you to the Shaheen island.', 'good'); });
+  it('shaheen-reserve', { x: LCARD.x - 0.6, y: 1.5, z: LCARD.z }, 2.0, () => 'Reserve an e-scooty charger (PSO app)', () => {
     const r = api.reserve({ kind: 'scooter', who: 'You (app)' }) || api.reserve({ kind: 'ac', who: 'You (app)' });
     if (!r) { ctx.toast('All Shaheen chargers are busy right now; the app will notify you when one frees up.', 'warn'); return; }
     ctx.toast(`Reserved ${r.bay}: <b>${r.card().text}</b> <small>SIMULATED</small>`, 'good');
@@ -481,13 +491,13 @@ export async function installShaheen(ctx) {
     orders.pay(o.id, 'DIGICASH');
     ctx.toast(`VIBE order <b>${o.id}</b>: ${name} · PKR ${price} (SIMULATED) — ready in about ${Math.ceil(o.eta / 60)} min at the Shaheen counter.`, 'good');
   });
-  it('shaheen-lockers', { x: 55.0, y: 1.2, z: -21.7 }, 1.6, 'Use a phone-charging locker', () => ctx.toast(`Locker ${1 + Math.floor(rng() * 16)} is charging your phone. Your PIN is in the PSO app. <small>SIMULATED</small>`, 'good'));
-  it('shaheen-mothers', { x: 61.0, y: 1.2, z: -20.0 }, 1.6, "Mothers' & baby room", () => ctx.toast("Mothers' & baby room: private, lockable, with a changing table, nursing chair and sink. Cleaned every hour.", 'good'));
-  it('shaheen-wifi', { x: 60.1, y: 1.6, z: -22.2 }, 1.8, 'Connect to the lounge Wi-Fi', () => ctx.toast('Connected to <b>PSO-Shaheen-Guest</b> (free, women\'s lounge).', 'good'));
-  it('shaheen-books', { x: 54.9, y: 1.2, z: -16.75 }, 1.5, 'Pick a book from the reading corner', () => ctx.toast('You pick up a collection of Sindhi poetry. Take it with you — please return it on your next visit.'));
+  it('shaheen-lockers', { x: X0 + 1.0, y: 1.2, z: Z0 + 1.4 }, 1.6, 'Use a phone-charging locker', () => ctx.toast(`Locker ${1 + Math.floor(rng() * 16)} is charging your phone. Your PIN is in the PSO app. <small>SIMULATED</small>`, 'good'));
+  it('shaheen-mothers', { x: MX - 0.5, y: 1.2, z: MZ - 0.5 }, 1.6, "Mothers' & baby room", () => ctx.toast("Mothers' & baby room: private, lockable, with a changing table, nursing chair and sink. Cleaned every hour.", 'good'));
+  it('shaheen-wifi', { x: wfx, y: 1.6, z: Z0 + 0.6 }, 1.8, 'Connect to the lounge Wi-Fi', () => ctx.toast('Connected to <b>PSO-Shaheen-Guest</b> (free, women\'s lounge).', 'good'));
+  it('shaheen-books', { x: X0 + 0.9, y: 1.2, z: Z1 - 1.6 }, 1.5, 'Pick a book from the reading corner', () => ctx.toast('You pick up a collection of Sindhi poetry. Take it with you — please return it on your next visit.'));
 
   // ---------- insight, areas
-  ctx.addInsight('shaheen', { x: 58.0, y: 3.0, z: L.z0 - 1.4 }, { stat: `${capstone.survey.female} % of respondents were female (report §${capstone.survey.section})` });
+  ctx.addInsight('shaheen', { x: LCX, y: 3.0, z: L.z0 - 1.4 }, { stat: `${capstone.survey.female} % of respondents were female (report §${capstone.survey.section})` });
   ctx.addArea('shaheen-lounge', 'PSO Shaheen women\'s lounge', L);
   ctx.addArea('shaheen', 'PSO Shaheen', ZONES.shaheen);
 
@@ -497,7 +507,7 @@ export async function installShaheen(ctx) {
   const lc = new THREE.Color();
   ctx.addSystem('shaheen', (dt, t) => {
     const n = U.uNight.value;
-    canopyLight.intensity = n * 5; if (loungeLight) loungeLight.intensity = n * 3 + 1;
+    canopyLight.intensity = n * 60; if (loungeLight) loungeLight.intensity = n * 40 + 2;
     kit.update(dt, t); cars.update(dt, t); scooters.update(dt, t);
     stepCabinet(cabinet, dt * SIM);
     for (let i = 0; i < 8; i++) { leds.setColorAt(i, lc.copy(LEDCOL[slotState(cabinet.slots[i])])); }
@@ -533,7 +543,7 @@ export async function installShaheen(ctx) {
     }
     greet -= dt;
     for (const g of guests) g.update(dt);
-  }, { near: { x: 54, z: -26, r: 90 } });
+  }, { near: { x: (ZS.x0 + ZS.x1) / 2, z: (ZS.z0 + ZS.z1) / 2, r: 80 } });
 
   api.dispose = () => {
     kit.dispose?.(); cars.dispose(); scooters.dispose(); atlas.dispose(); checkScreen.dispose(); cabScreen.dispose(); loungeScreen.dispose();

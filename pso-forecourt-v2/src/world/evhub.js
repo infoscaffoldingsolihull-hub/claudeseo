@@ -6,8 +6,10 @@
 // "PSO EV network" map of the 9 Karachi–Peshawar stations, and parked EVs charging.
 import * as THREE from 'three';
 import { materials, std, emissive, BRAND, U } from '../engine/materials.js';
-import { ZONES } from '../site/plan.js';
-import { createBatcher, createAtlas, T, boxG, boxAt, rboxG, cylG, rodBetween, groundRect, nightGlow, text, ur, sd, rrect, icon, simTag } from './ev/kit.js';
+import { ZONES, ROUTES } from '../site/plan.js';
+import { EV, evArrival, evDeparture } from './ev/layout.js';
+import { buildCanopy } from './forecourt/canopy.js';
+import { createBatcher, createAtlas, T, boxG, boxAt, rboxG, cylG, rodBetween, groundRect, nightGlow, text, ur, sd, rrect, icon, simTag, terrazzo } from './ev/kit.js';
 import { createChargerKit, drawElectro } from './ev/chargers.js';
 import { createFleet } from './ev/fleet.js';
 import { buildPavilion, interiorMats, sofa, armchair, table, plant, counter } from './ev/furniture.js';
@@ -16,12 +18,13 @@ import { createSession, stepSession, stopSession, sessionCard, snapshot, TIME_SC
 import { makePlate } from '../sim/plates.js';
 import capstone from '../data/capstone.json';
 
+// every position comes from src/site/plan.js through the pure layout module
+const LY = EV;
 const EVL = ZONES.evLounge;
-const LANE_Z = -7.2, BAY_Z0 = -4.6, BAY_Z1 = 1.0, CHG_Z = 1.8, CAR_Z = -1.6;
-const BAYS = Array.from({ length: 8 }, (_, i) => ({ id: `E${i + 1}`, kind: i < 4 ? 'dc' : 'ac', type: i < 4 ? 'dc' : 'ac', x: 43.1 + i * 3 }));
-const PORT = { x0: 41.2, x1: 66.0, zs: 3.4, zn: -5.8, ys: 3.62 };
-const roofY = (z) => PORT.ys + (PORT.zs - z) * Math.tan(Math.atan2(1.62, PORT.zs - PORT.zn));
-const MAP = { x: 69.2, z: -1.2, w: 5.2, h: 3.0, y: 3.6 };
+const BAY_Z0 = LY.bayZ0, BAY_Z1 = LY.bayZ1, CHG_Z = LY.chgZ, CAR_Z = LY.carZ;
+const BAYS = LY.bays.map((b) => ({ ...b }));
+const MAP = LY.map;
+const ROUTES_TOEV_END = ROUTES.toEV[ROUTES.toEV.length - 1];
 const GREEN = '#1FA84E';
 
 export async function installEVHub(ctx) {
@@ -31,7 +34,14 @@ export async function installEVHub(ctx) {
   const B = createBatcher();
   const glow = [];
   const em = {
-    bay: std({ color: 0x1f9a52, roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -1 }),
+    bay: std({ ...texOf(M.concrete, [0.6, 0.6]), color: 0x2fae5f, roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -1 }),
+    resin: std({ ...texOf(M.concrete, [1.5, 1.5]), color: 0x6f7a76, roughness: 0.9 }),
+    trafo: std({ color: 0x5f6e66, roughness: 0.55, metalness: 0.4 }),
+    mesh: new THREE.MeshStandardMaterial({ color: 0x9aa2a8, metalness: 0.8, roughness: 0.4, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false }),
+    leaf: std({ color: 0x3f7a3a, roughness: 0.8, flatShading: true }),
+    wood: std({ ...texOf(M.wood, [1, 1]), color: 0xb98a5e, roughness: 0.55 }),
+    pendant: new THREE.MeshStandardMaterial({ color: 0x1a1a1a, emissive: 0xffd9a8, emissiveIntensity: 0.4, roughness: 0.4 }),
+    ledG: new THREE.MeshStandardMaterial({ color: 0x062010, emissive: 0x22e06b, emissiveIntensity: 1.6 }),
     line: std({ color: 0xeeeeea, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2 }),
     strip: new THREE.MeshStandardMaterial({ color: 0x111111, emissive: 0xf4fbff, emissiveIntensity: 0.3 }),
     galv: std({ color: 0xb9bec2, roughness: 0.45, metalness: 0.9 }),
@@ -39,7 +49,7 @@ export async function installEVHub(ctx) {
     alu: std({ color: 0xc8ccd0, roughness: 0.3, metalness: 1 }),
   };
   for (const [k, m] of Object.entries(em)) m.name = `ev-${k}`;
-  glow.push([em.strip, 0.25, 1.7]);
+  glow.push([em.strip, 0.25, 1.7], [em.pendant, 0.4, 2.2]);
 
   // ---------- atlas
   const atlas = createAtlas(2080, 2048, 'ev-signs');
@@ -73,145 +83,167 @@ export async function installEVHub(ctx) {
   });
   R.hv = atlas.add(256, 160, (g, W, H) => { g.fillStyle = '#FFD520'; g.fillRect(0, 0, W, H); g.fillStyle = '#111'; g.beginPath(); g.moveTo(W / 2, 14); g.lineTo(W / 2 + 50, 96); g.lineTo(W / 2 - 50, 96); g.closePath(); g.fill(); icon(g, 'bolt', W / 2, 66, 50, '#FFD520'); text(g, 'DC HIGH VOLTAGE', W / 2, 124, { size: 22, weight: 800, color: '#111' }); ur(g, 'خطرہ', W / 2, 148, { size: 18, color: '#111' }); });
   for (let i = 1; i <= 4; i++) R[`inv${i}`] = atlas.add(256, 80, (g, W, H) => { g.fillStyle = '#f4f4f2'; g.fillRect(0, 0, W, H); text(g, `PV INVERTER ${i}`, W / 2, 28, { size: 26, weight: 800, color: '#333' }); text(g, '12 kW · 3-phase', W / 2, 58, { size: 20, weight: 600, color: '#666' }); });
+  R.laneEV = atlas.add(256, 512, (g, W, H) => { g.clearRect(0, 0, W, H); g.fillStyle = 'rgba(255,255,255,.92)'; g.beginPath(); g.moveTo(W / 2, 12); g.lineTo(W * 0.86, 150); g.lineTo(W * 0.62, 150); g.lineTo(W * 0.62, 250); g.lineTo(W * 0.38, 250); g.lineTo(W * 0.38, 150); g.lineTo(W * 0.14, 150); g.closePath(); g.fill(); text(g, 'EV', W / 2, 330, { size: 96, weight: 800, color: 'rgba(255,255,255,.92)' }); text(g, 'ONLY', W / 2, 440, { size: 80, weight: 800, color: 'rgba(255,255,255,.92)' }); });
+  R.bess = atlas.add(384, 120, (g, W, H) => { g.fillStyle = '#f4f4f2'; g.fillRect(0, 0, W, H); icon(g, 'bolt', 50, H / 2, 70, '#1FA84E'); text(g, 'BATTERY STORAGE', 100, 42, { size: 30, weight: 800, color: '#222', align: 'left' }); text(g, '500 kWh · peak shaving', 100, 84, { size: 24, weight: 600, color: '#666', align: 'left' }); });
   BAYS.forEach((b, i) => { R[`bay${i}`] = atlas.add(256, 384, (g, W, H) => { g.clearRect(0, 0, W, H); icon(g, b.kind === 'dc' ? 'bolt' : 'plug', W / 2, 100, 150, '#fff'); text(g, b.kind.toUpperCase(), W / 2, 225, { size: 70, weight: 800 }); text(g, b.id, W / 2, 318, { size: 72, weight: 800 }); }); });
   const AM = atlas.materials(); glow.push([AM.lit, 0.22, 0.42]);
   const sign = (r, w, h, x, y, z, yaw = 0, mat = AM.lit) => B.add(atlas.quad(r, w, h), mat, T(x, y, z, yaw));
 
   // ---------- bays, kerb island, chargers
   const kit = createChargerKit(ctx, { B, M, group, name: 'ev-chg', atlasRegion: { quad: (w, h) => atlas.quad(R.electro, w, h) }, atlasMat: AM.lit });
-  B.add(boxAt(41.4, 0, 1.15, 65.8, 0.15, 2.5, 1), M.kerb);
-  ctx.groundFns.push((x, z) => (x > 41.4 && x < 65.8 && z > 1.15 && z < 2.5 ? 0.15 : undefined));
+  const K = LY.kerb;
+  B.add(boxAt(K.x0, 0, K.z0, K.x1, 0.15, K.z1, 1), M.kerb);
+  B.add(boxAt(K.x0 - 0.02, 0.15, K.z0 - 0.02, K.x1 + 0.02, 0.16, K.z0 + 0.12), em.line);
+  B.add(boxAt(K.x0 + 0.1, 0.15, K.z0 + 0.15, K.x1 - 0.1, 0.152, K.z1 - 0.1), em.resin);    // anti-slip resin top
+  ctx.groundFns.push((x, z) => (x > K.x0 && x < K.x1 && z > K.z0 && z < K.z1 ? 0.15 : undefined));
+  // buried cable duct covers along the kerb (one per charger) + a duct-run trench cover to the power room
   for (const [i, b] of BAYS.entries()) {
     B.add(groundRect(b.x - 1.35, BAY_Z0, b.x + 1.35, BAY_Z1 - 0.1, 0.006), em.bay);
     for (const dx of [-1.5, 1.4]) B.add(groundRect(b.x + dx, BAY_Z0, b.x + dx + 0.1, BAY_Z1, 0.008), em.line);
-    B.add(atlas.quad(R[`bay${i}`], 1.4, 2.1), AM.decal, T(b.x, 0.012, -2.4, Math.PI, -Math.PI / 2));
-    B.add(rboxG(1.6, 0.12, 0.18, 0.05), M.rubber, T(b.x, 0.06, 0.6));
-    for (const dx of [-1.15, 1.15]) { B.add(cylG(0.09, 0.09, 0.95, 14), M.psoGreen, T(b.x + dx, 0.62, 1.3)); B.add(cylG(0.095, 0.095, 0.08, 14), M.psoYellow, T(b.x + dx, 0.9, 1.3)); ctx.colliders.addCircle(b.x + dx, 1.3, 0.12, { tag: 'bollard' }); }
+    B.add(atlas.quad(R[`bay${i}`], 1.4, 2.1), AM.decal, T(b.x, 0.012, CAR_Z - 0.4, Math.PI, -Math.PI / 2));
+    B.add(rboxG(1.6, 0.12, 0.18, 0.05), M.rubber, T(b.x, 0.06, BAY_Z1 - 0.45));
+    for (const dx of [-1.15, 1.15]) { const bz = BAY_Z1 + 0.25; B.add(cylG(0.09, 0.09, 0.95, 14), M.psoGreen, T(b.x + dx, 0.62, bz)); B.add(cylG(0.095, 0.095, 0.08, 14), M.psoYellow, T(b.x + dx, 0.9, bz)); ctx.colliders.addCircle(b.x + dx, bz, 0.12, { tag: 'bollard' }); }
+    B.add(boxAt(b.x - 0.35, 0.15, CHG_Z + 0.5, b.x + 0.35, 0.165, K.z1 - 0.05), M.steel); // chequer-plate duct cover
     const T0 = CHARGER_TYPES[b.type];
     b.rec = b.kind === 'dc' ? kit.addDC({ id: b.id, x: b.x, z: CHG_Z, yaw: Math.PI, label: b.id, kw: T0.kw, connector: T0.connector, tariff: T0.tariff, rng })
       : kit.addAC({ id: b.id, x: b.x, z: CHG_Z, yaw: Math.PI, title: 'Electro AC', label: b.id, kw: T0.kw, connector: T0.connector, tariff: T0.tariff, rng });
     ctx.colliders.addCircle(b.x, CHG_Z, b.rec.colliderR, { y1: 2.9, tag: 'charger' });
     if (b.kind === 'dc') sign(R.hv, 0.25, 0.16, b.x - 0.08, 0.62, CHG_Z - 0.226, Math.PI);
   }
-  // lane arrows / EV ONLY text in the lane is left to C0's markings; add a green lane edge line
-  B.add(groundRect(41.4, BAY_Z0 - 0.12, 65.8, BAY_Z0, 0.008), em.line);
+  // lane: edge line at the bay mouths, EV-only text + arrows (westbound)
+  B.add(groundRect(K.x0, BAY_Z0 - 0.12, K.x1, BAY_Z0, 0.008), em.line);
+  for (const x of [BAYS[1].x, BAYS[5].x]) B.add(atlas.quad(R.laneEV, 1.5, 3.0), AM.decal, T(x, 0.012, LY.laneZ, Math.PI / 2, -Math.PI / 2));
   kit.finish();
   await ctx.yield();
 
-  // ---------- solar carport: columns, rafters, purlins, PV modules, LED strips, cable tray
-  const slope = Math.atan2(1.62, PORT.zs - PORT.zn);
-  const colX = [41.6, 47.6, 53.6, 59.6, 65.6], colZ = 3.0;
-  for (const x of colX) {
-    B.add(boxAt(x - 0.35, 0, colZ - 0.35, x + 0.35, 0.3, colZ + 0.35), M.concrete);
-    B.add(boxAt(x - 0.13, 0.3, colZ - 0.13, x + 0.13, roofY(colZ) - 0.3, colZ + 0.13), M.gunmetal);
-    // rafter (I-beam approximated by a deep box) along the slope
-    const a = [x, roofY(PORT.zs + 0.1) - 0.3, PORT.zs + 0.1], b = [x, roofY(PORT.zn - 0.1) - 0.3, PORT.zn - 0.1];
-    const len = Math.hypot(b[1] - a[1], b[2] - a[2]);
-    B.add(boxG(0.16, 0.36, len), M.gunmetal, T(x, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, 0, slope));
-    B.add(boxG(0.06, 0.02, len - 0.6), em.strip, T(x + 0.0, (a[1] + b[1]) / 2 - 0.19, (a[2] + b[2]) / 2, 0, slope));
-    B.add(rodBetween([x, 2.9, colZ], [x, roofY(-0.6) - 0.45, -0.6], 0.07, 8), M.gunmetal);
-    ctx.colliders.addBox(x - 0.18, colZ - 0.18, x + 0.18, colZ + 0.18, { y1: 4, tag: 'carport-column' });
-  }
-  for (let k = 0; k < 6; k++) {
-    const z = PORT.zs - 0.4 - k * (PORT.zs - PORT.zn - 0.8) / 5;
-    B.add(boxG(PORT.x1 - PORT.x0, 0.14, 0.08), em.galv, T((PORT.x0 + PORT.x1) / 2, roofY(z) - 0.1, z, 0, slope));
-  }
-  // fascia beam at the high north edge with the hub header sign
-  B.add(boxAt(PORT.x0, roofY(PORT.zn) - 0.55, PORT.zn - 0.2, PORT.x1, roofY(PORT.zn) + 0.05, PORT.zn), M.white);
-  sign(R.header, 9.6, 1.12 * 0.5, (PORT.x0 + PORT.x1) / 2, roofY(PORT.zn) - 0.25, PORT.zn - 0.205, Math.PI);
-  B.add(boxAt(PORT.x0, roofY(PORT.zn) - 0.6, PORT.zn - 0.21, PORT.x1, roofY(PORT.zn) - 0.55, PORT.zn), em.strip);
-  // PV modules (portrait, 1.13 x 2.28 m, 21 x 4 grid)
-  const cellTex = pvTexture();
-  const pv = std({ map: cellTex, roughness: 0.18, metalness: 0.35, color: 0xffffff, envMapIntensity: 1.5 }); pv.name = 'ev-pv';
-  const MW = 1.13, MH = 2.28, ncol = Math.floor((PORT.x1 - PORT.x0) / (MW + 0.02)), nrow = 4;
-  const x0 = (PORT.x0 + PORT.x1) / 2 - ncol * (MW + 0.02) / 2;
-  const top = new THREE.PlaneGeometry(MW - 0.04, MH - 0.04); top.rotateX(-Math.PI / 2);
-  for (let c = 0; c < ncol; c++) for (let r = 0; r < nrow; r++) {
-    const s = 0.1 + r * (MH + 0.02) + MH / 2; // distance along slope from the south edge
-    const z = PORT.zs - s * Math.cos(slope), y = PORT.ys + s * Math.sin(slope) + 0.02, x = x0 + c * (MW + 0.02) + MW / 2;
-    B.add(top, pv, T(x, y + 0.021, z, 0, slope));
-    B.add(boxG(MW, 0.035, MH), em.alu, T(x, y, z, 0, slope));
-    B.add(boxG(MW - 0.02, 0.01, MH - 0.02), em.backsheet, T(x, y - 0.02, z, 0, slope));
-  }
-  // cable tray along the column line, down to the inverter wall
-  const trayY = 3.2;
+  // ---------- canopy: the main-canopy family (white coffers, PSO LED rings, dark tree columns, PV roof, green LED border)
+  const canopy = buildCanopy(ctx, group, LY.canopy, LY.trees, { name: 'evCanopy', fasciaText: 'PSO Electro', branchSpread: 0.6, lights: true, solar: true, ledBorder: true, ledPalette: 'pso' });
+  const pvModules = canopy.solar?.count || Math.round((LY.canopy.x1 - LY.canopy.x0 - 1.2) * (LY.canopy.z1 - LY.canopy.z0 - 1.2) / 1.85 / 1.04 * 0.85);
+  // cable tray hung under the soffit along the charger line, with drops to each DC unit
+  const trayY = LY.canopy.soffit - 0.9, trayZ = CHG_Z + 0.55;
   const tray = (xa, xb, z, y) => { B.add(boxAt(xa, y, z - 0.2, xb, y + 0.02, z + 0.2), em.galv); B.add(boxAt(xa, y, z - 0.2, xb, y + 0.1, z - 0.18), em.galv); B.add(boxAt(xa, y, z + 0.18, xb, y + 0.1, z + 0.2), em.galv); for (const dz of [-0.1, 0, 0.1]) B.add(rodBetween([xa, y + 0.045, z + dz], [xb, y + 0.045, z + dz], 0.025, 6), M.rubber); };
-  tray(41.4, 65.8, colZ + 0.32, trayY);
-  B.add(boxAt(41.8, 0.3, colZ + 0.12, 42.2, trayY, colZ + 0.52), em.galv);
-  for (const x of colX) B.add(rodBetween([x, trayY + 0.1, colZ + 0.32], [x, roofY(colZ) - 0.3, colZ + 0.1], 0.03, 6), M.rubber);
+  tray(K.x0 + 0.4, K.x1 - 0.4, trayZ, trayY);
+  for (let x = K.x0 + 1.5; x < K.x1 - 0.4; x += 3) for (const dz of [-0.2, 0.2]) B.add(rodBetween([x, trayY, trayZ + dz], [x, LY.canopy.soffit, trayZ + dz], 0.008, 4), M.steel);
+  for (const b of BAYS) if (b.kind === 'dc') B.add(rodBetween([b.x + 0.32, trayY, trayZ], [b.x + 0.32, 2.1, CHG_Z + 0.05], 0.03, 6), M.rubber);
   await ctx.yield();
 
-  // ---------- inverter building (wall faces north into the carport)
-  const IW = { x0: 41.6, x1: 52.0, z0: 4.3, z1: 8.3, h: 3.2 };
+  // ---------- power room (inverters, DC power cabinets, LV panel); its open face looks north
+  const IW = LY.power;
   B.add(boxAt(IW.x0, 0, IW.z0, IW.x1, IW.h, IW.z1, 1.5), M.plaster);
   B.add(boxAt(IW.x0 - 0.1, IW.h, IW.z0 - 0.1, IW.x1 + 0.1, IW.h + 0.25, IW.z1 + 0.1), M.psoGreen);
-  ctx.colliders.addBox(IW.x0, IW.z0, IW.x1, IW.z1, { y1: IW.h, tag: 'inverter-room' });
+  B.add(boxAt(IW.x0 - 0.12, 0, IW.z0 - 0.12, IW.x1 + 0.12, 0.25, IW.z1 + 0.12), M.concrete);
+  ctx.colliders.addBox(IW.x0, IW.z0, IW.x1, IW.z1, { y1: IW.h, tag: 'power-room' });
   for (let i = 0; i < 4; i++) {
-    const x = 42.8 + i * 1.45;
+    const x = IW.x0 + 0.9 + i * 1.2;
     B.add(rboxG(0.62, 0.82, 0.24, 0.04), M.white, T(x, 1.75, IW.z0 - 0.13));
-    B.add(boxG(0.16, 0.08, 0.01), emissive(0x22e06b, 1.6), T(x - 0.15, 1.95, IW.z0 - 0.255));
+    B.add(boxG(0.16, 0.08, 0.01), em.ledG, T(x - 0.15, 1.95, IW.z0 - 0.255));
     sign(R[`inv${i + 1}`], 0.5, 0.16, x, 1.5, IW.z0 - 0.252, Math.PI);
     B.add(rboxG(0.22, 0.3, 0.14, 0.03), M.steel, T(x, 0.9, IW.z0 - 0.08));
-    B.add(rodBetween([x, 2.16, IW.z0 - 0.1], [x, trayY - 0.4, IW.z0 - 0.1], 0.025, 6), em.galv);
+    B.add(rodBetween([x, 2.16, IW.z0 - 0.1], [x, IW.h - 0.4, IW.z0 - 0.1], 0.025, 6), em.galv);
     B.add(rodBetween([x, 1.34, IW.z0 - 0.08], [x, 1.05, IW.z0 - 0.08], 0.02, 6), em.galv);
   }
-  B.add(boxAt(42.2, trayY - 0.42, IW.z0 - 0.3, 48.5, trayY - 0.38, IW.z0 - 0.02), em.galv);
-  B.add(rodBetween([42.0, trayY - 0.4, IW.z0 - 0.16], [42.0, trayY, colZ + 0.52], 0.04, 6), em.galv);
-  B.add(boxAt(48.9, 0.4, IW.z0 - 0.3, 50.1, 1.6, IW.z0), M.steel);                // AC combiner / meter panel
-  sign(R.hv, 0.4, 0.25, 49.5, 1.3, IW.z0 - 0.305, Math.PI);
-  B.add(boxAt(50.6, 0, IW.z0 - 0.04, 51.6, 2.2, IW.z0), M.darkPanel);              // service door
+  B.add(boxAt(IW.x0 + 0.5, IW.h - 0.42, IW.z0 - 0.3, IW.x0 + 5.0, IW.h - 0.38, IW.z0 - 0.02), em.galv);
+  const LV = IW.x1 - 1.6;
+  B.add(boxAt(LV - 0.6, 0.25, IW.z0 - 0.3, LV + 0.6, 1.9, IW.z0), M.steel);                 // AC combiner / meter panel
+  sign(R.hv, 0.4, 0.25, LV, 1.5, IW.z0 - 0.305, Math.PI);
+  B.add(boxAt(IW.x1 - 0.7, 0, IW.z0 - 0.04, IW.x1 - 0.1, 2.2, IW.z0), M.darkPanel);        // service door
+  for (let k = 0; k < 4; k++) B.add(boxAt(IW.x1 - 0.66, 0.4 + k * 0.45, IW.z0 - 0.05, IW.x1 - 0.14, 0.43 + k * 0.45, IW.z0 - 0.04), em.galv); // louvres
   const solar = { kw: 0, today: 160 + rng() * 40 };
-  const solarScreen = ctx.screens.create({ id: 'ev-solar', w: 1.2, h: 0.68, px: 384, hz: 1, emissive: 1.1, draw: (g, W, H) => drawSolar(g, W, H, solar, ncol * nrow) });
-  solarScreen.mesh.position.set(49.5, 2.35, IW.z0 - 0.02); solarScreen.mesh.rotation.y = Math.PI; group.add(solarScreen.mesh);
+  const solarScreen = ctx.screens.create({ id: 'ev-solar', w: 1.2, h: 0.68, px: 384, hz: 1, emissive: 1.1, draw: (g, W, H) => drawSolar(g, W, H, solar, pvModules) });
+  solarScreen.mesh.position.set(LV, 2.45, IW.z0 - 0.02); solarScreen.mesh.rotation.y = Math.PI; group.add(solarScreen.mesh);
+  // transformer + battery storage pad behind a mesh fence
+  const TR = LY.transformer;
+  B.add(boxAt(TR.x0, 0, TR.z0, TR.x1, 0.2, TR.z1), M.concrete);
+  B.add(rboxG(1.4, 1.7, 1.2, 0.04), em.trafo, T(TR.x0 + 1.0, 0.2 + 0.85, (TR.z0 + TR.z1) / 2));
+  for (let k = 0; k < 7; k++) for (const fx of [TR.x0 + 0.18, TR.x0 + 1.82]) B.add(boxG(0.26, 1.2, 0.03), em.trafo, T(fx, 0.95, (TR.z0 + TR.z1) / 2 - 0.45 + k * 0.15)); // radiator fins
+  B.add(rboxG(1.6, 2.1, 1.3, 0.04), M.white, T(TR.x1 - 1.0, 0.2 + 1.05, (TR.z0 + TR.z1) / 2));
+  B.add(boxG(1.62, 0.12, 1.32), M.psoGreen, T(TR.x1 - 1.0, 1.9, (TR.z0 + TR.z1) / 2));
+  sign(R.bess, 1.1, 0.34, TR.x1 - 1.0, 1.45, (TR.z0 + TR.z1) / 2 - 0.66, Math.PI);
+  { // fence on the north face with a gate
+    const fz = TR.z0 - 0.35;
+    for (let x = TR.x0; x <= TR.x1 + 0.01; x += (TR.x1 - TR.x0) / 4) B.add(cylG(0.035, 0.035, 2.0, 8), em.galv, T(x, 1.0, fz));
+    B.add(boxAt(TR.x0, 0.1, fz - 0.01, TR.x1, 1.95, fz + 0.01), em.mesh);
+    B.add(rodBetween([TR.x0, 1.98, fz], [TR.x1, 1.98, fz], 0.025, 6), em.galv);
+    sign(R.hv, 0.4, 0.25, (TR.x0 + TR.x1) / 2, 1.4, fz - 0.03, Math.PI);
+    ctx.colliders.addBox(TR.x0, fz - 0.1, TR.x1, TR.z1, { y1: 2, tag: 'transformer' });
+  }
+  ctx.colliders.addBox(TR.x0, TR.z0, TR.x1, TR.z1, { y1: 2.2, tag: 'bess' });
 
-  // ---------- PSO EV network map totem
+  // ---------- PSO EV network map totem (faces north, toward the chargers and the lane)
   B.add(boxAt(MAP.x - MAP.w / 2 - 0.15, MAP.y - MAP.h / 2 - 0.15, MAP.z - 0.15, MAP.x + MAP.w / 2 + 0.15, MAP.y + MAP.h / 2 + 0.15, MAP.z + 0.2), M.darkPanel);
   B.add(boxAt(MAP.x - MAP.w / 2 - 0.15, MAP.y + MAP.h / 2 + 0.15, MAP.z - 0.17, MAP.x + MAP.w / 2 + 0.15, MAP.y + MAP.h / 2 + 0.25, MAP.z + 0.22), M.psoGreen);
-  for (const dx of [-2.2, 2.2]) { B.add(boxAt(MAP.x + dx - 0.15, 0, MAP.z - 0.1, MAP.x + dx + 0.15, MAP.y - MAP.h / 2, MAP.z + 0.15), M.gunmetal); ctx.colliders.addBox(MAP.x + dx - 0.2, MAP.z - 0.15, MAP.x + dx + 0.2, MAP.z + 0.2, { tag: 'map-leg' }); }
-  B.add(boxAt(MAP.x - 2.6, 0, MAP.z - 0.6, MAP.x + 2.6, 0.45, MAP.z + 0.7), M.concrete);
-  ctx.colliders.addBox(MAP.x - 2.6, MAP.z - 0.6, MAP.x + 2.6, MAP.z + 0.7, { y1: 0.45, tag: 'map-planter' });
-  sign(R.header, 5.2, 0.61, MAP.x, MAP.y, MAP.z + 0.205, 0);
+  const legX = MAP.w / 2 - 0.4;
+  for (const dx of [-legX, legX]) { B.add(boxAt(MAP.x + dx - 0.15, 0, MAP.z - 0.1, MAP.x + dx + 0.15, MAP.y - MAP.h / 2, MAP.z + 0.15), M.gunmetal); ctx.colliders.addBox(MAP.x + dx - 0.2, MAP.z - 0.15, MAP.x + dx + 0.2, MAP.z + 0.2, { tag: 'map-leg' }); }
+  B.add(boxAt(MAP.x - MAP.w / 2 - 0.2, 0, MAP.z - 0.6, MAP.x + MAP.w / 2 + 0.2, 0.45, MAP.z + 0.7), M.concrete);
+  for (let x = MAP.x - MAP.w / 2 + 0.2; x < MAP.x + MAP.w / 2; x += 0.6) B.add(new THREE.IcosahedronGeometry(0.3, 0), em.leaf, T(x, 0.58, MAP.z + 0.35, rng() * 6, 0, 0, 1, 0.7 + rng() * 0.4, 1));
+  ctx.colliders.addBox(MAP.x - MAP.w / 2 - 0.2, MAP.z - 0.6, MAP.x + MAP.w / 2 + 0.2, MAP.z + 0.7, { y1: 0.45, tag: 'map-planter' });
+  sign(R.header, MAP.w, MAP.w * 0.1172, MAP.x, MAP.y, MAP.z + 0.205, 0);
   const mapScreen = ctx.screens.create({ id: 'ev-network-map', w: MAP.w, h: MAP.h, px: 1024, hz: 2, emissive: 1.2, maxDist: 110, draw: (g, W, H, t) => drawNetworkMap(g, W, H, t) });
   mapScreen.mesh.position.set(MAP.x, MAP.y, MAP.z - 0.16); mapScreen.mesh.rotation.y = Math.PI; group.add(mapScreen.mesh);
+  // pedestrian apron between the charger kerb and the lounge: benches and planters
+  B.add(boxAt(LY.zone.x0 + 2.2, 0, K.z1, LY.zone.x1 - 0.3, 0.02, EVL.z0, 1), M.pavers);
+  for (const x of [BAYS[0].x + 1.5, BAYS[2].x + 1.5]) {
+    const bz = K.z1 + 1.2;
+    B.add(boxAt(x - 0.9, 0.42, bz - 0.22, x + 0.9, 0.47, bz + 0.22), em.wood); for (const dx of [-0.7, 0.7]) B.add(boxAt(x + dx - 0.05, 0, bz - 0.2, x + dx + 0.05, 0.42, bz + 0.2), M.gunmetal);
+    ctx.colliders.addBox(x - 0.9, bz - 0.22, x + 0.9, bz + 0.22, { y1: 0.5, tag: 'bench' });
+  }
 
-  // ---------- EV lounge
+  // ---------- EV lounge (8 x 8 m, ZONES.evLounge)
+  const X0 = EVL.x0, X1 = EVL.x1, Z0 = EVL.z0, Z1 = EVL.z1;
   const I = interiorMats(ctx, 'ev-lounge');
-  const lm = { floor: I.mk('floor', { color: 0xcfd6d2, roughness: 0.4 }, 0.16), roof: M.white, fascia: M.psoGreen, frame: M.gunmetal, glass: M.glass, frosted: M.frosted, light: emissive(0xf3f7ff, 0.6) };
+  const tz = terrazzo('terrazzo-ev', [214, 220, 218], [[40, 60, 56], [0, 150, 80], [240, 240, 236], [150, 156, 160], [230, 200, 60]]);
+  const tzRep = (t) => { const c = t.clone(); c.repeat.set(1, 1); c.needsUpdate = true; return c; };
+  const lm = { floor: I.mk('floor', { map: tzRep(tz.map), normalMap: tzRep(tz.normalMap), roughnessMap: tzRep(tz.roughnessMap), color: 0xffffff, roughness: 1, envMapIntensity: 1.3 }, 0.14), roof: M.white, fascia: M.psoGreen, frame: M.gunmetal, glass: M.glass, frosted: M.frosted, light: emissive(0xf3f7ff, 0.6) };
   lm.light.name = 'ev-ceiling'; glow.push([lm.light, 0.7, 1.6]);
-  buildPavilion(ctx, B, { x0: EVL.x0, x1: EVL.x1, z0: EVL.z0, z1: EVL.z1, h: 3.6, frost: false, tag: 'ev-lounge', mats: lm,
-    doors: [{ side: 'w', a: 5.0, b: 6.8 }, { side: 'n', a: 66.2, b: 68.0 }] });
-  sign(R.lounge, 4.2, 0.82, 67.5, 4.4, EVL.z0 - 0.82, Math.PI);
+  buildPavilion(ctx, B, { x0: X0, x1: X1, z0: Z0, z1: Z1, h: 3.6, frost: false, tag: 'ev-lounge', mats: lm,
+    doors: [{ side: 'w', a: LY.loungeDoors.w[0], b: LY.loungeDoors.w[1] }, { side: 'n', a: LY.loungeDoors.n[0], b: LY.loungeDoors.n[1] }] });
+  sign(R.lounge, 4.2, 0.82, (X0 + X1) / 2, 4.4, Z0 - 0.82, Math.PI);
   const fm = {
     fabric: I.mk('fabric', { color: 0x3c5a50, roughness: 0.95 }), cushion: I.mk('cushion', { color: 0xdfe6e1, roughness: 0.95 }), accent: I.mk('accent', { color: 0xffd520, roughness: 0.9 }),
-    metal: M.steel, top: I.mk('top', { color: 0xf2f2ee, roughness: 0.3 }), pot: I.mk('pot', { color: 0x2b2f33, roughness: 0.6 }), soil: M.soil,
-    leaf: I.mk('leaf', { color: 0x3f7a3a, roughness: 0.8, flatShading: true }, 0.12), stem: I.mk('stem', { color: 0x5a4632 }), front: I.mk('front', { color: 0x0e0e10, roughness: 0.5 }), glow: emissive(0x22e06b, 1.4),
+    metal: M.steel, top: I.mk('top', { color: 0xf2f2ee, roughness: 0.25 }), pot: I.mk('pot', { color: 0x2b2f33, roughness: 0.6 }), soil: M.soil,
+    leaf: I.mk('leaf', { color: 0x3f7a3a, roughness: 0.8, flatShading: true }, 0.12), stem: I.mk('stem', { color: 0x5a4632 }),
+    front: I.mk('front', { ...texOf(M.wood, [1, 1]), color: 0x4a3a30, roughness: 0.45 }), glow: emissive(0x22e06b, 1.4),
+    oak: I.mk('oak', { ...texOf(M.wood, [1, 1]), color: 0xc9a47e, roughness: 0.5 }), rug: I.mk('rug', { color: 0x5d6b66, roughness: 1 }),
   };
   const Y0 = 0.06;
-  const ctr = counter(B, fm, 71.4, 9.0, -Math.PI / 2, { len: 3.2, y: Y0 });
-  B.add(boxAt(72.35, Y0, 6.8, 72.95, Y0 + 0.95, 11.2), fm.front); B.add(boxAt(72.3, Y0 + 0.95, 6.75, 73.0, Y0 + 1.0, 11.25), fm.top);
-  B.add(rboxG(0.5, 0.5, 0.45, 0.05), M.steel, T(72.6, Y0 + 1.25, 8.4)); B.add(rboxG(0.3, 0.4, 0.3, 0.04), M.chrome, T(72.6, Y0 + 1.2, 9.6));
-  sign(R.menu, 1.65, 1.1, 72.93, 2.45, 9.0, -Math.PI / 2);
-  ctx.colliders.addBox(71.0, 7.3, 73.0, 10.7, { y1: 1.1, tag: 'counter' });
-  sofa(B, fm, 66.2, 13.0, Math.PI, 2.2); armchair(B, fm, 64.4, 11.6, Math.PI / 2); armchair(B, fm, 68.0, 11.6, -Math.PI / 2);
-  table(B, fm, 66.2, 11.6, { r: 0.5 });
-  ctx.colliders.addBox(65.0, 12.6, 67.4, 13.5, { y1: 1, tag: 'sofa' });
-  // workstation bench along the west wall (laptops + sockets)
-  B.add(boxAt(62.3, Y0 + 1.0, 8.2, 62.95, Y0 + 1.05, 13.4), fm.top);
-  for (const z of [8.6, 13.0]) B.add(boxAt(62.4, Y0, z - 0.04, 62.48, Y0 + 1.0, z + 0.04), M.steel);
-  for (const z of [9.2, 10.6, 12.0]) { B.add(boxG(0.3, 0.02, 0.4), M.darkPanel, T(62.7, Y0 + 1.06, z)); B.add(boxG(0.02, 0.24, 0.38), M.darkPanel, T(62.52, Y0 + 1.18, z, 0, 0, -0.25)); B.add(cylG(0.2, 0.2, 0.05, 16), fm.fabric, T(63.35, Y0 + 0.75, z)); B.add(cylG(0.03, 0.03, 0.72, 8), M.steel, T(63.35, Y0 + 0.36, z)); }
-  ctx.colliders.addBox(62.1, 8.2, 63.0, 13.4, { y1: 1.1, tag: 'bench' });
-  for (const [x, z] of [[62.6, 4.5], [72.5, 13.5], [69.6, 13.4], [72.5, 4.6]]) plant(B, fm, x, z, { s: 1.1, rng, y: Y0 });
-  sign(R.wifi, 1.0, 0.39, 64.6, 2.7, EVL.z0 + 0.06, 0);
-  // session board inside (south wall panel facing north)
-  B.add(boxAt(68.0, 0.9, 13.6, 71.0, 2.9, 13.85), M.white);
-  const board = ctx.screens.create({ id: 'ev-lounge-board', w: 2.6, h: 1.5, px: 768, hz: 2, emissive: 1.0, draw: (g, W, H) => drawBoard(g, W, H, BAYS) });
-  board.mesh.position.set(69.5, 1.9, 13.58); board.mesh.rotation.y = Math.PI; group.add(board.mesh);
-  ctx.colliders.addBox(68.0, 13.55, 71.0, 13.9, { tag: 'board' });
+  // coffee bar on the east wall
+  const CZ = Z0 + 3.4;
+  const ctr = counter(B, fm, X1 - 1.6, CZ, -Math.PI / 2, { len: 2.6, y: Y0 });
+  B.add(boxAt(X1 - 0.65, Y0, CZ - 1.6, X1 - 0.05, Y0 + 0.9, CZ + 1.6), fm.front); B.add(boxAt(X1 - 0.7, Y0 + 0.9, CZ - 1.65, X1 - 0.02, Y0 + 0.95, CZ + 1.65), fm.top);
+  B.add(rboxG(0.5, 0.5, 0.45, 0.05), M.steel, T(X1 - 0.35, Y0 + 1.2, CZ - 0.6)); B.add(rboxG(0.3, 0.4, 0.3, 0.04), M.chrome, T(X1 - 0.35, Y0 + 1.15, CZ + 0.6));
+  B.add(cylG(0.08, 0.1, 0.36, 14), M.black, T(X1 - 0.35, Y0 + 1.13, CZ + 0.05));
+  for (const dz of [-1.2, -1.0, -0.8]) B.add(cylG(0.045, 0.035, 0.1, 10), fm.top, T(X1 - 0.5, Y0 + 1.0, CZ + dz));
+  sign(R.menu, 1.65, 1.1, X1 - 0.07, 2.45, CZ, -Math.PI / 2);
+  // pendant lamps over the bar
+  for (const dz of [-0.8, 0, 0.8]) { B.add(rodBetween([X1 - 1.6, 3.6, CZ + dz], [X1 - 1.6, 2.6, CZ + dz], 0.006, 4), M.black); B.add(cylG(0.06, 0.16, 0.2, 14), em.pendant, T(X1 - 1.6, 2.5, CZ + dz)); }
+  ctx.colliders.addBox(X1 - 2.0, CZ - 1.4, X1, CZ + 1.4, { y1: 1.1, tag: 'counter' });
+  for (const dz of [-0.9, 0, 0.9]) { B.add(cylG(0.19, 0.19, 0.05, 16), fm.fabric, T(X1 - 2.35, Y0 + 0.75, CZ + dz)); B.add(cylG(0.03, 0.03, 0.72, 8), M.steel, T(X1 - 2.35, Y0 + 0.36, CZ + dz)); B.add(cylG(0.2, 0.22, 0.02, 14), M.steel, T(X1 - 2.35, Y0 + 0.01, CZ + dz)); }
+  // lounge seating on a rug (south half)
+  const SOFA = { x: (X0 + X1) / 2 - 0.6, z: Z1 - 0.75 };
+  B.add(boxAt(SOFA.x - 2.0, Y0, Z1 - 3.4, SOFA.x + 2.0, Y0 + 0.012, Z1 - 0.3), fm.rug);
+  sofa(B, fm, SOFA.x, SOFA.z, Math.PI, 2.2); armchair(B, fm, SOFA.x - 1.7, SOFA.z - 1.5, Math.PI / 2); armchair(B, fm, SOFA.x + 1.7, SOFA.z - 1.5, -Math.PI / 2);
+  table(B, fm, SOFA.x, SOFA.z - 1.5, { r: 0.5 });
+  ctx.colliders.addBox(SOFA.x - 1.1, SOFA.z - 0.45, SOFA.x + 1.1, SOFA.z + 0.45, { y1: 1, tag: 'sofa' });
+  // workstation bench along the west wall (laptops + sockets), north of the sofa group
+  const bz0 = LY.loungeDoors.w[1] + 0.3, bz1 = Z1 - 3.6;
+  B.add(boxAt(X0 + 0.3, Y0 + 1.0, bz0, X0 + 0.95, Y0 + 1.05, bz1), fm.oak);
+  for (const z of [bz0 + 0.3, bz1 - 0.3]) B.add(boxAt(X0 + 0.4, Y0, z - 0.04, X0 + 0.48, Y0 + 1.0, z + 0.04), M.steel);
+  for (let z = bz0 + 0.55; z < bz1 - 0.3; z += 1.1) { B.add(boxG(0.3, 0.02, 0.4), M.darkPanel, T(X0 + 0.7, Y0 + 1.06, z)); B.add(boxG(0.02, 0.24, 0.38), M.darkPanel, T(X0 + 0.52, Y0 + 1.18, z, 0, 0, -0.25)); B.add(boxG(0.06, 0.04, 0.1), em.ledG, T(X0 + 0.34, Y0 + 1.07, z + 0.3)); B.add(cylG(0.2, 0.2, 0.05, 16), fm.fabric, T(X0 + 1.35, Y0 + 0.75, z)); B.add(cylG(0.03, 0.03, 0.72, 8), M.steel, T(X0 + 1.35, Y0 + 0.36, z)); }
+  ctx.colliders.addBox(X0 + 0.1, bz0, X0 + 1.0, bz1, { y1: 1.1, tag: 'bench' });
+  for (const [x, z] of [[X1 - 0.45, Z1 - 0.45], [X0 + 0.45, Z1 - 0.45], [X1 - 0.45, Z0 + 0.45], [X0 + 3.4, Z0 + 0.45]]) plant(B, fm, x, z, { s: 1.0, rng, y: Y0 });
+  sign(R.wifi, 1.0, 0.39, X0 + 4.6, 2.7, Z0 + 0.06, 0);
+  // session board inside (east part of the south wall, facing north)
+  const BRD = { x: X1 - 1.4, z: Z1 - 0.15 };
+  B.add(boxAt(BRD.x - 1.1, 1.0, BRD.z - 0.12, BRD.x + 1.1, 2.4, BRD.z + 0.05), M.white);
+  const board = ctx.screens.create({ id: 'ev-lounge-board', w: 2.0, h: 1.2, px: 768, hz: 2, emissive: 1.0, draw: (g, W, H) => drawBoard(g, W, H, BAYS) });
+  board.mesh.position.set(BRD.x, 1.7, BRD.z - 0.13); board.mesh.rotation.y = Math.PI; group.add(board.mesh);
+  ctx.colliders.addBox(BRD.x - 1.1, BRD.z - 0.15, BRD.x + 1.1, Z1, { tag: 'board' });
+  for (const [x, z] of [[X0 + 2.2, Z0 + 2.2], [X1 - 2.6, Z1 - 2.4]]) { B.add(boxAt(x - 0.42, 3.5, z - 0.42, x + 0.42, 3.59, z + 0.42), M.whiteMatte); B.add(boxAt(x - 0.3, 3.49, z - 0.3, x + 0.3, 3.5, z + 0.3), M.darkPanel); }
 
-  B.flush(group, { name: 'evhub', noShadow: [em.strip, AM.lit, AM.decal, em.bay, em.line, lm.light] });
+  B.flush(group, { name: 'evhub', noShadow: [em.strip, AM.lit, AM.decal, em.bay, em.line, lm.light, em.pendant, em.ledG] });
   nightGlow(ctx, glow, 'evhub-glow'); nightGlow(ctx, I.list, 'evhub-interior');
-  const portLight = new THREE.PointLight(0xf2f6ff, 0, 30, 1.3); portLight.position.set(53.6, 3.0, -1.5); group.add(portLight);
-  let loungeLight = null; if ((ctx.tier.maxLights || 4) >= 6) { loungeLight = new THREE.PointLight(0xfff1e0, 0, 12, 1.5); loungeLight.position.set(67.5, 3.2, 9); group.add(loungeLight); }
+  const portLight = new THREE.PointLight(0xf2f6ff, 0, 22, 1.3); portLight.position.set((K.x0 + K.x1) / 2, 3.0, CAR_Z + 1.2); group.add(portLight);
+  let loungeLight = null; if ((ctx.tier.maxLights || 4) >= 6) { loungeLight = new THREE.PointLight(0xfff1e0, 0, 12, 1.5); loungeLight.position.set((X0 + X1) / 2, 3.2, (Z0 + Z1) / 2); group.add(loungeLight); }
   await ctx.yield();
 
   // ---------- fleet + sessions
@@ -235,7 +267,7 @@ export async function installEVHub(ctx) {
   async function arrive(b, opts = {}) {
     const slot = cars.free(); if (!slot) return null;
     slot.claimed = true; b.slot = slot.i; b.rec.state = 'reserved'; b.rec.reservedFor = opts.who || 'Arriving'; cars.recolour(slot.i);
-    await cars.drive(slot.i, [[72.5, -9.0], [b.x + 5.5, LANE_Z], [b.x + 1.8, -6.0], [b.x, -3.6], [b.x, CAR_Z]]);
+    await cars.drive(slot.i, evArrival(b.x));
     slot.claimed = false;
     return startOn(b, { soc: opts.soc ?? 0.15 + rng() * 0.45, plate: opts.plate || makePlate(rng).text, slot: slot.i, vehicle: b.kind === 'dc' ? (rng() < 0.5 ? 'suvEV' : 'sedanEV') : 'hatchEV' });
   }
@@ -243,8 +275,8 @@ export async function installEVHub(ctx) {
     const i = b.slot; endOn(b); b.slot = null; if (i === null) return;
     cars.slots[i].claimed = true;
     await new Promise((r) => setTimeout(r, 1800));
-    await cars.drive(i, [[b.x, -5.6]], { reverse: true, speed: 1.6 });
-    await cars.drive(i, [[b.x - 3, LANE_Z], [40.0, LANE_Z], [37.4, -4.5], [36.3, 3]]);
+    await cars.drive(i, [[b.x, LY.laneZ + 1.4]], { reverse: true, speed: 1.6 });
+    await cars.drive(i, evDeparture(b.x));
     cars.hide(i); cars.slots[i].claimed = false;
   }
   [[0, 0.45], [2, 0.72], [4, 0.3], [5, 0.88], [7, 0.55]].forEach(([bi, soc], k) => { const b = BAYS[bi]; cars.place(k, b.x, CAR_Z, 0); startOn(b, { soc, plate: makePlate(rng).text, slot: k, vehicle: b.kind === 'dc' ? 'sedanEV' : 'hatchEV' }); });
@@ -265,6 +297,9 @@ export async function installEVHub(ctx) {
       arrive(b, { soc: vehicle.soc, plate: vehicle.plate, who: vehicle.driverName });
       return { bay: b.id, state: 'arriving', simulated: true };
     },
+    /** Availability summary for the phone app / digital signage. */
+    status() { const free = BAYS.filter((b) => b.rec.state === 'free' && b.slot === null && !b.session); return { total: BAYS.length, free: free.length, dcFree: free.filter((b) => b.kind === 'dc').length, acFree: free.filter((b) => b.kind === 'ac').length, simulated: true }; },
+    customerStop: { x: ROUTES_TOEV_END[0], z: ROUTES_TOEV_END[1] },
     stopSession(bay) { const b = bayOf(bay); if (!b?.session) return false; if (b.slot !== null) leave(b); else endOn(b); return true; },
     group,
   };
@@ -300,8 +335,8 @@ export async function installEVHub(ctx) {
     ctx.toast(`VIBE order <b>${o.id}</b>: ${name} · PKR ${price} (SIMULATED) — ready in about ${Math.ceil(o.eta / 60)} min. Your car keeps charging.`, 'good');
   });
   it('ev-map', { x: MAP.x, y: 1.6, z: MAP.z - 1.2 }, 3.2, 'Find a charger — PSO EV network', () => ctx.toast(`PSO lists <b>${capstone.company.evChargersKhiPew} EV chargers</b> on the Karachi–Peshawar route (report §${capstone.company.section}). The PSO app shows the nearest one and lets you reserve it. Map positions are illustrative.`, 'good'));
-  it('ev-wifi', { x: 64.6, y: 1.6, z: EVL.z0 + 0.8 }, 1.8, 'Connect to the EV lounge Wi-Fi', () => ctx.toast('Connected to <b>PSO-EV-Lounge</b> (free while you charge).', 'good'));
-  it('ev-solar', { x: 49.5, y: 1.6, z: IW.z0 - 1.0 }, 2.0, 'Read the solar carport meter', () => ctx.toast(`Solar carport: ${ncol * nrow} PV modules, ${solar.kw.toFixed(1)} kW now, ${solar.today.toFixed(0)} kWh today <small>SIMULATED</small>. PSO's own target: ${capstone.company.solarMWtarget} MW of solar (report §${capstone.company.section}).`));
+  it('ev-wifi', { x: EVL.x0 + 4.6, y: 1.6, z: EVL.z0 + 0.8 }, 1.8, 'Connect to the EV lounge Wi-Fi', () => ctx.toast('Connected to <b>PSO-EV-Lounge</b> (free while you charge).', 'good'));
+  it('ev-solar', { x: LV, y: 1.6, z: IW.z0 - 1.0 }, 2.0, 'Read the solar carport meter', () => ctx.toast(`Solar canopy: ${pvModules} PV modules, ${solar.kw.toFixed(1)} kW now, ${solar.today.toFixed(0)} kWh today <small>SIMULATED</small>. PSO's own target: ${capstone.company.solarMWtarget} MW of solar (report §${capstone.company.section}).`));
 
   ctx.addInsight('ev', { x: MAP.x, y: MAP.y + MAP.h / 2 + 0.9, z: MAP.z }, { stat: `EV awareness EV1 mean ${capstone.ev.mean} — lowest item (report §${capstone.ev.section}); Rec. f` });
   ctx.addArea('ev-lounge', 'EV lounge', EVL);
@@ -310,8 +345,8 @@ export async function installEVHub(ctx) {
   let spawnT = 25 + rng() * 20;
   ctx.addSystem('evhub', (dt, t) => {
     const n = U.uNight.value;
-    portLight.intensity = n * 7; if (loungeLight) loungeLight.intensity = n * 3 + 1;
-    solar.kw = Math.max(0, 1 - n * 1.15) * ncol * nrow * 0.55 * 0.78; solar.today += solar.kw * dt * TIME_SCALE / 3600;
+    portLight.intensity = n * 22; if (loungeLight) loungeLight.intensity = n * 40 + 2;
+    solar.kw = Math.max(0, 1 - n * 1.15) * pvModules * 0.45 * 0.78; solar.today += solar.kw * dt * TIME_SCALE / 3600;
     kit.update(dt, t); cars.update(dt, t);
     for (const b of BAYS) {
       if (!b.session) continue;
@@ -327,25 +362,11 @@ export async function installEVHub(ctx) {
       const free = BAYS.filter((b) => b.rec.state === 'free' && b.slot === null);
       if (free.length > 2) arrive(free[Math.floor(rng() * free.length)]);
     }
-  }, { near: { x: 56, z: 2, r: 95 } });
+  }, { near: { x: (LY.zone.x0 + LY.zone.x1) / 2, z: (LY.zone.z0 + LY.zone.z1) / 2, r: 85 } });
 
-  api.dispose = () => { kit.dispose?.(); cars.dispose(); atlas.dispose(); mapScreen.dispose(); board.dispose(); solarScreen.dispose(); cellTex.dispose(); pv.dispose(); group.traverse((o) => { if (o.isMesh && !o.isInstancedMesh) o.geometry?.dispose(); }); ctx.scene.remove(group); };
+  api.dispose = () => { kit.dispose?.(); cars.dispose(); atlas.dispose(); mapScreen.dispose(); board.dispose(); solarScreen.dispose(); group.traverse((o) => { if (o.isMesh && !o.isInstancedMesh) o.geometry?.dispose(); }); ctx.scene.remove(group); };
   ctx.track?.(api);
   return api;
-}
-
-function pvTexture() {
-  const c = document.createElement('canvas'); c.width = 256; c.height = 512; const g = c.getContext('2d');
-  g.fillStyle = '#dfe3e6'; g.fillRect(0, 0, 256, 512);
-  const cw = 256 / 6, ch = 512 / 10;
-  for (let i = 0; i < 6; i++) for (let j = 0; j < 10; j++) {
-    const x = i * cw + 2, y = j * ch + 2, w = cw - 4, h = ch - 4;
-    const gr = g.createLinearGradient(x, y, x + w, y + h); gr.addColorStop(0, '#16243a'); gr.addColorStop(1, '#0d1626');
-    g.fillStyle = gr; g.fillRect(x, y, w, h);
-    g.fillStyle = 'rgba(200,210,220,.55)'; for (const f of [0.25, 0.5, 0.75]) g.fillRect(x + w * f, y, 1, h);
-    g.fillStyle = 'rgba(255,255,255,.06)'; g.fillRect(x, y, w, 1);
-  }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
 
 /* ---------------- screen drawings ---------------- */
@@ -418,3 +439,5 @@ function drawBoard(g, W, H, bays) {
   text(g, `Survey: ${capstone.ev.acLoungeWifiPct} % want an AC lounge & Wi-Fi, ${capstone.ev.coffeeSnackPct} % want coffee & snacks at EV charging (report §${capstone.ev.section})`, W / 2, H * 0.84, { size: H * 0.036, weight: 700, color: '#fff', maxW: W - 24 });
   simTag(g, W, H, `time ×${TIME_SCALE}`);
 }
+
+function texOf(mat, rep) { const o = {}; for (const k of ['map', 'normalMap', 'roughnessMap']) if (mat[k]) { o[k] = mat[k].clone(); o[k].repeat.set(rep[0], rep[1]); o[k].needsUpdate = true; } return o; }

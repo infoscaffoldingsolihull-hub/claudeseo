@@ -70,3 +70,37 @@ test('bay book reserves only free bays of the kind asked', () => {
   assert.equal(b.reserve('dc'), null);
   b.release('B'); assert.equal(b.free('dc').length, 1);
 });
+
+// ---- layout (src/world/ev/layout.js): everything derived from plan.js stays in its zone and off the routes
+import { SHAHEEN, EV, WALK, distToRoute, shaheenArrival, evArrival } from '../src/world/ev/layout.js';
+import { ZONES, ROUTES, inRect, DISPENSERS } from '../src/site/plan.js';
+
+test('Shaheen layout: bays, docks, cabinet, columns inside the Shaheen zone; chargers > 6 m from MPDs', () => {
+  const S = ZONES.shaheen;
+  for (const b of SHAHEEN.bays) { assert.ok(inRect(S, b.x - 1.5, SHAHEEN.bayZ0) && inRect(S, b.x + 1.5, SHAHEEN.kerb.z1), b.id); }
+  for (const d of SHAHEEN.docks) assert.ok(inRect(S, d.x, SHAHEEN.dockZ), d.id);
+  assert.ok(inRect(S, SHAHEEN.cab.x0, SHAHEEN.cab.z0) && inRect(S, SHAHEEN.cab.x1, SHAHEEN.cab.z1));
+  for (const x of SHAHEEN.columns) assert.ok(x > SHAHEEN.island.x0 && x < SHAHEEN.island.x1);
+  for (const x of SHAHEEN.columns) for (const d of SHAHEEN.dispensers) assert.ok(Math.abs(x - d.x) > 1.2, 'column clear of MPD');
+  for (const b of SHAHEEN.bays) for (const d of DISPENSERS) assert.ok(Math.hypot(b.x - d.x, SHAHEEN.chgZ - d.z) > 6, `${b.id} vs ${d.id}`);
+});
+test('Shaheen layout: routes stay clear of bays, cabinet, help point and the check-in pedestal', () => {
+  for (const r of [ROUTES.toShaheen, ROUTES.shaheenExit, ROUTES.toEV]) {
+    for (const b of SHAHEEN.bays) assert.ok(distToRoute(r, b.x, SHAHEEN.carZ) > 3, 'bay');
+    assert.ok(distToRoute(r, SHAHEEN.help.x, SHAHEEN.help.z) > 1.5, 'help');
+    assert.ok(distToRoute(r, SHAHEEN.checkin.x, SHAHEEN.checkin.z) > 1.4, 'checkin');
+    assert.ok(distToRoute(r, SHAHEEN.arch.x0, SHAHEEN.arch.z) > 1.8 && distToRoute(r, SHAHEEN.arch.x1, SHAHEEN.arch.z) > 1.8, 'arch legs');
+  }
+  // arrival path ends in the bay, facing south
+  const p = shaheenArrival(SHAHEEN.bays[0].x); assert.deepEqual(p[p.length - 1], [SHAHEEN.bays[0].x, SHAHEEN.carZ]);
+});
+test('EV layout: bays, canopy, power room and lounge inside the EV zone; toEV and the east corridor stay clear', () => {
+  const E = ZONES.ev;
+  for (const b of EV.bays) assert.ok(inRect(E, b.x - 1.5, EV.bayZ0) && inRect(E, b.x + 1.5, EV.kerb.z1), b.id);
+  const c = EV.canopy; assert.ok(inRect(E, c.x0, c.z0) && inRect(E, c.x1, c.z1));
+  assert.ok(c.z1 < EV.lounge.z0, 'canopy does not overlap the lounge roof');
+  for (const t of EV.trees) assert.ok(t.z > EV.kerb.z0 && t.z < EV.kerb.z1);
+  for (const b of EV.bays) assert.ok(distToRoute(ROUTES.toEV, b.x, EV.carZ) > 3);
+  assert.ok(WALK.x0 > 23 + 3, 'walkway is east of the east corridor');
+  const p = evArrival(EV.bays[7].x); assert.deepEqual(p[p.length - 1], [EV.bays[7].x, EV.carZ]);
+});

@@ -5,7 +5,7 @@
 //  * canvas helpers: trilingual text, icons (bolt, wifi, help, baby, cup, locker, cctv, arrow).
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { FONTS } from '../../engine/textures.js';
+import { FONTS, genPBR } from '../../engine/textures.js';
 import { U } from '../../engine/materials.js';
 
 const _o = new THREE.Object3D();
@@ -225,4 +225,48 @@ export function qrPattern(g, x, y, s, rng, dark = '#0e0e10', light = '#fff') {
 export function simTag(g, W, H, extra = '') {
   const s = Math.max(12, H * 0.045);
   text(g, `SIMULATED${extra ? ' · ' + extra : ''}`, W - s * 0.6, H - s * 0.9, { size: s, weight: 800, color: '#FFD520', align: 'right' });
+}
+
+/** Solar module texture: 6 x 10 mono cells with busbars on a light backsheet (shared by both areas). */
+let _pv = null;
+export function pvTexture() {
+  if (_pv) return _pv;
+  const c = document.createElement('canvas'); c.width = 256; c.height = 512; const g = c.getContext('2d');
+  g.fillStyle = '#dfe3e6'; g.fillRect(0, 0, 256, 512);
+  const cw = 256 / 6, ch = 512 / 10;
+  for (let i = 0; i < 6; i++) for (let j = 0; j < 10; j++) {
+    const x = i * cw + 2, y = j * ch + 2, w = cw - 4, h = ch - 4;
+    const gr = g.createLinearGradient(x, y, x + w, y + h); gr.addColorStop(0, '#16243a'); gr.addColorStop(1, '#0d1626');
+    g.fillStyle = gr; g.fillRect(x, y, w, h);
+    g.fillStyle = 'rgba(200,210,220,.55)'; for (const f of [0.25, 0.5, 0.75]) g.fillRect(x + w * f, y, 1, h);
+    g.fillStyle = 'rgba(255,255,255,.06)'; g.fillRect(x, y, w, 1);
+  }
+  _pv = new THREE.CanvasTexture(c); _pv.colorSpace = THREE.SRGBColorSpace; _pv.anisotropy = 8; return _pv;
+}
+
+/**
+ * Terrazzo floor PBR set (map / normal / roughness) via the shared genPBR, flecked in the given palette.
+ * key must be unique per palette. Polished: low roughness on the matrix, chips a touch rougher.
+ */
+export function terrazzo(key, base, chips, size = 256) {
+  const rnd = (n) => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
+  const cell = 14, flecks = [];
+  for (let cy = 0; cy < size / cell; cy++) for (let cx = 0; cx < size / cell; cx++) {
+    const k = cy * 97 + cx;
+    for (let m = 0; m < 2; m++) flecks.push({ x: (cx + rnd(k * 3 + m)) * cell, y: (cy + rnd(k * 7 + m + 1)) * cell, r: 1.2 + rnd(k * 11 + m) * 3.6, c: chips[Math.floor(rnd(k * 13 + m) * chips.length)] });
+  }
+  const grid = new Map();
+  for (const f of flecks) { const gk = `${Math.floor(f.x / cell)},${Math.floor(f.y / cell)}`; if (!grid.has(gk)) grid.set(gk, []); grid.get(gk).push(f); }
+  return genPBR(key, size, (u, v, x, y) => {
+    const gx = Math.floor(x / cell), gy = Math.floor(y / cell);
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
+      const l = grid.get(`${(gx + a + size / cell) % (size / cell)},${(gy + b + size / cell) % (size / cell)}`); if (!l) continue;
+      for (const f of l) {
+        let dx = Math.abs(x - f.x); dx = Math.min(dx, size - dx); let dy = Math.abs(y - f.y); dy = Math.min(dy, size - dy);
+        if (dx * dx + dy * dy < f.r * f.r) return [f.c[0], f.c[1], f.c[2], 0.55, 0.32, 0];
+      }
+    }
+    const n = rnd(x * 0.37 + y * 13.1) * 6;
+    return [base[0] - n, base[1] - n, base[2] - n, 0.5, 0.16, 0];
+  }, { normalStrength: 0.8 });
 }

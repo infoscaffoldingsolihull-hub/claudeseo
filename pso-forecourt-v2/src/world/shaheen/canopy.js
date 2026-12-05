@@ -6,13 +6,26 @@ import * as THREE from 'three';
 import { T, boxG, cylG, rodBetween, boxAt } from '../ev/kit.js';
 import { std } from '../../engine/materials.js';
 import { ZONES, SHAHEEN_ISLAND } from '../../site/plan.js';
+import { SHAHEEN } from '../ev/layout.js';
+import { pvTexture } from '../ev/kit.js';
 
+// The crescent is inscribed in ZONES.shaheenCanopy; the "bite" (the crescent's hollow)
+// cuts the west tip. All radii scale with the rect.
 const C = ZONES.shaheenCanopy;
+const RX = (C.x1 - C.x0) / 2, RZ = (C.z1 - C.z0) / 2;
 export const CANOPY = {
-  cx: (C.x0 + C.x1) / 2, cz: SHAHEEN_ISLAND.z, rx: 9.6, rz: 7.4,
-  bite: { cx: (C.x0 + C.x1) / 2 - 12.8, rx: 4.6, rz: 5.4 },
+  cx: (C.x0 + C.x1) / 2, cz: SHAHEEN_ISLAND.z, rx: RX, rz: RZ,
+  bite: { cx: (C.x0 + C.x1) / 2 - RX * 1.333, rx: RX * 0.48, rz: RZ * 0.73 },
   soffit: C.soffit, k: 0.12, thick: 0.55,
 };
+function inPoly(poly, x, z) {
+  let c = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, zi] = poly[i], [xj, zj] = poly[j];
+    if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c;
+  }
+  return c;
+}
 const spineY = (z) => CANOPY.soffit + CANOPY.k * Math.abs(z - CANOPY.cz);
 
 /** Crescent outline polygon (counter-clockwise in x/z). */
@@ -113,18 +126,42 @@ export function buildCanopy(ctx, B, M, sm) {
     quad(ya + 0.02, ya + 0.12, yb + 0.02, yb + 0.12, M.gold, 0.02);
     quad(ya - 0.02, ya + 0.02, yb - 0.02, yb + 0.02, sm.led, 0.02);
     quad(ya + CANOPY.thick, ya + CANOPY.thick + 0.05, yb + CANOPY.thick, yb + CANOPY.thick + 0.05, M.white, 0.0);
+    // the family's LED top border (Shaheen pink): a lit strip proud of the roof edge
+    quad(ya + CANOPY.thick + 0.05, ya + CANOPY.thick + 0.13, yb + CANOPY.thick + 0.05, yb + CANOPY.thick + 0.13, sm.border, 0.03);
+  }
+  // ---- solar PV modules on both wings, following the gull-wing slope, clear of the crest and the edge
+  const pvTex = pvTexture();
+  const pvMat = std({ map: pvTex, roughness: 0.2, metalness: 0.35, envMapIntensity: 1.4, wet: 0.6 }); pvMat.name = 'shaheen-pv';
+  const frame = std({ color: 0xc8ccd0, roughness: 0.3, metalness: 1 }); frame.name = 'shaheen-pv-frame';
+  const MW = 1.05, MH = 1.75, slope = Math.atan(CANOPY.k);
+  let pvCount = 0;
+  for (const side of [-1, 1]) {
+    for (let r = 0; r < 3; r++) {
+      const dz = 0.75 + MH / 2 + r * (MH + 0.08);
+      const z = CANOPY.cz + side * dz;
+      for (let x = CANOPY.cx - CANOPY.rx; x < CANOPY.cx + CANOPY.rx; x += MW + 0.05) {
+        const ok = [[-1, -1], [1, -1], [-1, 1], [1, 1]].every(([ox, oz]) => inPoly(poly, x + ox * (MW / 2 + 0.45), z + oz * (MH / 2 + 0.4)));
+        if (!ok || x > CANOPY.cx + CANOPY.rx - 1.6) continue;
+        if (side < 0 && Math.abs(x - CANOPY.cx) < 3.3 && Math.abs(z - (CANOPY.cz - CANOPY.rz * 0.62)) < MH / 2 + 0.45) continue; // wordmark sign stands here
+        const y = spineY(z) + CANOPY.thick + 0.12;
+        const top = new THREE.PlaneGeometry(MW - 0.05, MH - 0.05); top.rotateX(-Math.PI / 2);
+        B.add(top, pvMat, T(x, y + 0.026, z, 0, -side * slope));
+        B.add(boxG(MW, 0.045, MH), frame, T(x, y, z, 0, -side * slope));
+        pvCount++;
+      }
+    }
   }
   // gold falcon crest along the spine (rises to a head at the east)
   const cs = new THREE.Shape();
-  const xw = CANOPY.cx - CANOPY.rx + 3.2, xe = CANOPY.cx + CANOPY.rx - 0.6;
+  const xw = CANOPY.cx - CANOPY.rx * 0.62, xe = CANOPY.cx + CANOPY.rx - 0.6;
   cs.moveTo(xw, 0); cs.quadraticCurveTo((xw + xe) / 2, 0.15, xe - 2.2, 0.55); cs.quadraticCurveTo(xe - 0.6, 1.25, xe + 0.5, 1.05);
   cs.lineTo(xe - 0.4, 0.82); cs.quadraticCurveTo(xe - 0.2, 0.3, xe, 0); cs.lineTo(xw, 0);
   const crest = new THREE.ExtrudeGeometry(cs, { depth: 0.14, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 2, curveSegments: 10 });
   crest.translate(0, CANOPY.soffit + CANOPY.thick - 0.02, CANOPY.cz - 0.07);
   B.add(crest, M.gold);
   // feather ribs on the roof top (white fins), suggesting a spread wing
-  for (let i = 0; i < 7; i++) {
-    const x = CANOPY.cx - 6 + i * 2.1;
+  for (let i = 0; i < 5; i++) {
+    const x = CANOPY.cx - CANOPY.rx * 0.6 + i * CANOPY.rx * 0.27;
     for (const sgn of [-1, 1]) {
       const z0 = CANOPY.cz + sgn * 0.4, z1 = CANOPY.cz + sgn * (CANOPY.rz * Math.sqrt(Math.max(0, 1 - ((x - CANOPY.cx) / CANOPY.rx) ** 2)) - 0.5);
       if (Math.abs(z1 - z0) < 1) continue;
@@ -132,14 +169,14 @@ export function buildCanopy(ctx, B, M, sm) {
     }
   }
   // columns on the island: tapered white shaft, gold rings, four feather struts
-  const cols = [CANOPY.cx - 5.8, CANOPY.cx, CANOPY.cx + 5.8];
+  const cols = SHAHEEN.columns;
   for (const x of cols) {
     const z = CANOPY.cz, y0 = 0.15;
     B.add(cylG(0.21, 0.3, 4.1, 24), M.white, T(x, y0 + 2.05, z));
     B.add(cylG(0.33, 0.33, 0.12, 24), M.gold, T(x, y0 + 0.06, z));
     B.add(cylG(0.3, 0.3, 0.05, 24), M.gold, T(x, y0 + 1.25, z));
     B.add(cylG(0.24, 0.24, 0.06, 24), M.gold, T(x, y0 + 4.1, z));
-    for (const [dx, dz] of [[-1.5, -1.7], [1.5, -1.7], [-1.5, 1.7], [1.5, 1.7]]) {
+    for (const [dx, dz] of [[-1.2, -1.6], [1.2, -1.6], [-1.2, 1.6], [1.2, 1.6]]) {
       const top = [x + dx, spineY(z + dz) - 0.01, z + dz];
       B.add(rodBetween([x, y0 + 4.05, z], top, 0.09, 10), M.white);
       B.add(cylG(0.14, 0.14, 0.05, 12), M.gold, T(top[0], top[1] - 0.02, top[2]));
@@ -150,19 +187,19 @@ export function buildCanopy(ctx, B, M, sm) {
     B.add(cylG(0.31, 0.31, 0.03, 24), sm.led, T(x, y0 + 1.3, z));
     ctx.colliders.addCircle(x, z, 0.36, { y1: 5.4, tag: 'shaheen-column' });
   }
-  return { soffit, columns: cols };
+  return { soffit, columns: cols, pvCount };
 }
 
-/** The gentle entry arch across the Shaheen approach (cars pass heading south at x≈63). */
-export function buildArch(ctx, B, M, sm, { x0 = 59.7, x1 = 67.3, z = -40.6, h = 6.4 } = {}) {
+/** The gentle entry arch across the Shaheen approach (cars on ROUTES.toShaheen pass under it heading south). */
+export function buildArch(ctx, B, M, sm, { x0 = SHAHEEN.arch.x0, x1 = SHAHEEN.arch.x1, z = SHAHEEN.arch.z, h = SHAHEEN.arch.h } = {}) {
   const cx = (x0 + x1) / 2, a = (x1 - x0) / 2;
   const curve = new THREE.CatmullRomCurve3(Array.from({ length: 25 }, (_, i) => { const t = Math.PI * i / 24; return new THREE.Vector3(cx - Math.cos(t) * a, Math.sin(t) * h, z); }));
   B.add(new THREE.TubeGeometry(curve, 64, 0.2, 14, false), sm.pink);
   const inner = new THREE.CatmullRomCurve3(Array.from({ length: 25 }, (_, i) => { const t = Math.PI * i / 24; return new THREE.Vector3(cx - Math.cos(t) * (a - 0.32), Math.sin(t) * (h - 0.32), z); }));
   B.add(new THREE.TubeGeometry(inner, 64, 0.05, 8, false), M.gold);
-  B.add(new THREE.TubeGeometry(inner, 64, 0.03, 6, false), sm.led, T(0, 0, 0.09));
+  for (const dz of [0.2, -0.2]) B.add(new THREE.TubeGeometry(inner, 64, 0.035, 6, false), sm.border, T(0, 0, dz));
   for (const x of [x0, x1]) { B.add(cylG(0.42, 0.48, 0.3, 20), M.concrete, T(x, 0.15, z)); B.add(cylG(0.3, 0.3, 0.08, 20), M.gold, T(x, 0.34, z)); ctx.colliders.addCircle(x, z, 0.5, { y1: 3, tag: 'shaheen-arch' }); }
   // hanger rods for the welcome sign
-  for (const dx of [-1.6, 1.6]) B.add(rodBetween([cx + dx, 5.35, z], [cx + dx, Math.sqrt(Math.max(0, 1 - (dx / a) ** 2)) * h - 0.15, z], 0.02, 6), M.steel);
-  return { signPos: new THREE.Vector3(cx, 5.0, z), cx };
+  for (const dx of [-1.1, 1.1]) B.add(rodBetween([cx + dx, h - 0.85, z], [cx + dx, Math.sqrt(Math.max(0, 1 - (dx / a) ** 2)) * h - 0.15, z], 0.02, 6), M.steel);
+  return { signPos: new THREE.Vector3(cx, h - 1.15, z), cx, z };
 }

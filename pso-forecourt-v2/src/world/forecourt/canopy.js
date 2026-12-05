@@ -274,5 +274,5 @@ export function buildCanopy(ctx, parent, r, trees, opts = {}) {
     if (area) area.intensity = 0.02 + night * 0.07;
   }, { hz: 15 });
   ctx.colliders.addBox && trees.forEach((t) => ctx.colliders.addCircle(t.x, t.z, 0.5, { y1: r.soffit, tag: 'column' }));
-  return { group: grp, nodes, soffit: shells, spots: [], cells, solar: pv };
+  return { group: grp, nodes, soffit: shells, spots: [], cells, solar: pv ? { mesh: pv, count: pv.count, kWp: +(pv.count * 0.55).toFixed(1) } : null };
 }
