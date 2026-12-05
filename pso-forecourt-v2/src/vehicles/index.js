@@ -11,7 +11,7 @@
 import * as THREE from 'three';
 import { CAR, BIKE, createVehicleState, stepVehicle, collisionCircles, forwardOf, rightOf } from '../sim/vehicle.js';
 import { makePlate } from '../sim/plates.js';
-import { GATES, POINTS, ROUTES } from '../site/plan.js';
+import { GATES, POINTS, ROUTES, ZONES } from '../site/plan.js';
 import { U } from '../engine/materials.js';
 import { buildCar } from './carModel.js';
 import { buildBike, buildHelmet } from './bikeModel.js';
@@ -54,8 +54,13 @@ export async function installVehicles(ctx) {
       ui: { windowOpen: false, lights: false, wipers: false, indicator: null, indHeading: 0, fuel: kind === 'car' ? 0.32 : 0.28, litres: 0, fuelling: false, parkBrake: true, standDown: kind === 'bike', braking: false },
     };
   };
-  const car = mkVeh('car', CAR, carModel, carPlate, 60, -10, 0, 'blue');
-  const bike = mkVeh('bike', BIKE, bikeModel, bikePlate, -52, -36, Math.PI / 2 + 0.25, 'red');
+  // spawn spots from the plan: the car reversed into the first parking bay at the east end (nose to the
+  // parking lane, heading north); the bike on its side-stand under the motorcycle canopy, clear of both lanes
+  const P = ZONES.parking, Mo = ZONES.moto;
+  const CAR_SPOT = { x: P.x1 - 6, z: P.z0 + 2.6, heading: 0 };
+  const BIKE_SPOT = { x: Mo.x1 - 1.2, z: Mo.z0 + 1.5, heading: Math.PI / 2 + 0.25 };
+  const car = mkVeh('car', CAR, carModel, carPlate, CAR_SPOT.x, CAR_SPOT.z, CAR_SPOT.heading, 'blue');
+  const bike = mkVeh('bike', BIKE, bikeModel, bikePlate, BIKE_SPOT.x, BIKE_SPOT.z, BIKE_SPOT.heading, 'red');
   const all = [car, bike];
   let current = null, view = 'chase', camYaw = 0, camPitch = -0.06, lastMouse = 0, armZoom = 0;
   const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), camTarget = new THREE.Vector3();
@@ -451,7 +456,7 @@ export async function installVehicles(ctx) {
       return { root: v.model.root, position: v.position, kind: v.kind, engineOn: v.state.engineOn, windowOpen: v.kind === 'car' ? v.ui.windowOpen : helmet.visorOpen,
         visorOpen: helmet.visorOpen, plate: v.plate.text, speed: v.state.speed, heading: v.state.heading, fuel: v.ui.fuel, color: v.color };
     },
-    playerCar: pub(car), playerBike: pub(bike), playerPlate: carPlate.text, playerBikePlate: bikePlate.text,
+    playerCar: pub(car), playerBike: pub(bike), playerPlate: carPlate.text, playerBikePlate: bikePlate.text, spots: { car: CAR_SPOT, bike: BIKE_SPOT },
     enter: (kind) => enter(kind === 'bike' ? bike : car), exit: (o) => exit(o), startDrive,
     getView: () => view, setView(v) { if (v === 'cockpit' || v === 'chase') view = v; },
     helmet, requestFuel: () => { const v = current; const p = v && nearestPoint(v); if (p && !v.state.engineOn) requestFuel(v, p); return !!p; },

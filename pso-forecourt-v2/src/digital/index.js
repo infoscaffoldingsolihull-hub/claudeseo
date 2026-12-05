@@ -1,7 +1,7 @@
 // DIGITAL EXPERIENCE (C7): kiosks, car-window delivery, the in-game phone (PSO app +
 // Fuelink concept mock-ups), QR pump offers, entry/exit recognition screens, the LED
 // screen network and the companion-phone bridge. See docs/ORDERING_AND_APP.md, docs/SCREENS.md.
-import { POINTS, DISPENSERS, ISLANDS } from '../site/plan.js';
+import { POINTS, DISPENSERS, ISLANDS, IN_LANE_KIOSKS, GATES, SCREEN_WALL, ZONES, ISLAND_LEN } from '../site/plan.js';
 import { createRecognizer, welcomeMessage, farewellMessage } from '../sim/recognition.js';
 import { createLoyalty } from '../sim/loyalty.js';
 import { createComplaintDesk } from '../sim/complaints.js';
@@ -237,10 +237,12 @@ export async function installDigital(ctx) {
   runner = installRunner(ctx, app);
   companion = installCompanion(ctx, app, placeOrder);
   // insight markers
-  ctx.addInsight?.('kiosk', { x: -7.6, y: 2.2, z: ISLANDS[1].z });
-  ctx.addInsight?.('car-window', { x: 10.6, y: 2.2, z: -13 });
-  ctx.addInsight?.('recognition', { x: 72, y: 6.5, z: -57 });
-  ctx.addInsight?.('fuelink', { x: 6, y: 2.4, z: -14 });
+  // insight markers (positions from the plan)
+  const k2 = IN_LANE_KIOSKS.find((k) => k.island === ISLANDS[1].id) || IN_LANE_KIOSKS[0];
+  ctx.addInsight?.('kiosk', { x: k2.x - 2, y: 2.2, z: ISLANDS[1].z });
+  ctx.addInsight?.('car-window', { x: ISLAND_LEN / 2 + 3.6, y: 2.2, z: ISLANDS[ISLANDS.length - 1].z - 2 });
+  ctx.addInsight?.('recognition', { x: GATES.in.x, y: 6.5, z: GATES.in.gantryZ });
+  ctx.addInsight?.('fuelink', { x: SCREEN_WALL.x + SCREEN_WALL.w / 2 + 1, y: 2.4, z: ZONES.canopy.z1 + 1 });
 
   Object.assign(api, {
     phone, kiosks, network: net, offersPanels: offers, runner, companion,
@@ -279,7 +281,8 @@ function installCompanion(ctx, app, placeOrder) {
         const cart = m.items.slice(0, 8).map((i) => ({ kind: 'item', id: String(i.id), opts: i.opts || {}, qty: Math.max(1, Math.min(5, i.qty | 0 || 1)) }));
         const pts = ctx.services.forecourt?.points || [];
         const pt = pts.find((p) => p.busy && p.kind === 'car');
-        const tg = pt ? { x: pt.x + 0.3, z: pt.z - 1.3, mpd: pt.mpd, bay: pt.id, face: 0 } : { x: 2.6, z: -27.8, mpd: 'mpd6', bay: 'mpd6N', face: 0 };
+        const fb = POINTS.find((p) => p.id === 'mpd6N');
+        const tg = pt ? { x: pt.x + 0.3, z: pt.z - 1.3, mpd: pt.mpd, bay: pt.id, face: 0 } : { x: fb.x + 0.3, z: fb.z - 1.3, mpd: fb.mpd, bay: fb.id, face: 0 };
         const o = placeOrder({ channel: 'companion', cart, payment: ['Card', 'Raast QR', 'Fuelink', 'DIGICASH', 'Cash at window'].includes(m.payment) ? m.payment : 'Raast QR', deliverTo: 'car', plate: 'QVS-' + (100 + (m.ref | 0) % 900), target: tg, customer: String(m.name || 'Visitor').slice(0, 16) });
         if (o) { refs.set(o.id, m.ref); ws.send(JSON.stringify({ type: 'status', ref: m.ref, no: o.no, status: o.status, eta: o.eta })); ctx.toast(`📲 Companion order #${o.no} from ${o.customer} — watch the runner!`, 'good', 6); }
       }

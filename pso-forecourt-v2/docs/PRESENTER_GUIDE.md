@@ -35,8 +35,12 @@ T or Esc stops.
 | 10 | The EV future | EV1 2.76; lounge 30 %, coffee 28 % (Rec. f) |
 | 11 | Safe by design | X-ray of zones, tanks, escape route |
 | 12 | Water and sun | rainwater, recycling, solar (SIMULATED) |
-| 13 | A stop for the family | PSO Bagh |
+| 13 | A stop for the family | PSO Bagh family garden and pond |
 | 14 | Recommendations | Rec. a–g, team, supervisor, client |
+
+**The site.** The flagship sits on a realistic **20-kanal plot: 116 × 88 m = 10,208 m² ≈ 20.2 kanal (2.52 acres)**, the
+size of a major-road flagship in Sindh/Punjab practice. The site map (M) prints this under the plan. Every chapter camera
+is derived from the plan (`CAMS` in `src/exhibit/index.js`), so the tour frames its subject on this layout.
 
 ## Live demos judges like
 - **Fuel a car**: walk to an island, or press I near the canopy → Trust card → *Show me*. Watch static pad → zero-check → receipt check.

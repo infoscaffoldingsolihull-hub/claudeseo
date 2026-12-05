@@ -571,6 +571,105 @@ function engine(rng, sr, kind) {
   return loopify(o, sr, 0.5);
 }
 
+// ------------------------------------------------------------------ STATION SOUNDSCAPE (round 2)
+// Layered road traffic (near tyre hiss / far rumble / distant city), rickshaw and
+// motorcycle pass-bys with a built-in Doppler sweep, the forecourt's small sounds
+// (keypad beeps, idling engines), the canopy's LED-driver hum, the AutoWash plant
+// idling, and the shop/café room tone (HVAC). Mains is 50 Hz in Pakistan, so
+// transformer and driver hum sits on 100 Hz and its harmonics.
+/** Near road layer: tyre-on-asphalt hiss of individual vehicles swelling past, with their engine body underneath. */
+function trafficNear(rng, sr) {
+  const d = 10, n = Math.round(sr * d), hiss = pink(rng, n), body = brown(rng, n);
+  biquad(hiss, 'hp', 260, 0.707, sr); biquad(hiss, 'lp', 3600, 0.707, sr); biquad(hiss, 'peak', 1100, 0.8, sr, 4);
+  biquad(body, 'lp', 220, 0.707, sr); biquad(body, 'hp', 35, 0.707, sr);
+  const passes = Array.from({ length: 9 }, () => [rng(), rr(rng, 0.025, 0.06), rr(rng, 0.5, 1)]);
+  const o = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const u = i / n; let a = 0.18;
+    for (const [c, w, g] of passes) { const du = Math.min(Math.abs(u - c), 1 - Math.abs(u - c)); a += g * Math.exp(-(du / w) * (du / w)); }
+    o[i] = hiss[i] * a + body[i] * 0.55 * a;
+  }
+  return loopify(o, sr, 1);
+}
+/** Far road layer: the low, continuous rumble of a busy dual carriageway (no single vehicle stands out). */
+function trafficFar(rng, sr) {
+  const d = 12, n = Math.round(sr * d), o = brown(rng, n); biquad(o, 'lp', 320, 0.707, sr); biquad(o, 'hp', 28, 0.707, sr);
+  for (let i = 0; i < n; i++) { const t = i / sr; o[i] *= 0.75 + 0.25 * fsin(t / d * 2) * fsin(t / d * 3 + 0.2); o[i] += 0.05 * fsin(t * 61) * (0.6 + 0.4 * fsin(t / d)); }
+  return loopify(o, sr, 1.5);
+}
+/** Distant city bed: Hyderabad beyond the district, a soft low wash with far-off horn taps. */
+function cityDistant(rng, sr) {
+  const d = 12, n = Math.round(sr * d), o = pink(rng, n); biquad(o, 'lp', 520, 0.707, sr); biquad(o, 'hp', 45, 0.707, sr);
+  for (let i = 0; i < n; i++) o[i] *= 0.8 + 0.2 * fsin(i / sr / d * 2);
+  for (let k = 0; k < 4; k++) { const h = horn(rng, sr, ['car', 'moto', 'rickshaw', 'bus'][k]); biquad(h, 'lp', 900, 0.707, sr); mixInto(o, h, (0.5 + k * 2.8 + rng() * 1.5) * sr, 0.04); }
+  return loopify(o, sr, 1.5);
+}
+/**
+ * A vehicle passing on the road: engine buzz rising as it approaches, a Doppler
+ * pitch drop as it goes by (about ±6 % at 40 km/h), and the high end opening up
+ * at closest approach (air absorption and the kerb reflection).
+ */
+function passBy(rng, sr, kind) {
+  const P = { rickshaw: { f: 62, dur: 5.2, h: 0.45, lp: 3200, nz: 0.5, doppler: 0.055 }, moto: { f: 36, dur: 4.2, h: 0.6, lp: 2600, nz: 0.35, doppler: 0.065 } }[kind];
+  const n = Math.round(sr * P.dur), o = new Float32Array(n), nz = pink(rng, n);
+  biquad(nz, 'bp', kind === 'rickshaw' ? 900 : 600, 0.7, sr);
+  const W = 1024, wave = new Float32Array(W + 1);
+  for (let j = 0; j <= W; j++) { let sum = 0; for (let k = 1; k <= 18; k++) sum += Math.sin(2 * Math.PI * k * j / W + k * 0.7) * Math.pow(k, -P.h); wave[j] = sum; }
+  const mid = rr(rng, 0.45, 0.55), wob = rr(rng, 3, 6);
+  let ph = 0;
+  for (let i = 0; i < n; i++) {
+    const u = i / n, x = (u - mid) / 0.16;
+    const dop = 1 + P.doppler * (-Math.tanh(x * 1.6));
+    const f = P.f * rr(rng, 0.999, 1.001) * dop * (1 + 0.02 * fsin(i / sr * wob));
+    ph += f / sr; const c = ph - Math.floor(ph), xi = c * W, j = xi | 0;
+    const s = wave[j] + (wave[j + 1] - wave[j]) * (xi - j);
+    const knock = Math.exp(-c * 10);
+    const a = 1 / (1 + x * x);
+    o[i] = (s * 0.3 + nz[i] * P.nz * (0.5 + knock)) * a;
+  }
+  biquad(o, 'lp', P.lp, 0.707, sr); biquad(o, 'hp', 60, 0.707, sr);
+  return o;
+}
+/** Dispenser keypad: a few short 2.7 kHz key beeps at human typing speed (preset entry). */
+function dispenserBeep(rng, sr) {
+  const k = 2 + Math.floor(rng() * 3), parts = []; let at = 0.01;
+  for (let i = 0; i < k; i++) { parts.push({ at, buf: tone(sr, { dur: 0.055, f0: () => 2700, harm: [1, 0.03], env: callEnv(0.04, 0.2) }, rng), gain: 0.9 }); at += rr(rng, 0.16, 0.34); }
+  parts.push({ at: at + 0.12, buf: tone(sr, { dur: 0.16, f0: () => 2150, harm: [1, 0.03], env: callEnv(0.03, 0.25) }, rng), gain: 0.8 });
+  return seq(sr, at + 0.35, parts);
+}
+/** A car idling while it waits for a fuelling point (engines go off at the pump). 4-cylinder at ~750 rpm = 25 Hz firing. */
+function engineIdle(rng, sr) {
+  const d = 3, n = Math.round(sr * d), o = new Float32Array(n), nz = brown(rng, n); biquad(nz, 'lp', 400, 0.707, sr);
+  let ph = 0, jit = 0;
+  for (let i = 0; i < n; i++) {
+    jit = jit * 0.999 + (rng() - 0.5) * 0.002;
+    const f = 25 * (1 + jit); ph += f / sr; const c = ph - Math.floor(ph);
+    const pulse = Math.exp(-c * 9);
+    o[i] = pulse * 0.5 + 0.28 * fsin(ph * 2) + 0.16 * fsin(ph * 4) + 0.07 * fsin(ph * 6) + nz[i] * (0.5 + pulse);
+  }
+  biquad(o, 'lp', 700, 0.707, sr); biquad(o, 'hp', 22, 0.707, sr);
+  return loopify(o, sr, 0.5);
+}
+/** LED drivers and the canopy's lighting transformer at night: 100 Hz hum with odd harmonics and a faint buzz. */
+function canopyHum(rng, sr) {
+  const d = 4, n = Math.round(sr * d), o = new Float32Array(n), nz = pink(rng, n); biquad(nz, 'bp', 300, 2, sr);
+  for (let i = 0; i < n; i++) { const t = i / sr; o[i] = 0.5 * fsin(100 * t) + 0.22 * fsin(200 * t) + 0.16 * fsin(300 * t) + 0.06 * fsin(500 * t) + 0.12 * nz[i] * (0.8 + 0.2 * fsin(t * 0.5)); }
+  return loopify(o, sr, 0.5);
+}
+/** Shop / café room tone: air handling (broadband low hiss), fridge compressors (100 Hz) and a faint chiller fan. */
+function roomTone(rng, sr) {
+  const d = 8, n = Math.round(sr * d), o = pink(rng, n); biquad(o, 'lp', 380, 0.707, sr); biquad(o, 'hp', 40, 0.707, sr);
+  for (let i = 0; i < n; i++) { const t = i / sr; o[i] = o[i] * 0.9 + 0.12 * fsin(100 * t) + 0.05 * fsin(147 * t) * (0.6 + 0.4 * fsin(t * 0.25)); }
+  return loopify(o, sr, 1);
+}
+/** AutoWash plant between cars: recirculation pumps humming and water dripping off the gantry. */
+function washIdle(rng, sr) {
+  const d = 6, n = Math.round(sr * d), o = new Float32Array(n), nz = pink(rng, n); biquad(nz, 'bp', 260, 1, sr);
+  for (let i = 0; i < n; i++) { const t = i / sr; o[i] = 0.25 * fsin(100 * t) + 0.12 * fsin(150 * t) + 0.08 * fsin(300 * t) + nz[i] * 0.6; }
+  for (let k = 0; k < 26; k++) mixInto(o, ping(sr, { f: rr(rng, 700, 1800), dur: 0.06, decay: 0.012 }), rng() * (d - 0.1) * sr, rr(rng, 0.05, 0.18));
+  return loopify(o, sr, 0.5);
+}
+
 // ------------------------------------------------------------------ FORECOURT
 function pumpHum(rng, sr) {
   const d = 4, n = Math.round(sr * d), o = new Float32Array(n), nz = pink(rng, n); biquad(nz, 'bp', 500, 0.8, sr);
@@ -822,7 +921,18 @@ export const RECIPES = {
   engineMoto: R('ambience', 'city', 'Engine — 70 cc motorcycle', (r, s) => engine(r, s, 'moto'), { loop: true, ref: 4, range: 90 }),
   engineRickshaw: R('ambience', 'city', 'Engine — two-stroke rickshaw', (r, s) => engine(r, s, 'rickshaw'), { loop: true, ref: 4, range: 110 }),
   engineDiesel: R('ambience', 'city', 'Engine — bus/truck diesel', (r, s) => engine(r, s, 'diesel'), { loop: true, ref: 8, range: 150 }),
+  // road and city layers (round 2): see trafficNear / trafficFar / cityDistant / passBy
+  trafficNear: R('ambience', 'city', 'Road — near tyre hiss and pass swells', trafficNear, { loop: true, ref: 12, range: 220, band: [30, 4000] }),
+  trafficFar: R('ambience', 'city', 'Road — far rumble', trafficFar, { loop: true, band: [20, 400] }),
+  cityDistant: R('ambience', 'city', 'Distant city bed', cityDistant, { loop: true, band: [30, 1200] }),
+  passRickshaw: R('ambience', 'city', 'Rickshaw passing (two-stroke, Doppler)', (r, s) => passBy(r, s, 'rickshaw'), { vars: 2, ref: 6, range: 160, band: [60, 2500], info: 'Two-stroke buzz, firing ≈ 60 Hz with strong harmonics; ≈ 5.5 % Doppler drop at closest approach.' }),
+  passMoto: R('ambience', 'city', '70 cc motorcycle passing (Doppler)', (r, s) => passBy(r, s, 'moto'), { vars: 2, ref: 5, range: 140, band: [60, 2000], info: 'Four-stroke single, firing ≈ 36 Hz at cruise; ≈ 6.5 % Doppler drop.' }),
   // forecourt
+  dispenserBeep: R('forecourt', 'forecourt', 'Dispenser keypad beeps', dispenserBeep, { band: [1900, 3200], ref: 1.5, range: 22, gain: 0.45 }),
+  engineIdle: R('forecourt', 'forecourt', 'Car idling in the lane', engineIdle, { loop: true, band: [20, 400], ref: 3, range: 35 }),
+  canopyHum: R('forecourt', 'forecourt', 'Canopy LED-driver hum at night', canopyHum, { loop: true, band: [80, 600], ref: 5, range: 30 }),
+  washIdle: R('forecourt', 'forecourt', 'AutoWash plant idling', washIdle, { loop: true, band: [60, 2500], ref: 4, range: 40 }),
+  roomTone: R('ambience', 'ambience', 'Shop / café room tone (HVAC, chillers)', roomTone, { loop: true, band: [30, 500] }),
   pumpHum: R('forecourt', 'forecourt', 'Dispenser pump motor hum', pumpHum, { loop: true, ref: 2, range: 30 }),
   nozzleClick: R('forecourt', 'forecourt', 'Nozzle lift / hang-up click', nozzleClick, { ref: 2, range: 25 }),
   shutoffClick: R('forecourt', 'forecourt', 'Nozzle auto shut-off click', shutoffClick, { ref: 2, range: 30 }),

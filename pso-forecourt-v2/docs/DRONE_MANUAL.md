@@ -60,10 +60,15 @@ Photo: `ctx.act('photo')` (F2). Video: `MediaRecorder` on `canvas.captureStream(
 downloads when you stop; unsupported browsers get a friendly toast. The last clip is `drone.lastVideo` (Blob).
 
 ## Autopilots
-- **Station Tour**: an authored spline over the whole site (roof pad → canopy → road → entry → Shaheen → EV hub →
-  forecourt → moto island → AutoWash → tanker bay → AutoCare → parking and park → lake → back to the pad) with a caption
-  per area; flies in Cine, letterboxed, then lands on the roof pad. Altitudes keep ≥ 6 m above roofs and clear of the pylon.
-- **Orbit**: the canopy (r 42 m), the Shaheen island (r 26 m) or PSO Bagh (r 46 m), gimbal locked on the subject.
+- **Station Tour**: an authored spline over the whole 20-kanal plot (roof pad → canopy → road → entry → Shaheen → EV hub →
+  forecourt → moto island → AutoWash → tanker bay → AutoCare → parking and garden → pond → back to the pad) with a caption
+  per area; flies in Cine, letterboxed, then lands on the roof pad (`ZONES.roofPad`). Every waypoint is derived from
+  `src/site/plan.js`; cruise height stays ≥ 6 m above every roof under the path (`CRUISE_MIN` = canopy roof 7.6 m + 6),
+  inside the plot or over the road (never over the district), and clear of the 12 m pylon (`test/relayout.test.js`).
+  The tour always resolves: the path target creeps on if the drone cannot close in for 3 s, the flight model is
+  sub-stepped when `ctx.timeScale` makes frames long, a landing that cannot complete settles after 40 s, and the whole
+  tour resolves `{ completed: false, timedOut: true }` (and flies home) after 90 s + 3 × its nominal flight time.
+- **Orbit**: the canopy (r 30 m, 20 m up), the Shaheen island (r 18 m) or the family garden (r 22 m), gimbal locked on the subject.
 - **Waypoints**: flies the points you clicked as a loop (a default loop if fewer than two).
 - **Follow**: follows the nearest customer car from `ctx.services.people.journeys` or `ctx.services.traffic.vehicles`
   (objects with `root`/`vehicle.root`/`pos`), 12 m back and 10 m up.
@@ -83,5 +88,5 @@ Events: `drone:state {active, out, pos, alt, agl, speed, vs, throttle, mode, bat
 ## Known limits
 - EV compensation wraps `weather.update` to scale `renderer.toneMappingExposure` while the drone is active (no exposure
   hook exists yet).
-- Obstacle avoidance is a height floor (roofs + 1 m); tree crowns and lamp posts are not modelled, so manual low flight
+- Obstacle avoidance is a height floor (roofs + 1 m, the pylon + 2 m); tree crowns and lamp posts are not modelled, so manual low flight
   can pass through foliage. The Station Tour path stays above them.

@@ -5,7 +5,32 @@ import * as THREE from 'three';
 import { el } from '../ui/hud.js';
 import { CARDS, cardById, fmt, CAP } from './cards.js';
 import { kpis, FEATURES } from '../sim/kpi.js';
-import { ZONES, ISLANDS } from '../site/plan.js';
+import { ZONES, ISLANDS, ISLAND_LEN, DISPENSERS, QR_PANELS, SCREEN_WALL, SHAHEEN_ISLAND, MOTO_ISLAND, ROAD, SITE } from '../site/plan.js';
+
+// Chapter cameras, derived from the plan: [fromPos, fromLook, toPos, toLook] for each chapter.
+const C = ZONES.canopy, cxr = (r) => (r.x0 + r.x1) / 2, czr = (r) => (r.z0 + r.z1) / 2;
+const CC = [cxr(C), 4, czr(C)];
+const mpd3 = DISPENSERS.find((d) => d.id === 'mpd3'), qr = QR_PANELS[1], W = ZONES.washrooms, SC = ZONES.shaheenCanopy;
+const shIsl = [(SHAHEEN_ISLAND.x0 + SHAHEEN_ISLAND.x1) / 2, 1.5, SHAHEEN_ISLAND.z], moIsl = [(MOTO_ISLAND.x0 + MOTO_ISLAND.x1) / 2, 1, MOTO_ISLAND.z];
+const RW = ZONES.rainwater, AW = ZONES.autowash, EV = ZONES.ev, LK = ZONES.lake;
+export const CAMS = {
+  commodity: [[SITE.x1 + 20, 34, ROAD.north.z0 - 12], CC, [SITE.x1 - 10, 22, ROAD.south.z0], CC],
+  survey: [[C.x1 + 12, 9, ZONES.frontage.z0 - 3], [CC[0], 3, CC[2]], [C.x1 + 2, 7, ZONES.frontage.z0 + 1], [CC[0], 3, CC[2]]],
+  trust: [[mpd3.x + 3.5, 1.8, mpd3.z - 5.5], [mpd3.x, 1.3, mpd3.z], [mpd3.x + 6, 1.7, mpd3.z - 4.5], [mpd3.x, 1.3, mpd3.z]],
+  window: [[C.x1 - 6, 3, ISLANDS[1].z + 9], [0, 1.4, ISLANDS[1].z], [C.x1 - 10, 2.4, ISLANDS[1].z + 5], [mpd3.x - 0.5, 1.2, ISLANDS[1].z]],
+  qr: [[qr.x + 4.2, 2.2, qr.z - 3], [qr.x, 1.3, qr.z], [qr.x + 3.2, 1.8, qr.z + 2.2], [qr.x, 1.2, qr.z]],
+  washroom: [[W.x1 + 3, 2.2, W.z0 - 7], [cxr(W), 1.8, W.z0], [cxr(W) - 2, 2, W.z0 - 6.5], [cxr(W), 1.6, W.z0]],
+  complaints: [[SCREEN_WALL.x + 4, 3, C.z1 + 0.5], [SCREEN_WALL.x, 3, ZONES.building.z0], [SCREEN_WALL.x - 4, 3, C.z1 + 0.5], [SCREEN_WALL.x, 3, ZONES.building.z0]],
+  shaheen: [[SC.x0 - 6, 5, SC.z1 + 8], shIsl, [SC.x0 - 2, 3.5, SC.z1 + 4], shIsl],
+  riders: [[ZONES.moto.x1 + 6, 3, ZONES.moto.z0 - 4], moIsl, [ZONES.moto.x1 + 3, 2.4, ZONES.moto.z1 + 2], moIsl],
+  ev: [[EV.x0 + 2, 9, EV.z0 - 6], [cxr(EV), 2, czr(EV)], [EV.x0 + 1, 6, EV.z1 + 2], [cxr(EV), 2, czr(EV)]],
+  safety: [[-2, 16, ZONES.frontage.z0 - 6], [-4, 0, CC[2] - 2], [C.x1, 18, ZONES.frontage.z0 - 4], [-6, 0, ISLANDS[2].z]],
+  water: [[RW.x1 + 6, 5, RW.z0 - 4], [(RW.x0 + AW.x1) / 2, 2, czr(RW) + 6], [RW.x1 + 5, 8, AW.z1 - 2], [(RW.x0 + AW.x1) / 2, 2, czr(RW) + 6]],
+  family: [[LK.cx - 18, 9, ZONES.park.z0 + 0.5], [LK.cx, 0.5, LK.cz], [LK.cx + 15, 7, ZONES.park.z0 + 0.5], [LK.cx - 2, 0.5, LK.cz]],
+  recs: [[CC[0], 30, ROAD.north.z0 - 14], [CC[0], 4, CC[2] + 1.5], [CC[0], 14, ROAD.south.z0 - 2], [CC[0], 5, CC[2] - 6]],
+};
+/** Attract-mode orbit: around the forecourt, over the plot, never beyond the district's roofline. */
+export const ATTRACT = { c: [cxr(SITE), (SITE.z0 + SITE.z1) / 2 - 12], r: 50, rz: 0.8, y: 24, look: [CC[0], 4, CC[2] + 3] };
 import { materials, std } from '../engine/materials.js';
 import { DISCLAIMER } from '../ui/title.js';
 
@@ -13,20 +38,20 @@ const v = (a) => new THREE.Vector3(...a);
 const stat = (ref, suffix = '%') => fmt({ ref, suffix });
 
 export const CHAPTERS = () => [
-  { t: 'The commodity problem', w: 'golden', cam: [[95, 40, -110], [0, 4, -30], [60, 26, -80], [0, 4, -30]], text: `Same fuel, same price: experience and brand decide. A customer spends about ${stat('dwell.seconds', ' seconds')} on a forecourt (§1.2). This flagship shows what PSO can do with them.` },
-  { t: 'What customers told us', w: 'golden', cam: [[30, 9, -60], [0, 4, -30], [18, 7, -52], [0, 3, -30]], card: 'satisfaction', text: `${stat('survey.N', '')} customers in Hyderabad. Satisfaction ${stat('satisfaction.mean', '')} of 5: ${stat('satisfaction.satisfiedPct')} satisfied, ${stat('satisfaction.neutralPct')} neutral (§4.4). The neutral group is the audience for every upgrade.` },
-  { t: 'Trust you can see', w: 'sunlight', cam: [[-1, 1.8, -38.5], [-4.5, 1.3, -33], [1.5, 1.7, -37.5], [-4.5, 1.3, -33]], act: 'demoFuel', card: 'fuel-trust', text: `${stat('whyPSO.fuelQualityTrustPct')} choose PSO for fuel quality and trust, and trust builds brand reputation (β = ${stat('h1.beta', '')}, §4.13). Zero-check, a Quality-tested panel and a density check on request.` },
-  { t: 'Bring the store to the car', w: 'evening', cam: [[14, 3, -16], [0, 1.4, -25], [10, 2.4, -20], [-4, 1.2, -25]], act: 'demoWindow', card: 'car-window', text: `${stat('store.rarelyOrNeverPct')} rarely or never visit the store; ${stat('store.dontWantToLeaveVehiclePct')} of them don’t want to leave the car. Non-fuel retail is the strongest driver of satisfaction (β = ${stat('h6.beta', '')}). Order in the lane; the runner brings it to the window.` },
-  { t: 'A reason to choose PSO oil', w: 'morning', cam: [[12, 2.2, -33], [7.8, 1.3, -30], [11, 1.8, -28], [7.8, 1.2, -30]], card: 'qr-offer', text: `${stat('lubes.competitorLubePct')} buy another company’s oil. PSO oil use is ${stat('lubes.trustDrivenPsoLubePct')} among trust-driven customers vs ${stat('lubes.locationDrivenPsoLubePct')} among location-driven ones (not significant, p = .280). A QR bundle at the pump and an on-the-spot oil change (Rec. b, g).` },
-  { t: 'Clean, every time', w: 'noon', cam: [[28, 2.2, -12], [25, 1.8, 0], [22, 2, -10], [25, 1.6, 0]], card: 'washroom', text: `Cleanliness and washrooms are the top improvement asked for: ${stat('improve.cleanlinessWashroomsPct')} (§4.12). A live cleaning log, QR feedback on every door and mystery audits (Rec. d).` },
-  { t: 'Heard within a published time', w: 'noon', cam: [[4, 3, -14], [0, 3, -1], [-4, 3, -14], [0, 3, -1]], card: 'complaints', text: `Complaint handling is the lowest-rated service item (SQ2 = ${stat('complaints.mean', '')}). An in-app ticket with a published 24-hour response clock (Rec. e).` },
-  { t: 'PSO Shaheen', w: 'golden', cam: [[66, 6, -46], [52, 2, -31], [60, 4, -42], [52, 2, -31]], card: 'shaheen', text: `${stat('survey.female')} of respondents are women. Shaheen is a women-staffed island with its own lane, a lounge and direct washroom access.` },
-  { t: 'Riders first', w: 'morning', cam: [[-30, 3, -36], [-42, 1, -29], [-34, 2.4, -24], [-42, 1, -29]], card: 'helmet', text: `${stat('survey.motorcycle')} of customers ride motorcycles. A dedicated island, free helmet visor care and essentials in the store.` },
-  { t: 'The EV future', w: 'evening', cam: [[80, 9, -14], [56, 2, 2], [72, 6, 10], [56, 2, 2]], card: 'ev', text: `EV awareness is the lowest-scored item (EV1 = ${stat('ev.mean', '')}). Drivers want an AC lounge with Wi-Fi (${stat('ev.acLoungeWifiPct')}) and coffee (${stat('ev.coffeeSnackPct')}) while they charge (Rec. f).` },
-  { t: 'Safe by design', w: 'night', cam: [[-2, 16, -62], [-4, 0, -24], [20, 18, -58], [-6, 0, -18]], act: 'xrayOn', card: 'static', text: 'Static pads at every dispenser, hazardous-area zones kept free of ignition sources, an escape route to the assembly point, and a strict tanker decanting procedure. Press Z for the X-ray, Y for the drill.' },
-  { t: 'Water and sun', w: 'rainy', cam: [[-48, 5, -38], [-62, 2, -22], [-50, 4, -12], [-62, 2, -22]], act: 'xrayOff', card: 'water', text: `Rainwater harvesting and a wash-water recycling loop; solar on the canopy and the carport (savings SIMULATED). PSO's own solar target is ${stat('company.solarMWtarget', ' MW')} (§1.6).` },
-  { t: 'A stop for the family', w: 'golden', cam: [[-10, 8, 30], [18, 1, 52], [36, 6, 34], [18, 1, 52]], card: 'park', text: `${stat('survey.age18to24')} of respondents are aged 18–24. PSO Bagh gives families and young people a reason to stay: a lake, trees and gentle animals.` },
-  { t: 'Recommendations', w: 'night', cam: [[0, 30, -95], [0, 4, -20], [0, 14, -75], [0, 5, -28]], text: `Rec. a–g (§5.3): bring the store to the car · QR offers at the pump · fuel-trust as the brand · a washroom standard · a published complaint clock · EV with lounges · on-the-spot oil change. ${CAP.team.group}, ${CAP.team.university}: ${CAP.team.members.join(', ')}. Supervisor ${CAP.team.supervisor}. Client ${CAP.team.client}.` },
+  { t: 'The commodity problem', w: 'golden', cam: CAMS.commodity, text: `Same fuel, same price: experience and brand decide. A customer spends about ${stat('dwell.seconds', ' seconds')} on a forecourt (§1.2). This flagship shows what PSO can do with them.` },
+  { t: 'What customers told us', w: 'golden', cam: CAMS.survey, card: 'satisfaction', text: `${stat('survey.N', '')} customers in Hyderabad. Satisfaction ${stat('satisfaction.mean', '')} of 5: ${stat('satisfaction.satisfiedPct')} satisfied, ${stat('satisfaction.neutralPct')} neutral (§4.4). The neutral group is the audience for every upgrade.` },
+  { t: 'Trust you can see', w: 'sunlight', cam: CAMS.trust, act: 'demoFuel', card: 'fuel-trust', text: `${stat('whyPSO.fuelQualityTrustPct')} choose PSO for fuel quality and trust, and trust builds brand reputation (β = ${stat('h1.beta', '')}, §4.13). Zero-check, a Quality-tested panel and a density check on request.` },
+  { t: 'Bring the store to the car', w: 'evening', cam: CAMS.window, act: 'demoWindow', card: 'car-window', text: `${stat('store.rarelyOrNeverPct')} rarely or never visit the store; ${stat('store.dontWantToLeaveVehiclePct')} of them don’t want to leave the car. Non-fuel retail is the strongest driver of satisfaction (β = ${stat('h6.beta', '')}). Order in the lane; the runner brings it to the window.` },
+  { t: 'A reason to choose PSO oil', w: 'morning', cam: CAMS.qr, card: 'qr-offer', text: `${stat('lubes.competitorLubePct')} buy another company’s oil. PSO oil use is ${stat('lubes.trustDrivenPsoLubePct')} among trust-driven customers vs ${stat('lubes.locationDrivenPsoLubePct')} among location-driven ones (not significant, p = .280). A QR bundle at the pump and an on-the-spot oil change (Rec. b, g).` },
+  { t: 'Clean, every time', w: 'noon', cam: CAMS.washroom, card: 'washroom', text: `Cleanliness and washrooms are the top improvement asked for: ${stat('improve.cleanlinessWashroomsPct')} (§4.12). A live cleaning log, QR feedback on every door and mystery audits (Rec. d).` },
+  { t: 'Heard within a published time', w: 'noon', cam: CAMS.complaints, card: 'complaints', text: `Complaint handling is the lowest-rated service item (SQ2 = ${stat('complaints.mean', '')}). An in-app ticket with a published 24-hour response clock (Rec. e).` },
+  { t: 'PSO Shaheen', w: 'golden', cam: CAMS.shaheen, card: 'shaheen', text: `${stat('survey.female')} of respondents are women. Shaheen is a women-staffed island with its own lane, a lounge and direct washroom access.` },
+  { t: 'Riders first', w: 'morning', cam: CAMS.riders, card: 'helmet', text: `${stat('survey.motorcycle')} of customers ride motorcycles. A dedicated island, free helmet visor care and essentials in the store.` },
+  { t: 'The EV future', w: 'evening', cam: CAMS.ev, card: 'ev', text: `EV awareness is the lowest-scored item (EV1 = ${stat('ev.mean', '')}). Drivers want an AC lounge with Wi-Fi (${stat('ev.acLoungeWifiPct')}) and coffee (${stat('ev.coffeeSnackPct')}) while they charge (Rec. f).` },
+  { t: 'Safe by design', w: 'night', cam: CAMS.safety, act: 'xrayOn', card: 'static', text: 'Static pads at every dispenser, hazardous-area zones kept free of ignition sources, an escape route to the assembly point, and a strict tanker decanting procedure. Press Z for the X-ray, Y for the drill.' },
+  { t: 'Water and sun', w: 'rainy', cam: CAMS.water, act: 'xrayOff', card: 'water', text: `Rainwater harvesting and a wash-water recycling loop; solar on the canopy and the carport (savings SIMULATED). PSO's own solar target is ${stat('company.solarMWtarget', ' MW')} (§1.6).` },
+  { t: 'A stop for the family', w: 'golden', cam: CAMS.family, card: 'park', text: `${stat('survey.age18to24')} of respondents are aged 18–24. PSO Bagh gives families and young people a reason to stay: a family garden with a pond, trees and gentle animals.` },
+  { t: 'Recommendations', w: 'night', cam: CAMS.recs, text: `Rec. a–g (§5.3): bring the store to the car · QR offers at the pump · fuel-trust as the brand · a washroom standard · a published complaint clock · EV with lounges · on-the-spot oil change. ${CAP.team.group}, ${CAP.team.university}: ${CAP.team.members.join(', ')}. Supervisor ${CAP.team.supervisor}. Client ${CAP.team.client}.` },
 ];
 
 export async function installExhibit(ctx) {
@@ -130,12 +155,12 @@ export async function installExhibit(ctx) {
     const g = new THREE.Group(); g.name = 'baselineSite'; g.visible = false; ctx.scene.add(g);
     const C = ZONES.canopy;
     const roofMat = std({ color: 0xdcdcd4, roughness: 0.7 }), fascia = std({ color: 0x2f7d3a, roughness: 0.6 }), col = std({ color: 0xc9c9c0, roughness: 0.8 });
-    const roof = new THREE.Mesh(new THREE.BoxGeometry(C.x1 - C.x0, 0.9, C.z1 - C.z0), roofMat); roof.position.set(0, 6.2, (C.z0 + C.z1) / 2); roof.castShadow = true; g.add(roof);
-    const f = new THREE.Mesh(new THREE.BoxGeometry(C.x1 - C.x0 + 0.1, 0.7, C.z1 - C.z0 + 0.1), fascia); f.position.set(0, 6.25, (C.z0 + C.z1) / 2); g.add(f);
-    for (const i of ISLANDS) for (const x of [-7.5, 7.5]) { const c = new THREE.Mesh(new THREE.BoxGeometry(0.5, 5.8, 0.5), col); c.position.set(x, 2.9, i.z); c.castShadow = true; g.add(c); }
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(C.x1 - C.x0, 0.9, C.z1 - C.z0), roofMat); roof.position.set((C.x0 + C.x1) / 2, 6.2, (C.z0 + C.z1) / 2); roof.castShadow = true; g.add(roof);
+    const f = new THREE.Mesh(new THREE.BoxGeometry(C.x1 - C.x0 + 0.1, 0.7, C.z1 - C.z0 + 0.1), fascia); f.position.set((C.x0 + C.x1) / 2, 6.25, (C.z0 + C.z1) / 2); g.add(f);
+    for (const i of ISLANDS) for (const x of [-(ISLAND_LEN / 2 + 0.5), ISLAND_LEN / 2 + 0.5]) { const c = new THREE.Mesh(new THREE.BoxGeometry(0.5, 5.8, 0.5), col); c.position.set(x, 2.9, i.z); c.castShadow = true; g.add(c); }
     const tubes = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.05, 0.12), new THREE.MeshBasicMaterial({ color: 0xf2f6ff }));
     const im = new THREE.InstancedMesh(tubes.geometry, tubes.material, 24); let k = 0; const m4 = new THREE.Matrix4();
-    for (const i of ISLANDS) for (const x of [-20, -10, 0, 10, 20, 26]) { if (k < 24) im.setMatrixAt(k++, m4.makeTranslation(x, 5.72, i.z + 3.7)); }
+    for (const i of ISLANDS) for (let n = 0; n < 6; n++) { const x = C.x0 + 3 + n * (C.x1 - C.x0 - 6) / 5; if (k < 24) im.setMatrixAt(k++, m4.makeTranslation(x, 5.72, i.z + 3.7)); }
     g.add(im);
     return g;
   }
@@ -250,14 +275,14 @@ export async function installExhibit(ctx) {
       if (tour.t > tour.dur) { if (tour.i < tour.chs.length - 1) go(tour.i + 1); else stopTour(); }
     } else if (attract) {
       attract.t += dt;
-      const ang = attract.t * 0.05, r = 70;
-      ctx.camera.position.set(Math.cos(ang) * r, 22 + Math.sin(attract.t * 0.03) * 6, -30 + Math.sin(ang) * r * 0.8);
-      ctx.camera.lookAt(0, 4, -24); ctx.focusPoint?.set(0, 0, -28);
+      const ang = attract.t * 0.05, A = ATTRACT;
+      ctx.camera.position.set(A.c[0] + Math.cos(ang) * A.r, A.y + Math.sin(attract.t * 0.03) * 5, A.c[1] + Math.sin(ang) * A.r * A.rz);
+      ctx.camera.lookAt(A.look[0], A.look[1], A.look[2]); ctx.focusPoint?.set(A.look[0], 0, A.look[2]);
       const seg = Math.floor(attract.t / 18);
       if (seg !== attract.i) { attract.i = seg; W()?.set(ATTRACT_W[seg % ATTRACT_W.length], { duration: 5 }); }
       const h = headlines(); const line = h[Math.floor(attract.t / 9) % h.length];
       if (veil.dataset.line !== line) { veil.dataset.line = line; veil.innerHTML = ''; veil.append(el('div', { style: 'font-size:clamp(20px,2.6vw,38px);font-weight:800' }, line), el('div', { style: 'margin-top:10px;font-size:clamp(14px,1.4vw,20px);opacity:.85' }, 'Press any key to explore · PSO Future Forecourt'), el('div', { style: 'margin-top:6px;font-size:12px;opacity:.7' }, DISCLAIMER)); }
-    } else if (ctx.started && !ctx.panels.isOpen() && performance.now() - lastInput > 90000) startAttract();
+    } else if (ctx.started && !ctx.panels.isOpen() && ctx.mode !== 'drone' && performance.now() - lastInput > 90000) startAttract();
   }, { order: 95 });
   return { cards: CARDS, startTour, stopTour, setBaseline, startAttract, stopAttract, get touring() { return !!tour; }, get attracting() { return !!attract; }, get baseline() { return baseline; } };
 }

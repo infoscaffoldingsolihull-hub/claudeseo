@@ -3,6 +3,10 @@
 // ctx.services.vehicles / ctx.services.drone and take over the camera.
 import * as THREE from 'three';
 import { createHumanoid } from '../people/humanoid.js';
+import { GATES, ZONES } from '../site/plan.js';
+
+/** Where a visitor starts on foot: on the frontage just east of the IN gate, facing the canopy (south-west). */
+export const SPAWN = { x: GATES.in.x1 + 2, z: ZONES.frontage.z0 + 2, yaw: Math.PI * 0.75 };
 
 export const VIEWS = ['pov', 'povBody', 'third', 'shoulder'];
 export const VIEW_NAMES = { pov: 'First person', povBody: 'First person + body', third: 'Third person', shoulder: 'Over the shoulder' };
@@ -10,7 +14,7 @@ export const VIEW_NAMES = { pov: 'First person', povBody: 'First person + body',
 export function installPlayer(ctx, input) {
   const { camera, scene } = ctx;
   const p = {
-    pos: new THREE.Vector3(72, 0, -48), yaw: Math.PI, pitch: -0.05, vy: 0, onGround: true, crouch: false, view: 'third',
+    pos: new THREE.Vector3(SPAWN.x, 0, SPAWN.z), yaw: SPAWN.yaw, spawn: SPAWN, pitch: -0.05, vy: 0, onGround: true, crouch: false, view: 'third',
     mode: 'foot', speed: 0, bobT: 0, armLen: 3.4, enabled: true,
     avatar: createHumanoid({ rng: ctx.rng('player'), outfit: { top: 0x2f6aa8, bottom: 0x2a2f38 }, kameez: false, cap: null }),
   };

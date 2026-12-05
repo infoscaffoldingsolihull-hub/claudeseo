@@ -219,13 +219,13 @@ export function installPhone(ctx, app) {
   }
   function drawMiniMap(cv, runner, target) {
     const g = cv.getContext('2d'); const W = cv.width, H = cv.height;
-    const x0 = -40, x1 = 40, z0 = -48, z1 = 22; const X = (x) => (x - x0) / (x1 - x0) * W, Z = (z) => (z - z0) / (z1 - z0) * H;
+    const x0 = ZONES.shopStop.x0 - 4, x1 = ZONES.washrooms.x1 + 8, z0 = ZONES.frontage.z0 - 2, z1 = ZONES.building.z1 + 3; const X = (x) => (x - x0) / (x1 - x0) * W, Z = (z) => (z - z0) / (z1 - z0) * H;
     g.fillStyle = '#16222f'; g.fillRect(0, 0, W, H);
     g.fillStyle = '#22303f'; g.fillRect(X(ZONES.canopy.x0), Z(ZONES.canopy.z0), X(ZONES.canopy.x1) - X(ZONES.canopy.x0), Z(ZONES.canopy.z1) - Z(ZONES.canopy.z0));
     g.fillStyle = '#3a4a5c'; for (const i of ISLANDS) g.fillRect(X(i.x0), Z(i.z) - 3, X(i.x1) - X(i.x0), 6);
     g.fillStyle = '#0E0E10'; g.fillRect(X(ZONES.vibe.x0), Z(ZONES.vibe.z0), X(ZONES.vibe.x1) - X(ZONES.vibe.x0), Z(ZONES.vibe.z1) - Z(ZONES.vibe.z0));
     g.fillStyle = '#00A651'; g.fillRect(X(ZONES.shopStop.x0), Z(ZONES.shopStop.z0), X(Math.min(x1, ZONES.shopStop.x1)) - X(ZONES.shopStop.x0), Z(ZONES.shopStop.z1) - Z(ZONES.shopStop.z0));
-    g.fillStyle = '#fff'; g.font = '700 18px Inter,Arial'; g.fillText('VIBE', X(0), Z(12));
+    g.fillStyle = '#fff'; g.font = '700 18px Inter,Arial'; g.fillText('VIBE', X((ZONES.vibe.x0 + ZONES.vibe.x1) / 2 - 2), Z((ZONES.vibe.z0 + ZONES.vibe.z1) / 2));
     if (target) { g.fillStyle = '#FFD520'; g.beginPath(); g.arc(X(target.x), Z(target.z), 9, 0, 7); g.fill(); g.fillText('your car', X(target.x) + 12, Z(target.z) + 6); }
     if (runner) { g.fillStyle = '#22E06B'; g.beginPath(); g.arc(X(runner.x), Z(runner.z), 8, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke(); g.fillStyle = '#fff'; g.fillText('runner', X(runner.x) + 11, Z(runner.z) - 8); }
     g.fillStyle = '#ffffff99'; g.font = '500 14px Inter,Arial'; g.fillText('Live tracking · SIMULATED', 8, H - 8);
@@ -466,7 +466,7 @@ export function installPhone(ctx, app) {
     const X = (x) => (x - SITE.x0) / (SITE.x1 - SITE.x0) * 560, Z = (z) => (z - SITE.z0) / (SITE.z1 - SITE.z0) * 430;
     g.fillStyle = '#1d2a20'; g.fillRect(0, 0, 560, 430);
     const R = (r, c, l) => { g.fillStyle = c; g.fillRect(X(r.x0), Z(r.z0), X(r.x1) - X(r.x0), Z(r.z1) - Z(r.z0)); if (l) { g.fillStyle = '#fff'; g.font = '600 13px Inter,Arial'; g.fillText(l, X(r.x0) + 3, Z(r.z0) + 14); } };
-    R({ x0: SITE.x0, x1: SITE.x1, z0: -55, z1: 0 }, '#2a3440'); R(ZONES.canopy, '#3a4a5e', 'Canopy'); R(ZONES.moto, '#4b3f6e', 'Moto'); R(ZONES.shaheen, '#7a2b4d', 'Shaheen'); R(ZONES.ev, '#1f5a4f', 'EV hub'); R(ZONES.shopStop, '#00A651', 'Shop Stop'); R(ZONES.vibe, '#0E0E10', 'VIBE'); R(ZONES.washrooms, '#2d5f8a', 'WC'); R(ZONES.autocare, '#a04a1c', 'AutoCare'); R(ZONES.autowash, '#2a6f9e', 'Wash'); R(ZONES.parking, '#333c47', 'Parking'); R(ZONES.park, '#2f6b33', 'PSO Bagh');
+    R({ x0: SITE.x0, x1: SITE.x1, z0: SITE.z0, z1: ZONES.tankerBay.z1 }, '#2a3440'); R(ZONES.canopy, '#3a4a5e', 'Canopy'); R(ZONES.moto, '#4b3f6e', 'Moto'); R(ZONES.shaheen, '#7a2b4d', 'Shaheen'); R(ZONES.ev, '#1f5a4f', 'EV hub'); R(ZONES.shopStop, '#00A651', 'Shop Stop'); R(ZONES.vibe, '#0E0E10', 'VIBE'); R(ZONES.washrooms, '#2d5f8a', 'WC'); R(ZONES.autocare, '#a04a1c', 'AutoCare'); R(ZONES.autowash, '#2a6f9e', 'Wash'); R(ZONES.parking, '#333c47', 'Parking'); R(ZONES.park, '#2f6b33', 'Family garden');
     const p = ctx.playerPos; g.fillStyle = '#FFD520'; g.beginPath(); g.arc(X(p.x), Z(p.z), 7, 0, 7); g.fill();
     body.append(head('Map', () => go(null)), el('div', { class: 'pad' }, cv, B('Open full map with fast travel (M)', () => { close(); ctx.act('map'); }, 'w')));
   }

@@ -146,7 +146,7 @@ function start(ctx, choice) {
   const W = ctx.services.weather;
   const preset = new URLSearchParams(location.search).get('weather') || 'golden';
   W?.set(preset, { duration: 6, instant: !!new URLSearchParams(location.search).get('weather') });
-  ctx.player.teleport(71, -47, Math.PI * 0.75);
+  { const s = ctx.player.spawn; ctx.player.teleport(s.x, s.z, s.yaw); } // just inside the IN gate (player.js SPAWN, from plan.js)
   ctx.bus.emit('game:start', { choice });
   if (choice === 'drive') ctx.act('startDrive');
   if (choice === 'exhibition') ctx.act('tour');

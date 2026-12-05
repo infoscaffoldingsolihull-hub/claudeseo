@@ -5,8 +5,8 @@ Files: `src/vehicles/index.js` (installer, cameras, controls, fuelling, gate eve
 (tests `test/vehicle.test.js`).
 
 ## Where the vehicles are
-- **Your car** (invented plate `Qxx-123` from `src/sim/plates.js`): parked at (60, −10) facing north in the east lane.
-- **Your motorcycle** (125 cc commuter, red): parked on its side-stand at (−52, −36), helmet resting on the seat.
+- **Your car** (invented plate `Qxx-123` from `src/sim/plates.js`): reversed into the east end of the first parking row (`ZONES.parking.x1 − 6`, `ZONES.parking.z0 + 2.6`), nose to the parking lane, facing north.
+- **Your motorcycle** (125 cc commuter, red): parked on its side-stand under the motorcycle canopy's north-east corner (`ZONES.moto.x1 − 1.2`, `ZONES.moto.z0 + 1.5`), clear of both moto lanes, helmet resting on the seat. Both spots are in `ctx.services.vehicles.spots`.
 - Title screen **Drive**: you start in the car on the road at `ROUTES.entry[0]` (95, −69.75) heading west, engine on — turn left at the IN gate.
 
 ## Controls (VEHICLE keys in `src/core/keymap.js`)

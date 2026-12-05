@@ -6,7 +6,8 @@
 // when their `vocal` field changes and when petted or fed; volume and pitch
 // follow size and mood. No animal sound is ever distressed: welfare first.
 import { RECIPES } from '../sim/soundrecipes.js';
-import { ZONES } from '../site/plan.js';
+import { ZONES, SITE, ROAD } from '../site/plan.js';
+import { ENCLOSURES, PICNIC } from '../world/park/layout.js';
 import { birdActivity, BIRD_GROUP, recipeForAnimal, sizeRate, moodGain } from './mixmath.js';
 import { getTrees } from './ambience.js';
 
@@ -24,14 +25,18 @@ export function createWildlife(ctx, E) {
 
   function perch(species, i, trees) {
     if (species === 'duck' || species === 'swan') { const a = rng() * Math.PI * 2; return { x: lake.cx + Math.cos(a) * lake.rx * 0.6, y: 0.3, z: lake.cz + Math.sin(a) * lake.rz * 0.6 }; }
-    if (species === 'kite') return { x: (rng() - 0.5) * 120, y: 45 + rng() * 25, z: (rng() - 0.5) * 100 };
-    if (species === 'pigeon') return { x: (rng() - 0.5) * 50, y: 7.8, z: -30 + (rng() - 0.5) * 24 }; // canopy roof edge
-    if (species === 'sparrow') return { x: -30 + rng() * 60, y: 6.5, z: 1 + rng() * 2 }; // building parapet
-    if (species === 'hoopoe' || species === 'peafowl') return { x: ZONES.park.x0 + 10 + rng() * (ZONES.park.x1 - ZONES.park.x0 - 20), y: 0.4, z: 45 + rng() * 15 };
-    if (species === 'crow') { const t = trees.filter((q) => q.z < -40); const q = t.length ? t[Math.floor(rng() * t.length)] : { x: (rng() - 0.5) * 150, z: -60 }; return { x: q.x, y: 7, z: q.z }; }
-    const parkTrees = trees.filter((q) => q.z > 20);
+    const S = SITE, P = ZONES.park, C = ZONES.canopy, B = ZONES.building, span = (a, b) => a + rng() * (b - a);
+    if (species === 'kite') return { x: span(S.x0, S.x1), y: 45 + rng() * 25, z: span(S.z0, S.z1) };
+    if (species === 'pigeon') { const e = rng() < 0.5 ? C.z0 : C.z1; return { x: span(C.x0 + 2, C.x1 - 2), y: C.roof + 0.2, z: e }; } // canopy roof edge
+    if (species === 'sparrow') return { x: span(B.x0 + 2, B.x1 - 2), y: B.h + 0.3, z: B.z0 + 0.4 }; // building parapet
+    // peafowl call from the aviary, the hoopoe forages on the picnic lawn (park layout data; plan-derived)
+    if (species === 'peafowl') { const A = ENCLOSURES.aviary; return { x: span(A.x0 + 1, A.x1 - 1), y: 0.6, z: span(A.z0 + 0.5, A.z1 - 0.5) }; }
+    if (species === 'hoopoe') return { x: span(PICNIC.x0 + 1, PICNIC.x1 - 1), y: 0.3, z: span(PICNIC.z0 + 0.5, PICNIC.z1 - 0.5) };
+    const roadZ = (ROAD.footSouth.z0 + ROAD.footSouth.z1) / 2;
+    if (species === 'crow') { const t = trees.filter((q) => q.z < ZONES.frontage.z1); const q = t.length ? t[Math.floor(rng() * t.length)] : { x: span(S.x0, S.x1), z: roadZ }; return { x: q.x, y: 7, z: q.z }; }
+    const parkTrees = trees.filter((q) => q.z > ZONES.parkWall.z - 2);
     const pool = parkTrees.length > 4 ? parkTrees : trees;
-    const q = pool.length ? pool[Math.floor(((i * 0.618 + rng()) % 1) * pool.length)] : { x: (rng() - 0.5) * 120, z: 50 };
+    const q = pool.length ? pool[Math.floor(((i * 0.618 + rng()) % 1) * pool.length)] : { x: span(P.x0, P.x1), z: (P.z0 + P.z1) / 2 };
     return { x: q.x + (rng() - 0.5) * 2, y: 6 + rng() * 4, z: q.z + (rng() - 0.5) * 2 };
   }
   function build() {

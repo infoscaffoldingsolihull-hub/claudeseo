@@ -13,6 +13,8 @@ import { drawQR, encodeQR } from './qr.js';
 import FACTS from '../data/facts.json';
 import PRICES from '../data/prices.json';
 
+/** Positive modulo (screen clocks can start below zero or be fractional). */
+const pmod = (a, n) => { const r = (Number.isFinite(a) ? a : 0) % n; return r < 0 ? r + n : r; };
 const SINDHI_NAME = 'پي ايس او حيدرآباد فليگ شپ';
 
 export function installNetwork(ctx, app) {
@@ -149,7 +151,7 @@ export function installNetwork(ctx, app) {
     });
   }
   function drawGateIdle(g, w, h, t, which) {
-    const cyc = Math.floor(t / 10) % 3; const pt = t % 10;
+    const cyc = pmod(Math.floor(t / 10), 3); const pt = pmod(t, 10);
     if (cyc === 2) { slideWeather(g, w, h - 46, t, pt, info); return; }
     g.fillStyle = '#071226'; g.fillRect(0, 0, w, h);
     header(g, w, which, t);
@@ -162,7 +164,7 @@ export function installNetwork(ctx, app) {
         text(g, 'Order from your car: in-lane kiosk or the PSO app.', 30, 270, 26, { color: '#cfe1f4', weight: 500, maxW: w - 60 });
         laneStrip(g, w, 318, t, rec);
       } else {
-        const it = FACTS.updates[Math.floor(t / 10 / 3) % FACTS.updates.length];
+        const it = FACTS.updates[pmod(Math.floor(t / 10 / 3), FACTS.updates.length)];
         text(g, 'PSO Updates', 30, 140, 26, { color: C.yellow });
         wrap(g, it.en, 30, 170, w - 60, 46, { weight: 800, maxLines: 2 });
         ur(g, it.ur, w - 30, 300, 32, { align: 'right', color: '#d8ffe9', maxW: w - 60 });
@@ -170,7 +172,7 @@ export function installNetwork(ctx, app) {
       }
     } else {
       text(g, 'Shukriya! Drive safe.', 30, 150, 58, { weight: 900, maxW: w - 60 }); ur(g, 'شکریہ! محفوظ سفر کریں', w - 30, 152, 40, { align: 'right', color: '#d8ffe9', maxW: 380 });
-      const nt = FACTS.notices[Math.floor(t / 10) % FACTS.notices.length];
+      const nt = FACTS.notices[pmod(Math.floor(t / 10), FACTS.notices.length)];
       text(g, cyc === 0 ? 'Give way to traffic on Autobahn Road · seat belt on' : nt.en, 30, 226, 30, { color: C.yellow, maxW: w - 60 });
       text(g, 'Rate today’s visit in the PSO app — every rating is read.', 30, 276, 24, { color: '#cfe1f4', weight: 500, maxW: w - 60 });
       const fc = info.forecast()[2]; text(g, `Next hours: ${fc.summary.toLowerCase()}, ${fc.temp}°C (in-game forecast)`, 30, 330, 22, { color: '#9fb0c4', weight: 500, maxW: w - 60 });

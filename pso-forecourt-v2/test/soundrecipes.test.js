@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { RECIPES, renderRecipe, spectralCheck, envelopeRate, impulseResponse, REVERB_ZONES, INSTRUMENTS, renderNote, peakOf, powerSpectrum } from '../src/sim/soundrecipes.js';
-import { dopplerFactor, occlusion, reverbZone, surfaceAt, dolbearChirpsPerMin, birdActivity, recipeForAnimal, inverseGain, underRoof, sizeRate } from '../src/audio/mixmath.js';
+import { dopplerFactor, occlusion, reverbZone, surfaceAt, dolbearChirpsPerMin, birdActivity, recipeForAnimal, inverseGain, underRoof, sizeRate, roadDistance, trafficDensity, roadLayers, passInterval, canopyHumGain, rectDistance } from '../src/audio/mixmath.js';
+import { ZONES, ROAD, GATES, SITE } from '../src/site/plan.js';
 
 const checked = Object.keys(RECIPES).filter((n) => RECIPES[n].band);
 
@@ -91,24 +92,69 @@ test('occlusion: inside/outside muffles, same space does not', () => {
   assert.equal(occlusion({ x: 0, z: -30 }, { x: 40, z: 50 }).occluded, false); // both outdoors
 });
 
+const mid = (r) => [(r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2];
 test('reverb zones and surfaces from plan zones', () => {
-  assert.equal(reverbZone(0, -30), 'canopy');
-  assert.equal(reverbZone(0, -30, 20), 'open'); // drone above the canopy
-  assert.equal(reverbZone(5, 10), 'cafe');
-  assert.equal(reverbZone(-20, 10), 'store');
-  assert.equal(reverbZone(25, 5), 'washroom');
-  assert.equal(reverbZone(-76, -25), 'tunnel');
-  assert.equal(reverbZone(0, 55), 'open');
-  assert.equal(surfaceAt(5, 10), 'wood');
-  assert.equal(surfaceAt(25, 5), 'tile');
-  assert.equal(surfaceAt(25, 16), 'carpet');
-  assert.equal(surfaceAt(0, -30), 'pavers');
-  assert.equal(surfaceAt(0, -30, 1), 'wet');
-  assert.equal(surfaceAt(0, -74), 'asphalt');
-  assert.equal(surfaceAt(-50, 50), 'grass');
-  assert.equal(surfaceAt(-50, 50, 1), 'grass');
-  assert.equal(surfaceAt(18, 52 + 9), 'wood'); // lakeside deck
-  assert.ok(underRoof(0, -30) && !underRoof(0, 55));
+  const [cx, cz] = mid(ZONES.canopy);
+  assert.equal(reverbZone(cx, cz), 'canopy');
+  assert.equal(reverbZone(cx, cz, ZONES.canopy.roof + 12), 'open'); // drone above the canopy
+  assert.equal(reverbZone(...mid(ZONES.vibe)), 'cafe');
+  assert.equal(reverbZone(...mid(ZONES.shopStop)), 'store');
+  assert.equal(reverbZone(...mid(ZONES.washrooms)), 'washroom');
+  assert.equal(reverbZone(...mid(ZONES.musalla)), 'quiet');
+  assert.equal(reverbZone(...mid(ZONES.evLounge)), 'lounge');
+  assert.equal(reverbZone(...mid(ZONES.autowash)), 'tunnel');
+  assert.equal(reverbZone(...mid(ZONES.moto)), 'canopy');
+  assert.equal(reverbZone(...mid(ZONES.park)), 'open');
+  assert.equal(surfaceAt(...mid(ZONES.vibe)), 'wood');
+  assert.equal(surfaceAt(...mid(ZONES.washrooms)), 'tile');
+  assert.equal(surfaceAt(...mid(ZONES.musalla)), 'carpet');
+  assert.equal(surfaceAt(cx, cz), 'pavers');
+  assert.equal(surfaceAt(cx, cz, 1), 'wet');
+  assert.equal(surfaceAt(0, (ROAD.south.z0 + ROAD.south.z1) / 2), 'asphalt');
+  assert.equal(surfaceAt(0, (ROAD.footSouth.z0 + ROAD.footSouth.z1) / 2), 'pavers'); // roadside footpath
+  assert.equal(surfaceAt(GATES.in.x, ZONES.frontage.z0 + 1), 'pavers');
+  const grassX = ZONES.park.x0 + 3, grassZ = (ZONES.park.z0 + ZONES.park.z1) / 2;
+  assert.equal(surfaceAt(grassX, grassZ), 'grass');
+  assert.equal(surfaceAt(grassX, grassZ, 1), 'grass');
+  assert.equal(surfaceAt(ZONES.lake.cx, ZONES.lake.cz + ZONES.lake.rz + 1.5), 'wood'); // pond-side deck
+  assert.ok(underRoof(cx, cz) && !underRoof(...mid(ZONES.park)));
+  // every zone named in the plan lies inside the 20-kanal plot
+  for (const k of ['canopy', 'moto', 'shaheen', 'ev', 'building', 'autocare', 'autowash', 'parking', 'park']) { const r = ZONES[k]; assert.ok(r.x0 >= SITE.x0 && r.x1 <= SITE.x1 && r.z0 >= SITE.z0 && r.z1 <= SITE.z1, k); }
+});
+
+test('road bed follows proximity to the road, the traffic density and indoors', () => {
+  const onRoad = roadDistance(0, ROAD.south.lanes[0]), canopy = roadDistance(...mid(ZONES.canopy)), garden = roadDistance(...mid(ZONES.park));
+  assert.equal(onRoad, 0); assert.ok(canopy > 0 && garden > canopy);
+  const at = (d, dens, o) => roadLayers(d, dens, o);
+  assert.ok(at(canopy, 0.8).near > at(garden, 0.8).near, 'near layer falls with distance');
+  assert.ok(at(canopy, 0.8).far > at(garden, 0.8).far, 'far layer falls with distance');
+  assert.ok(at(canopy, 0.9).near > at(canopy, 0.2).near && at(canopy, 0.9).far > at(canopy, 0.2).far, 'denser traffic is louder');
+  assert.ok(at(garden, 0.8).city > 0.1, 'the distant city never disappears');
+  const ins = at(canopy, 0.8, { inside: true }), out = at(canopy, 0.8);
+  assert.ok(ins.near < out.near * 0.3 && ins.far < out.far * 0.5 && ins.city < out.city, 'indoors ducks the road');
+  const calm = at(canopy, 0.8, { calm: true }); assert.ok(calm.near < out.near && calm.far < out.far);
+  assert.ok(at(canopy, 0.8, { height: 40 }).far > out.far, 'the drone hears more road');
+  // rush hours are busier than the small hours; live counts are blended in
+  assert.ok(trafficDensity(9) > 0.9 && trafficDensity(18.5) > 0.9 && trafficDensity(3) < 0.2 && trafficDensity(13.5) > trafficDensity(3));
+  assert.ok(trafficDensity(3, 1) > trafficDensity(3) && trafficDensity(9, 0) < trafficDensity(9));
+  assert.ok(passInterval(0.9, 10) < passInterval(0.2, 10) && passInterval(0.9, 10) < passInterval(0.9, 100) && passInterval(0.9, 200) === Infinity);
+  assert.ok(passInterval(0.9, 10, true) > passInterval(0.9, 10), 'calm mode thins the passes');
+  // canopy hum: night only, near the canopy only
+  assert.equal(canopyHumGain(0, 0), 0); assert.ok(canopyHumGain(1, 0) > 0.3 && canopyHumGain(1, 30) === 0);
+  assert.equal(rectDistance(ZONES.canopy, ...mid(ZONES.canopy)), 0);
+});
+
+test('rickshaw and motorcycle passes carry a Doppler pitch drop', () => {
+  for (const [n, f0] of [['passRickshaw', 62], ['passMoto', 36]]) {
+    const { sr, data } = renderRecipe(n, 0), q = Math.floor(data.length / 4);
+    // dominant pitch (3rd–6th harmonic region) in the approach and recede quarters
+    const pk = (seg) => { const P = powerSpectrum(seg, 16384), bin = sr / 16384; let b = 0, bk = 0; for (let k = Math.floor(f0 * 2.5 / bin); k < f0 * 6.5 / bin; k++) if (P[k] > b) { b = P[k]; bk = k; } return bk * bin; };
+    const a = pk(data.subarray(0, q * 1.6)), r = pk(data.subarray(data.length - q * 1.6));
+    assert.ok(a > r * 1.04 && a < r * 1.25, `${n}: approach ${a.toFixed(1)} Hz vs recede ${r.toFixed(1)} Hz`);
+    // loudest at closest approach (middle)
+    const rms = (x) => Math.sqrt(x.reduce((m, v) => m + v * v, 0) / x.length);
+    assert.ok(rms(data.subarray(q * 1.5, q * 2.5)) > 2 * rms(data.subarray(0, q / 2)), `${n}: swells at closest approach`);
+  }
 });
 
 test("Dolbear's law (approximate) and distance gain", () => {

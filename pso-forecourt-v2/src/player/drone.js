@@ -9,7 +9,7 @@
 import * as THREE from 'three';
 import { Lensflare, LensflareElement } from 'three/examples/jsm/objects/Lensflare.js';
 import { createDrone, stepDrone, cycleMode, setHome, startRTH, cancelRTH, takeOff, timeLeft, MODES, LIMITS, makeSpline } from '../sim/drone.js';
-import { ZONES } from '../site/plan.js';
+import { ZONES, PYLON, SITE } from '../site/plan.js';
 import { std } from '../engine/materials.js';
 import { droneTour, droneTourCaptions, DEFAULT_WAYPOINTS, ORBITS } from '../vehicles/droneTour.js';
 
@@ -107,7 +107,7 @@ export async function installDrone(ctx, vehicles) {
   const d = createDrone({});
   const input = ctx.input;
   let active = false, out = false, view = 'fpv', prevMode = 'foot', zoom = 1, ev = 0, gimbalPitch = -0.25, gimbalYawOff = 0;
-  let landingWait = null, autoClimb = 0;
+  let landingWait = null, autoClimb = 0, tourClock = null, landT = 0;
   let autopilot = null, tourRun = null, recording = null, recStart = 0, waypoints = [], spin = 0, lastHint = '';
   const baseFov = 76;
   const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), look = new THREE.Vector3();
@@ -118,7 +118,7 @@ export async function installDrone(ctx, vehicles) {
   const ROOFS = [
     { ...ZONES.canopy, h: ZONES.canopy.roof }, { ...ZONES.building, h: ZONES.building.h }, { ...ZONES.moto, h: ZONES.moto.soffit + 1.2 },
     { ...ZONES.shaheenCanopy, h: ZONES.shaheenCanopy.soffit + 1.2 }, { ...ZONES.autocare, h: 7 }, { ...ZONES.autowash, h: 7 },
-    { ...ZONES.shaheenLounge, h: 4.5 }, { ...ZONES.evLounge, h: 4.5 }, { x0: 76, x1: 84, z0: -64, z1: -56, h: 15 },
+    { ...ZONES.shaheenLounge, h: 4.5 }, { ...ZONES.evLounge, h: 4.5 }, { x0: PYLON.x - 3, x1: PYLON.x + 3, z0: PYLON.z - 3, z1: PYLON.z + 3, h: PYLON.h + 2 },
   ];
   const roofAt = (x, z) => { let h = -Infinity; for (const r of ROOFS) if (x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1 && r.h > h) h = r.h; return h; };
   const padNear = (x, z) => Math.hypot(x - ZONES.roofPad.x, z - ZONES.roofPad.z) < 2.5;
@@ -345,7 +345,7 @@ export async function installDrone(ctx, vehicles) {
     const sp = makeSpline(pts, { closed: loop });
     const lookSp = looks ? makeSpline(looks, { closed: loop }) : null;
     const capAt = captions.map((c) => ({ s: sp.sAtPoint(c.index), text: c.text, area: c.area, done: false }));
-    let s = 0;
+    let s = 0, stuck = 0;
     // start from the closest point on the path
     if (loop) { let best = Infinity; for (let x = 0; x < sp.length; x += 2) { const p = sp.at(x); const dd = Math.hypot(p.x - d.pos.x, p.y - d.pos.y, p.z - d.pos.z); if (dd < best) { best = dd; s = x; } } }
     return {
@@ -353,14 +353,15 @@ export async function installDrone(ctx, vehicles) {
       step(dt) {
         const p = sp.at(s);
         const lag = Math.hypot(p.x - d.pos.x, p.y - d.pos.y, p.z - d.pos.z);
-        if (lag < 7) s += speed * dt * Math.max(0.2, 1 - lag / 9);
+        // the target waits for the drone; if the drone cannot close in (a roof floor, wind), keep creeping on so the route always ends
+        if (lag < 7) { s += speed * dt * Math.max(0.2, 1 - lag / 9); stuck = 0; } else if ((stuck += dt) > 3) s += speed * dt * 0.25;
         if (loop && s > sp.length) { s -= sp.length; for (const c of capAt) c.done = false; }
         for (const c of capAt) if (!c.done && s >= c.s) { c.done = true; this.caption = c.text; this.capT = 7; onCaption?.(c); ctx.caption(c.text, 'Drone tour'); }
         if (this.capT > 0 && (this.capT -= dt) <= 0) this.caption = null;
         const tp = sp.at(Math.min(loop ? s + 3 : sp.length, s + 3));
         if (lookSp) { const k = Math.min(1, s / sp.length); const lp = lookSp.at(k * lookSp.length); look.set(lp.x, lp.y, lp.z); }
         else { const ahead = sp.at(loop ? (s + 12) % sp.length : Math.min(sp.length, s + 12)); look.set(ahead.x, ahead.y - 6, ahead.z); }
-        if (!loop && s >= sp.length - 0.5 && lag < 2.5) { this.finished = true; }
+        if (!loop && s >= sp.length - 0.5 && (lag < 2.5 || stuck > 6)) { this.finished = true; }
         return { target: { x: tp.x, y: tp.y, z: tp.z, speed: speed * 1.25 }, look };
       },
       land,
@@ -416,7 +417,7 @@ export async function installDrone(ctx, vehicles) {
     const P = ctx.services.people, T = ctx.services.traffic;
     for (const j of (P?.journeys?.() ?? P?.journeys ?? [])) add(j.vehicle || j, j.plate || j.vehicle?.plate);
     for (const v of (T?.siteVehicles?.() ?? T?.vehicles ?? [])) add(v, v.plate?.text || v.plate);
-    const inSite = cands.filter((c) => c.p.x > -85 && c.p.x < 85 && c.p.z > -66 && c.p.z < 40);
+    const inSite = cands.filter((c) => c.p.x > SITE.x0 && c.p.x < SITE.x1 && c.p.z > SITE.z0 - 2 && c.p.z < ZONES.parkWall.z);
     const pool = inSite.length ? inSite : cands;
     pool.sort((a, b) => Math.hypot(a.p.x - d.pos.x, a.p.z - d.pos.z) - Math.hypot(b.p.x - d.pos.x, b.p.z - d.pos.z));
     return pool[0] || null;
@@ -431,8 +432,11 @@ export async function installDrone(ctx, vehicles) {
       if (!startAutopilot('tour', { points, onCaption, captions, speed })) { resolve({ completed: false }); return; }
       apIndex = 0;
       autopilot.resolve = resolve; autopilot.lockSticks = lockSticks;
+      // hard bound: the whole flight (route + landing) resolves within ~3x its nominal time
+      const len = makeSpline(points || droneTour.map((t) => t.p)).length;
+      tourClock = { t: 0, limit: 90 + 3 * len / (speed || 7.5), resolve };
       autopilot.onFinish = () => { setHome(d, ZONES.roofPad.x, ZONES.roofPad.y, ZONES.roofPad.z); if (!points) d.phase = 'landing'; else startRTH(d, 'user'); };
-    }).finally(() => { tourRun = null; if (!keepActive) exit(); });
+    }).finally(() => { tourRun = null; tourClock = null; if (!keepActive) exit(); });
     return tourRun;
   }
 
@@ -475,7 +479,18 @@ export async function installDrone(ctx, vehicles) {
     }
     gimbalPitch = Math.max(-Math.PI / 2, Math.min(20 / DEG, gimbalPitch));
     const wasPhase = d.phase;
-    stepDrone(d, inp, dt, env);
+    // sub-step the flight model so time-scaled runs (exhibition demos, probes) fly at the scaled speed
+    const nSub = Math.min(8, Math.max(1, Math.ceil(dt / 0.1 - 1e-6)));
+    for (let k = 0; k < nSub; k++) { if (k && d.phase === 'landed') break; stepDrone(d, inp, dt / nSub, env); }
+    // watchdogs: a landing that cannot complete settles after 40 s; a tour past its time bound resolves and flies home
+    if (d.phase === 'landing') { if ((landT += dt) > 40) { d.pos.y = env.groundAt(d.pos.x, d.pos.z); d.vel.x = d.vel.y = d.vel.z = 0; d.phase = 'landed'; d.rthReason = null; } } else landT = 0;
+    if (tourClock && (tourClock.t += dt) > tourClock.limit) {
+      const tc = tourClock; tourClock = null;
+      if (autopilot) { autopilot.resolve = null; autopilot = null; }
+      landingWait = null; setHome(d, ZONES.roofPad.x, ZONES.roofPad.y, ZONES.roofPad.z);
+      if (d.phase !== 'landed') startRTH(d, 'user');
+      tc.resolve({ completed: false, timedOut: true });
+    }
     if (wasPhase !== 'landed' && d.phase === 'landed') {
       ctx.bus.emit('drone:state', { active, landed: true, pos: pos.clone() });
       if (landingWait) { const r = landingWait; landingWait = null; r({ completed: true }); document.body.classList.toggle('letterbox', d.mode === 'cine' && active); }

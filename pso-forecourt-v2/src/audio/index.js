@@ -11,7 +11,7 @@ import { createMusic } from './musicplayer.js';
 import { installSoundTest } from './soundtest.js';
 import { RECIPES } from '../sim/soundrecipes.js';
 
-const PREWARM = ['windWhoosh', 'windRumble', 'nozzleClick', 'shutoffClick', 'kioskBeep', 'stepPavers', 'stepAsphalt', 'stepGrass', 'stepTile', 'trafficBed', 'cityMurmur', 'lakeLap', 'waterfall', 'koel', 'cuckoo', 'bulbul', 'sparrow', 'pumpHum', 'cricket', 'cicadas', 'rainGround', 'rainCanopy'];
+const PREWARM = ['windWhoosh', 'windRumble', 'nozzleClick', 'shutoffClick', 'kioskBeep', 'stepPavers', 'stepAsphalt', 'stepGrass', 'stepTile', 'trafficNear', 'trafficFar', 'cityDistant', 'cityMurmur', 'lakeLap', 'waterfall', 'koel', 'cuckoo', 'bulbul', 'sparrow', 'pumpHum', 'cricket', 'cicadas', 'rainGround', 'rainCanopy'];
 
 export async function installAudio(ctx) {
   const E = createEngine(ctx);

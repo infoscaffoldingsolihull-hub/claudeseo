@@ -55,13 +55,61 @@ export function surfaceAt(x, z, wet = 0) {
   if (inRect(ZONES.park, x, z) && lx * lx + lz * lz < 1) return 'wood'; // lakeside deck
   let s = null;
   if (z < ROAD.footSouth.z0 + 0.0001 && z > ROAD.north.z0) s = 'asphalt';
-  else if (z <= -55 && z >= -68.0001) s = 'pavers'; // frontage footpath + gates
+  else if (z <= ZONES.frontage.z1 && z >= ROAD.footSouth.z0 - 0.0001) s = 'pavers'; // frontage lane, gates and the roadside footpath
   else if (pavedRects().some((r) => inRect(r, x, z))) s = 'pavers';
   else if (inRect(ZONES.park, x, z) && Math.abs(x - ZONES.parkWall.gateX) < 2) s = 'gravel';
   else s = 'grass';
   if (wet > 0.35 && s !== 'grass') return 'wet';
   return s;
 }
+/** Distance (m) from a point to the nearest edge of the main road's carriageways (0 when on the road). */
+export function roadDistance(x, z) {
+  const z0 = ROAD.north.z0, z1 = ROAD.south.z1;
+  return z < z0 ? z0 - z : z > z1 ? z - z1 : 0;
+}
+/**
+ * Traffic density 0..1 on the Hyderabad road by hour: a morning peak (~9:00), a long evening
+ * peak (~18:30), a softer midday plateau and quiet small hours. `live` (0..1, from the traffic
+ * service's vehicle count) is blended in when known so the bed follows what you can see.
+ */
+export function trafficDensity(hour, live = null) {
+  const h = ((hour % 24) + 24) % 24, g = (c, w) => Math.exp(-Math.pow((h - c) / w, 2));
+  let d = 0.12 + 0.88 * Math.max(g(9, 1.6), g(18.5, 2.2), 0.7 * g(13.5, 3.2), 0.45 * g(22, 1.5));
+  if (h < 5) d = Math.min(d, 0.12 + 0.05 * h / 5);
+  if (Number.isFinite(live)) d = 0.5 * d + 0.5 * Math.max(0, Math.min(1, live));
+  return Math.max(0, Math.min(1, d));
+}
+/**
+ * Gains of the layered road bed for a listener `d` metres from the carriageway.
+ *  near: tyre hiss and pass swells (played positionally at the kerb lane, so distance also rolls it off);
+ *  far:  the continuous low rumble, falling with distance more slowly; rises with height (a drone hears more road);
+ *  city: the distant Hyderabad bed, always present, a little louder by day.
+ * Indoors every layer is ducked (the engine also low-passes it); calm mode trims all three.
+ */
+export function roadLayers(d, density, { inside = false, calm = false, height = 0, hour = 12 } = {}) {
+  const k = calm ? 0.7 : 1, dn = Math.max(0, Math.min(1, density));
+  const lift = 1 + Math.min(1, Math.max(0, height - 2) / 40) * 0.6;
+  let near = dn * 0.9 * Math.pow(Math.max(0, 1 - d / 160), 1.3);
+  let far = dn * 0.6 * lift / (1 + d / 70);
+  const h = ((hour % 24) + 24) % 24, day = h > 6 && h < 23 ? 1 : 0.6;
+  let city = (0.16 + 0.12 * dn) * day;
+  if (inside) { near *= 0.2; far *= 0.35; city *= 0.4; }
+  return { near: near * k, far: far * k, city: city * k };
+}
+/** Mean seconds between audible rickshaw / motorcycle passes at a traffic density (none beyond ~140 m). */
+export function passInterval(density, d, calm = false) {
+  if (d > 140) return Infinity;
+  const dn = Math.max(0.05, Math.min(1, density));
+  return (5 + 16 * (1 - dn)) * (calm ? 1.8 : 1) * (1 + d / 90);
+}
+/** Night factor for the canopy's LED-driver hum (0 by day, 1 deep at night), heard only near the canopy. */
+export function canopyHumGain(night, distToCanopy, calm = false) {
+  const n = Math.max(0, Math.min(1, night));
+  return n * 0.5 * Math.max(0, 1 - distToCanopy / 25) * (calm ? 0.6 : 1);
+}
+/** Distance from a point to a rectangle (0 inside). */
+export function rectDistance(r, x, z) { return Math.hypot(Math.max(r.x0 - x, 0, x - r.x1), Math.max(r.z0 - z, 0, z - r.z1)); }
+
 /**
  * Dolbear's law (1897), Celsius form for the snowy tree cricket, used here as an
  * APPROXIMATE rule for generic field crickets: chirps per minute N = 7·T − 30.

@@ -29,3 +29,5 @@ Schedules: day = 11 items; night = 7 calmer items, plus a dim veil.
 ## Data
 `src/data/prices.json` — indicative values set 2026-12-04, **not verified against the live OGRA notification** (no verified source was available to the build); the label says so. `src/sim/fuel.js` (forecourt) also reads this file, so the pylon, dispensers and receipts agree.
 `src/data/facts.json` — 7 attributed updates (outlets 3,663; Raast QR 102; 9 EV stations; Dual Interface cards; 18 Shop Stops remodelled; PKR 13 bn capex; ~1.5 MW solar) + 8 station notices. No invented news.
+
+Positions (round 2): every screen, kiosk, QR panel and insight marker is placed from `src/site/plan.js` (`CANOPY_SCREENS`, `SCREEN_WALL`, `IN_LANE_KIOSKS`, `FREE_KIOSKS`, `DRIVE_THRU`, `QR_PANELS`, `GATES`); there are no absolute coordinates in `src/digital/`.

@@ -4,7 +4,7 @@ import { el } from './hud.js';
 import { TIERS, TIER_ORDER } from '../engine/quality.js';
 import { FOOT, VEHICLE, LABELS, keyName } from '../core/keymap.js';
 import { DISCLAIMER } from './title.js';
-import { ZONES, SITE, ISLANDS, GATES, inRect } from '../site/plan.js';
+import { ZONES, SITE, PLOT, ROAD, ISLANDS, GATES, PYLON, MOTO_ISLAND, SHAHEEN_ISLAND, inRect } from '../site/plan.js';
 import { diag } from '../core/guard.js';
 import { DEFAULTS } from '../core/settings.js';
 
@@ -139,32 +139,59 @@ export function installPanels(ctx) {
   on('help', () => panels.toggle('help'));
 
   // ---------------- map with fast travel
+  // places and the map are derived from src/site/plan.js (the 20-kanal, 116 x 88 m plot)
+  const cx = (r) => (r.x0 + r.x1) / 2, cz = (r) => (r.z0 + r.z1) / 2;
   const PLACES = [
-    ['Entry gantry (IN)', 72, -52, Math.PI], ['Main canopy', 20, -30, Math.PI / 2], ['Motorcycle island & helmet care', -36, -27, Math.PI / 2], ['PSO Shaheen', 50, -20, 0],
-    ['EV hub', 58, -2, Math.PI / 2], ['Shop Stop', -20, -3, 0], ['VIBE Café', 6, -3, 0], ['Washrooms & musalla', 25, -3, 0], ['AutoCare', -50, -10, 0], ['AutoWash & rainwater corner', -62, -20, Math.PI / 2],
-    ['Tanker bay', -12, -16, 0], ['Parking', 0, 30, Math.PI], ['PSO Bagh park', 0, 44, Math.PI], ['Exit gantry (OUT)', -60, -50, 0],
+    ['Entry gantry (IN)', GATES.in.x, ZONES.frontage.z0 + 2, Math.PI], ['Main canopy', ZONES.canopy.x1 + 1, cz(ZONES.canopy), Math.PI / 2],
+    ['Motorcycle island & helmet care', ZONES.moto.x1 + 1, MOTO_ISLAND.z + 3, Math.PI / 2], ['PSO Shaheen', ZONES.shaheenLounge.x0 - 2, cz(ZONES.shaheenLounge), 0],
+    ['EV hub', ZONES.evLounge.x0 - 2, cz(ZONES.evLounge), -Math.PI / 2], ['Shop Stop', cx(ZONES.shopStop), ZONES.shopStop.z0 - 2.5, Math.PI],
+    ['VIBE Café', cx(ZONES.vibe), ZONES.vibe.z0 - 2.5, Math.PI], ['Washrooms & musalla', cx(ZONES.washrooms), ZONES.washrooms.z0 - 2.5, Math.PI],
+    ['AutoCare', cx(ZONES.autocare), ZONES.autocare.z0 - 2.5, Math.PI], ['AutoWash & rainwater corner', ZONES.rainwater.x1 + 1.5, cz(ZONES.rainwater), Math.PI / 2],
+    ['Tanker bay', cx(ZONES.tankerBay), ZONES.tankerBay.z0 - 2, Math.PI], ['Parking', ZONES.parkWall.gateX, ZONES.parking.z1 - 1, Math.PI],
+    ['PSO Bagh family garden', ZONES.parkWall.gateX, ZONES.park.z0 + 2, Math.PI], ['Exit gantry (OUT)', GATES.out.x, ZONES.frontage.z0 + 2, 0],
   ];
   ctx.places = PLACES;
+  // view: the whole plot plus the road and its far footpath, at one uniform scale
+  const MH = 430, VX0 = SITE.x0 - 4, VX1 = SITE.x1 + 4, VZ0 = ROAD.north.z0 - 1.5, VZ1 = SITE.z1 + 7;
+  const MS = MH / (VZ1 - VZ0), MW = Math.round((VX1 - VX0) * MS), OX = 0, OZ = 0;
+  const mapX = (x) => OX + (x - VX0) * MS, mapZ = (z) => OZ + (z - VZ0) * MS;
+  const unmap = (px, pz) => [(px - OX) / MS + VX0, (pz - OZ) / MS + VZ0];
   panels.register('map', {
     title: 'Site map — click a place to travel there', render(b) {
-      const c = el('canvas', { width: 680, height: 520, style: 'width:100%;max-width:680px;border-radius:12px;background:#0b1220;cursor:pointer' });
+      const c = el('canvas', { width: MW, height: MH, style: `display:block;width:auto;height:auto;max-width:100%;max-height:min(${MH}px,58vh);border-radius:12px;background:#0b1220;cursor:pointer` });
       b.append(c);
-      const g = c.getContext('2d'); const sx = 680 / 180, sz = 520 / 140; const X = (x) => (x + 90) * sx, Z = (z) => (z + 70) * sz;
-      const R = (r, f, label) => { g.fillStyle = f; g.fillRect(X(r.x0), Z(r.z0), (r.x1 - r.x0) * sx, (r.z1 - r.z0) * sz); if (label) { g.fillStyle = '#fff'; g.font = '11px Inter'; g.fillText(label, X(r.x0) + 3, Z(r.z0) + 12); } };
-      g.fillStyle = '#2a2d33'; g.fillRect(0, 0, 680, Z(-65));
-      R({ x0: -85, x1: 85, z0: -65, z1: 65 }, '#1a2433');
-      R(ZONES.park, '#1d4d2b', 'PSO Bagh'); R(ZONES.parking, '#26303d', 'Parking'); R(ZONES.canopy, '#12509E', 'Main canopy');
-      R(ZONES.moto, '#3a6d9e', 'Moto'); R(ZONES.shaheen, '#F0538A', 'Shaheen'); R(ZONES.ev, '#0e6b46', 'EV hub'); R(ZONES.shopStop, '#00A651', 'Shop Stop'); R(ZONES.vibe, '#222', 'VIBE');
-      R(ZONES.washrooms, '#5a6d82', 'WC'); R(ZONES.musalla, '#6d5a82', 'Musalla'); R(ZONES.autocare, '#F26522', 'AutoCare'); R(ZONES.autowash, '#2a7bbd', 'AutoWash'); R(ZONES.tankFarm, '#aa8a20', 'Tanks');
-      g.beginPath(); g.ellipse(X(ZONES.lake.cx), Z(ZONES.lake.cz), ZONES.lake.rx * sx, ZONES.lake.rz * sz, 0, 0, Math.PI * 2); g.fillStyle = '#2b6f9a'; g.fill();
-      for (const isl of ISLANDS) { g.fillStyle = '#ddd'; g.fillRect(X(isl.x0), Z(isl.z - 0.8), (isl.x1 - isl.x0) * sx, 1.6 * sz); }
-      g.fillStyle = '#7CFC9A'; g.font = 'bold 12px Inter'; g.fillText('IN ▼', X(GATES.in.x) - 10, Z(-66)); g.fillStyle = '#ffb86b'; g.fillText('OUT ▲', X(GATES.out.x) - 14, Z(-66));
-      g.fillStyle = '#ccc'; g.fillText('◀ traffic flows west (drive on the left)', X(-40), Z(-70) + 4);
-      const pp = ctx.player.pos; g.fillStyle = '#FFD520'; g.beginPath(); g.arc(X(pp.x), Z(pp.z), 6, 0, 7); g.fill();
+      const g = c.getContext('2d'); const X = mapX, Z = mapZ;
+      const R = (r, f, label, small) => { g.fillStyle = f; g.fillRect(X(r.x0), Z(r.z0), (r.x1 - r.x0) * MS, (r.z1 - r.z0) * MS); if (label) { g.fillStyle = '#fff'; g.font = `${small ? 9 : 11}px Inter`; g.fillText(label, X(r.x0) + 3, Z(r.z0) + (small ? 10 : 12)); } };
+      // road: carriageways, median, footpaths
+      R({ x0: VX0, x1: VX1, ...ROAD.footNorth }, '#3a3d44'); R({ x0: VX0, x1: VX1, ...ROAD.north }, '#25282e'); R({ x0: VX0, x1: VX1, ...ROAD.median }, '#2f5a33');
+      R({ x0: VX0, x1: VX1, ...ROAD.south }, '#25282e'); R({ x0: VX0, x1: VX1, ...ROAD.footSouth }, '#3a3d44');
+      g.strokeStyle = '#d8d8d8'; g.setLineDash([6, 6]); g.lineWidth = 1;
+      for (const cw of [ROAD.south, ROAD.north]) for (const l of cw.lanes.slice(0, -1)) { const zz = (l + cw.lanes[cw.lanes.indexOf(l) + 1]) / 2; g.beginPath(); g.moveTo(X(VX0), Z(zz)); g.lineTo(X(VX1), Z(zz)); g.stroke(); }
+      g.setLineDash([]);
+      // plot
+      R(SITE, '#1a2433'); g.strokeStyle = '#7CFC9A'; g.lineWidth = 1.5; g.strokeRect(X(SITE.x0), Z(SITE.z0), (SITE.x1 - SITE.x0) * MS, (SITE.z1 - SITE.z0) * MS);
+      R(ZONES.park, '#1d4d2b', 'PSO Bagh family garden'); R(ZONES.parking, '#26303d', 'Parking'); R(ZONES.canopy, '#12509E', 'Main canopy');
+      R(ZONES.moto, '#3a6d9e', 'Moto', true); R(ZONES.shaheen, '#a23a66'); R(ZONES.shaheenCanopy, '#F0538A', 'Shaheen', true); R(ZONES.ev, '#0e6b46', 'EV hub'); R(ZONES.shopStop, '#00A651', 'Shop Stop'); R(ZONES.vibe, '#222', 'VIBE');
+      R(ZONES.washrooms, '#5a6d82', 'WC', true); R(ZONES.musalla, '#6d5a82', 'Musalla', true); R(ZONES.autocare, '#F26522', 'AutoCare'); R(ZONES.autowash, '#2a7bbd', 'Wash', true); R(ZONES.rainwater, '#3d8fbf');
+      R(ZONES.tankerBay, '#6b5a1a'); R(ZONES.tankFarm, '#aa8a20', 'Tanks', true);
+      g.fillStyle = '#c9c4b8'; g.fillRect(X(SITE.x0), Z(ZONES.parkWall.z) - 1, (ZONES.parkWall.gateX - ZONES.parkWall.gateW / 2 - SITE.x0) * MS, 2); g.fillRect(X(ZONES.parkWall.gateX + ZONES.parkWall.gateW / 2), Z(ZONES.parkWall.z) - 1, (SITE.x1 - ZONES.parkWall.gateX - ZONES.parkWall.gateW / 2) * MS, 2);
+      g.beginPath(); g.ellipse(X(ZONES.lake.cx), Z(ZONES.lake.cz), ZONES.lake.rx * MS, ZONES.lake.rz * MS, 0, 0, Math.PI * 2); g.fillStyle = '#2b6f9a'; g.fill();
+      for (const isl of ISLANDS) { g.fillStyle = '#ddd'; g.fillRect(X(isl.x0), Z(isl.z - 0.8), (isl.x1 - isl.x0) * MS, 1.6 * MS); }
+      g.fillStyle = '#ddd'; g.fillRect(X(MOTO_ISLAND.x0), Z(MOTO_ISLAND.z - 0.8), (MOTO_ISLAND.x1 - MOTO_ISLAND.x0) * MS, 1.6 * MS); g.fillRect(X(SHAHEEN_ISLAND.x0), Z(SHAHEEN_ISLAND.z - 0.8), (SHAHEEN_ISLAND.x1 - SHAHEEN_ISLAND.x0) * MS, 1.6 * MS);
+      g.fillStyle = '#FFD520'; g.beginPath(); g.arc(X(PYLON.x), Z(PYLON.z), 3, 0, 7); g.fill();
+      for (const [gt, col, txt] of [[GATES.in, '#7CFC9A', 'IN ▼'], [GATES.out, '#ffb86b', 'OUT ▲']]) { g.fillStyle = col; g.fillRect(X(gt.x0), Z(SITE.z0) - 2, (gt.x1 - gt.x0) * MS, 4); g.font = 'bold 12px Inter'; g.fillText(txt, X(gt.x) - 14, Z(ROAD.south.z1) - 2); }
+      g.fillStyle = '#ccc'; g.font = '11px Inter'; g.fillText('◀ traffic flows west (drive on the left)', X(-40), Z((ROAD.south.z0 + ROAD.south.z1) / 2) + 4);
+      // scale bar and plot size
+      const ten = 20 * MS, sbX = X(SITE.x1) - ten - 4, sbZ = MH - 10;
+      g.fillStyle = '#fff'; g.fillRect(sbX, sbZ, ten, 2); g.fillRect(sbX, sbZ - 4, 1, 6); g.fillRect(sbX + ten, sbZ - 4, 1, 6); g.font = '10px Inter'; g.fillText('20 m', sbX + ten / 2 - 10, sbZ - 5);
+      g.fillStyle = '#e8f3ff'; g.font = 'bold 12px Inter';
+      g.fillText(`Plot ${PLOT.w} × ${PLOT.d} m = ${PLOT.m2.toLocaleString('en-US')} m² ≈ ${PLOT.kanal} kanal (${PLOT.acres} acres)`, X(SITE.x0) + 2, MH - 6);
+      g.fillStyle = '#9fb0c4'; g.font = '10px Inter'; g.fillText('N ▲ (road side)', X(SITE.x1) - 80, Z(ROAD.north.z0) + 12);
+      const pp = ctx.player.pos; g.fillStyle = '#FFD520'; g.strokeStyle = '#000'; g.beginPath(); g.arc(X(pp.x), Z(pp.z), 6, 0, 7); g.fill(); g.stroke();
       const list = el('div', { style: 'display:flex;flex-wrap:wrap;gap:6px;margin-top:10px' });
       for (const [n, x, z, yaw] of PLACES) list.append(el('button', { class: 'btn', onclick: () => { travel(x, z, yaw); } }, n));
-      b.append(list);
-      c.addEventListener('click', (e) => { const r = c.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width * 680 / sx - 90, z = (e.clientY - r.top) / r.height * 520 / sz - 70; if (inRect(SITE, x, z) || z > -100) travel(x, z); });
+      b.append(el('div', { class: 'small', style: 'margin:6px 0 0' }, `PSO Hyderabad Flagship · ${PLOT.w} × ${PLOT.d} m ≈ ${PLOT.kanal} kanal`), list);
+      c.addEventListener('click', (e) => { const r = c.getBoundingClientRect(); const [x, z] = unmap((e.clientX - r.left) / r.width * MW, (e.clientY - r.top) / r.height * MH); if (inRect(SITE, x, z) || inRect({ x0: VX0, x1: VX1, z0: ROAD.footNorth.z0, z1: SITE.z0 }, x, z)) travel(x, z); });
     },
   });
   function travel(x, z, yaw) {
@@ -228,7 +255,7 @@ export function installPanels(ctx) {
     const w = W(); if (!w) return;
     const p = w.presets.find((x) => x.id === w.state.preset);
     const pp = ctx.mode === 'drone' ? ctx.services.vehicles?.drone?.pos || ctx.playerPos : ctx.playerPos;
-    const area = ctx.areas.find((a) => inRect(a.rect, pp.x, pp.z))?.name || (pp.z < -65 ? 'Hyderabad road' : 'PSO Hyderabad Flagship');
+    const area = ctx.areas.find((a) => inRect(a.rect, pp.x, pp.z))?.name || (pp.z < SITE.z0 ? 'Hyderabad road' : 'PSO Hyderabad Flagship');
     if (area !== ctx.currentArea) { ctx.currentArea = area; ctx.bus.emit('area:enter', { name: area }); }
     hud.setStatus(`<span>${fmtClock(w.state.hour)}</span><span class="sep">|</span><span title="${p?.name}">${p?.icon || ''} <span class="opt">${p?.name || ''}</span></span><span class="sep">|</span><span>${area}</span>${settings.music ? '<span class="sep">|</span><span title="Music on (U)">♪</span>' : ''}`);
   }, { hz: 4 });

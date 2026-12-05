@@ -6,9 +6,11 @@
 // the driver's window ("Shukriya!") and walks back.
 import * as THREE from 'three';
 import { createHumanoid } from '../people/humanoid.js';
-import { ZONES } from '../site/plan.js';
+import { ZONES, ISLAND_LEN } from '../site/plan.js';
 
-const DOOR = { x: 6, z: -0.8 };
+// VIBE's front door (centre of the café front) and the walkway just east of the island ends
+const DOOR = { x: (ZONES.vibe.x0 + ZONES.vibe.x1) / 2, z: ZONES.vibe.z0 - 0.8 };
+const WALK_X = ISLAND_LEN / 2 + 3.6;
 export function installRunner(ctx, app) {
   const orders = () => ctx.services.orders;
   const jobs = []; let runner = null, job = null;
@@ -27,7 +29,7 @@ export function installRunner(ctx, app) {
   }
   function pathTo(tg) {
     const P = [[DOOR.x, DOOR.z]];
-    if (tg.z < ZONES.canopy.z1 + 3) { P.push([10.6, -12.5], [10.6, tg.z]); P.push([tg.x, tg.z]); }
+    if (tg.z < ZONES.canopy.z1 + 3) { P.push([WALK_X, ZONES.canopy.z1 - 1.5], [WALK_X, tg.z]); P.push([tg.x, tg.z]); }
     else { P.push([tg.x, Math.min(DOOR.z - 1.5, tg.z)], [tg.x, tg.z]); }
     return P;
   }
