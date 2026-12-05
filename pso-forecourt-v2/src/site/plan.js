@@ -185,7 +185,8 @@ for (const isl of ISLANDS) for (const side of [-1, 1]) IN_LANE_KIOSKS.push({ id:
 export const FREE_KIOSKS = [
   { id: 'kf1', x: -6, z: -7.0, yaw: Math.PI }, { id: 'kf2', x: 6, z: -7.0, yaw: Math.PI }, { id: 'kf3', x: -16, z: 1.2, yaw: Math.PI },
 ];
-export const DRIVE_THRU = { board: { x: 27.5, z: 5, yaw: -Math.PI / 2 }, speaker: { x: 26.5, z: 6.5 }, window: { x: 24.5, z: 12 } };
+// Driver side: RHD cars run southbound at x 25.4, so the driver sits on the west (building) side.
+export const DRIVE_THRU = { board: { x: 24.14, z: 4.2, yaw: Math.PI / 2 }, speaker: { x: 24.38, z: 6.4, yaw: Math.PI / 2 }, window: { x: 24.5, z: 12 } };
 export const QR_PANELS = ISLANDS.map((isl) => ({ id: `qr${isl.id}`, island: isl.id, x: 5.8, z: isl.z, yaw: 0 }));
 export const CANOPY_SCREENS = [{ id: 'cs-west', x: -20.2, y: 5.2, z: -21.5, yaw: -Math.PI / 2, w: 4, h: 2.2 }, { id: 'cs-east', x: 20.2, y: 5.2, z: -21.5, yaw: Math.PI / 2, w: 4, h: 2.2 }];
 export const SCREEN_WALL = { x: 0, y: 3.2, z: 1.4, w: 10, h: 2.6, panels: 5, yaw: Math.PI };

@@ -22,20 +22,15 @@ export function installBudget(ctx) {
     if (fresh) { items.length = 0; seen = new WeakSet(); interiors.length = 0; }
     ctx.scene.updateMatrixWorld(true);
     let shadowOff = 0;
-    // Lights inside a cullable interior are lifted to the interior's parent (world transform kept): hiding the group
-    // must never change the scene's light count, which would force every lit material in view to recompile (a hitch on
-    // real GPUs; whole façades drawing blank or white until the programs are ready).
-    const liftLights = [];
     ctx.scene.traverse((o) => {
       if (seen.has(o)) return; seen.add(o);
-      if (/-interior$/.test(o.name) && o.name !== 'car-interior') { interiors.push({ o, box: new THREE.Box3().setFromObject(o) }); o.traverse((l) => { if (l.isLight) liftLights.push([l, o]); }); }
+      if (/-interior$/.test(o.name) && o.name !== 'car-interior') interiors.push({ o, box: new THREE.Box3().setFromObject(o) });
       if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || o.userData.noCull) return;
       if (o.name.startsWith('screen:')) return; // screens manage themselves
       const r = radius(o);
       if (r < cfg.shadowR && o.castShadow && !o.userData.keepShadow) { o.castShadow = false; o.userData._budgetShadow = true; shadowOff++; }
       if (r < (cfg.maxR || 4)) { sphere.copy(o.geometry.boundingSphere); items.push({ o, r, c: sphere.center.clone(), base: o.visible }); }
     });
-    for (const [l, o] of liftLights) if (o.parent) o.parent.attach(l);
     if (fresh) ctx.diag.lines.push(`budget: ${shadowOff} small meshes no longer cast shadows; ${items.length} size-culled`);
   }
   let k = 0;

@@ -75,8 +75,8 @@ export function installKiosks(ctx, app) {
   }
   for (const a of IN_LANE_KIOSKS) kiosks.push(inLane(a, {}));
   for (const a of FREE_KIOSKS) kiosks.push(totem(a));
-  // drive-thru: speaker post kiosk facing the lane (west) + the menu board
-  const sp = { id: 'kdt', x: DRIVE_THRU.speaker.x, z: DRIVE_THRU.speaker.z, yaw: -Math.PI / 2, island: 'drive-thru', height: 1.3 };
+  // drive-thru: speaker post kiosk on the driver side facing the lane (east) + wall-mounted menu board
+  const sp = { id: 'kdt', x: DRIVE_THRU.speaker.x, z: DRIVE_THRU.speaker.z, yaw: DRIVE_THRU.speaker.yaw, island: 'drive-thru', height: 1.3 };
   kiosks.push(inLane(sp, { channel: 'drive-thru', kind: 'drive', label: 'Drive-thru · speak or tap', y0: 0, h: 1.3 }));
   {
     const b = DRIVE_THRU.board; const base = new THREE.Matrix4().compose(new THREE.Vector3(b.x, 0, b.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, b.yaw, 0)), one);
