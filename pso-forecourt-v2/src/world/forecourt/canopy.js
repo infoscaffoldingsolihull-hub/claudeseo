@@ -64,14 +64,14 @@ function mergeGeoms(list) {
 /** Solar cell texture: dark blue monocrystalline cells, silver busbars, aluminium frame. */
 function pvTexture() {
   const W = 128, H = 208, c = mkCanvas(W, H), g = c.getContext('2d');
-  g.fillStyle = '#c8ccd0'; g.fillRect(0, 0, W, H);
-  g.fillStyle = '#0d1b33'; g.fillRect(4, 4, W - 8, H - 8);
-  const cols = 6, rows = 10, cw = (W - 8) / cols, ch = (H - 8) / rows;
+  g.fillStyle = '#8d949b'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#0a1426'; g.fillRect(2, 2, W - 4, H - 4);
+  const cols = 6, rows = 10, cw = (W - 4) / cols, ch = (H - 4) / rows;
   for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
-    const x = 4 + i * cw, y = 4 + j * ch;
+    const x = 2 + i * cw, y = 2 + j * ch;
     const grd = g.createLinearGradient(x, y, x + cw, y + ch); grd.addColorStop(0, '#16305a'); grd.addColorStop(1, '#0b1730');
     g.fillStyle = grd; g.fillRect(x + 1, y + 1, cw - 2, ch - 2);
-    g.fillStyle = 'rgba(190,200,215,0.55)'; g.fillRect(x + cw * 0.33, y + 1, 0.8, ch - 2); g.fillRect(x + cw * 0.66, y + 1, 0.8, ch - 2);
+    g.fillStyle = 'rgba(150,165,185,0.35)'; g.fillRect(x + cw * 0.33, y + 1, 0.8, ch - 2); g.fillRect(x + cw * 0.66, y + 1, 0.8, ch - 2);
   }
   return canvasTexture(c, { srgb: true });
 }
@@ -231,7 +231,8 @@ export function buildCanopy(ctx, parent, r, trees, opts = {}) {
       }
     }
     const pvTex = pvTexture();
-    const pvMat = new THREE.MeshStandardMaterial({ map: pvTex, roughness: 0.22, metalness: 0.35, envMapIntensity: 1.3 }); pvMat.name = 'solarPV';
+    const pvMat = new THREE.MeshStandardMaterial({ map: pvTex, roughness: 0.3, metalness: 0.1, envMapIntensity: 0.55 });
+    pvTex.anisotropy = 8; pvMat.name = 'solarPV';
     const pvGeo = new THREE.BoxGeometry(pw, 0.04, pl);
     // map only on the top face: other faces use the frame colour from the texture's edge
     pv = new THREE.InstancedMesh(pvGeo, pvMat, spots.length); pv.name = name + ':solar';
