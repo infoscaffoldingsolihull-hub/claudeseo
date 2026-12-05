@@ -4,11 +4,12 @@
 import * as THREE from 'three';
 import { materials, std, BRAND, U } from '../../engine/materials.js';
 import { mkCanvas, canvasTexture, FONTS } from '../../engine/textures.js';
-import { TANKS, VENTS, FILL_POINTS, TANKER_STOP, HELMET_CARE, DISPENSERS, ZONES, hazardZones, ROUTES } from '../../site/plan.js';
+import { TANKS, VENTS, FILL_POINTS, TANKER_STOP, HELMET_CARE, DISPENSERS, ZONES, hazardZones, ROUTES, ASSEMBLY, LANES } from '../../site/plan.js';
 import { GRADE_INFO } from '../../sim/fuel.js';
 import { createBatch } from './batch.js';
 
-export const ASSEMBLY = { x: 79, z: 16 };
+export { ASSEMBLY };
+const VX = VENTS.reduce((a, v) => a + v.x, 0) / VENTS.length; // vent stack group centre
 const GRADE_COL = { premier: '#00A65A', hioctane: '#12509E', diesel: '#FFD520' };
 
 /** Trilingual sign texture. rows: [{en, ur, sd}] with an optional pictogram painter. */
@@ -47,8 +48,8 @@ export function buildSafety(ctx, parent, svc) {
   B.box(ZONES.tankFarm.x1 - ZONES.tankFarm.x0, 0.012, 0.15, M.psoYellow, [(ZONES.tankFarm.x0 + ZONES.tankFarm.x1) / 2, 0.006, ZONES.tankFarm.z1]);
   // ---- vents: three stacks with flame arrestor caps, on a frame, above roof-line distance ----
   for (const v of VENTS) { B.cyl(0.05, 0.05, v.h, M.steel, [v.x, v.h / 2, v.z]); B.cyl(0.09, 0.07, 0.22, M.gunmetal, [v.x, v.h + 0.1, v.z]); B.add(new THREE.ConeGeometry(0.14, 0.12, 12), M.gunmetal, { pos: [v.x, v.h + 0.3, v.z] }); }
-  B.box(2.6, 0.08, 0.08, M.steel, [-27.5, 3.2, VENTS[0].z]); B.box(2.6, 0.08, 0.08, M.steel, [-27.5, 1.2, VENTS[0].z]);
-  ctx.colliders.addBox(-29, VENTS[0].z - 0.3, -26, VENTS[0].z + 0.3, { y1: 5, tag: 'vents' });
+  B.box(2.6, 0.08, 0.08, M.steel, [VX, 3.2, VENTS[0].z]); B.box(2.6, 0.08, 0.08, M.steel, [VX, 1.2, VENTS[0].z]);
+  ctx.colliders.addBox(VX - 1.5, VENTS[0].z - 0.3, VX + 1.5, VENTS[0].z + 0.3, { y1: 5, tag: 'vents' });
   // ---- fill-point cabinet (locked, colour-coded couplings), spill kit, earthing reel ----
   const fx = (FILL_POINTS[0].x + FILL_POINTS[2].x) / 2, fz = FILL_POINTS[0].z - 0.6;
   B.box(3.4, 1.0, 0.7, M.white, [fx, 0.5, fz]); B.box(3.42, 0.08, 0.72, M.psoGreen, [fx, 1.0, fz]);
@@ -60,7 +61,7 @@ export function buildSafety(ctx, parent, svc) {
   // ---- HSE signs: at each island end post, by the vents and fill point ----
   const signMats = Object.fromEntries(Object.entries(SIGNS).map(([k, s]) => { const m = std({ map: hseSign(s), roughness: 0.6 }); m.name = 'sign-' + k; return [k, m]; }));
   const post = (x, z, key, yaw = 0, h = 2.2) => { B.cyl(0.04, 0.04, h, M.steel, [x, h / 2, z]); B.add(new THREE.PlaneGeometry(0.5, 0.62), signMats[key], { pos: [x + Math.sin(yaw) * 0.05, h - 0.3, z + Math.cos(yaw) * 0.05], rot: [0, yaw, 0] }); B.add(new THREE.PlaneGeometry(0.5, 0.62), signMats[key], { pos: [x - Math.sin(yaw) * 0.05, h - 0.3, z - Math.cos(yaw) * 0.05], rot: [0, yaw + Math.PI, 0] }); ctx.colliders.addCircle(x, z, 0.1, { y1: h }); };
-  [[31.5, -47, 'engineOff', Math.PI / 2], [31.5, -13, 'noSmoking', Math.PI / 2], [-31.5, -47, 'noPhone', -Math.PI / 2], [-25, -2.6, 'noSmoking', 0], [-9, -13.8, 'noPhone', Math.PI], [-36, -38, 'engineOff', Math.PI / 2], [43, -40, 'noPhone', Math.PI / 2]].forEach(([x, z, k, y]) => post(x, z, k, y));
+  (() => { const C = ZONES.canopy, Mo = ZONES.moto, Sc = ZONES.shaheenCanopy; return [[C.x1 + 1.5, C.z0 - 2, 'engineOff', Math.PI / 2], [C.x1 + 1.5, C.z1, 'noSmoking', Math.PI / 2], [C.x0 - 1.5, C.z0 - 2, 'noPhone', -Math.PI / 2], [VX + 3, VENTS[0].z - 1.4, 'noSmoking', 0], [FILL_POINTS[0].x - 2.5, FILL_POINTS[0].z + 1.2, 'noPhone', Math.PI], [Mo.x0 - 1, Mo.z0 - 1, 'engineOff', Math.PI / 2], [Sc.x1 + 1.5, Sc.z0 - 1, 'noPhone', Math.PI / 2]]; })().forEach(([x, z, k, y]) => post(x, z, k, y));
   // ---- assembly point ----
   const ap = mkCanvas(256, 320), g = ap.getContext('2d'); g.fillStyle = '#0a8a3a'; g.fillRect(0, 0, 256, 320); g.fillStyle = '#fff'; g.font = `800 30px ${FONTS.latin}`; g.textAlign = 'center'; g.fillText('ASSEMBLY', 128, 230); g.fillText('POINT', 128, 264); g.font = `400 26px ${FONTS.nastaliq}`; g.fillText('جمع ہونے کی جگہ', 128, 298);
   for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; g.beginPath(); g.arc(128 + Math.cos(a) * 55, 110 + Math.sin(a) * 55, 14, 0, 7); g.fill(); }
@@ -109,13 +110,15 @@ export function buildSafety(ctx, parent, svc) {
     else { m = new THREE.Mesh(new THREE.SphereGeometry(z.r, 20, 12), xmat(ZC[z.kind], 0.22)); m.position.set(z.x, z.y, z.z); }
     m.renderOrder = 9; xr.add(m);
   }
-  xr.add(label('Zone 1: inside dispenser housing + 0.5 m', 4.5, 3.0, -40.5, '#ff3b30'));
-  xr.add(label('Zone 2: 6 m ground ring — no ignition sources', 4.5, 2.2, -47.2, '#ffb020'));
-  xr.add(label('Vent stacks: 1.5 m sphere around the tips', -27.5, 6.6, -3.5, '#ff3b30'));
-  xr.add(label('Fill point: 3 m ring while decanting', -6, 2.4, -13.5, '#ff7a00'));
+  xr.add(label('Zone 1: inside dispenser housing + 0.5 m', DISPENSERS[0].x, 3.0, DISPENSERS[0].z, '#ff3b30'));
+  xr.add(label('Zone 2: 6 m ground ring — no ignition sources', DISPENSERS[0].x, 2.2, DISPENSERS[0].z - 6.2, '#ffb020'));
+  xr.add(label('Vent stacks: 1.5 m sphere around the tips', VX, 6.6, VENTS[0].z, '#ff3b30'));
+  xr.add(label('Fill point: 3 m ring while decanting', FILL_POINTS[1].x, 2.4, FILL_POINTS[1].z - 3, '#ff7a00'));
   xr.add(label('Assembly point', ASSEMBLY.x, 3.2, ASSEMBLY.z, '#22e06b'));
   // escape route arrows (polyline to the assembly point)
-  const esc = [[0, -30], [36, -30], [36, -12], [76, -12], [ASSEMBLY.x, ASSEMBLY.z]].map(([x, z]) => new THREE.Vector3(x, 0.08, z));
+  // forecourt -> east of the canopy -> past the building's east end -> parking lane -> park-wall gate -> garden
+  const ex = ZONES.building.x1 + 2.5;
+  const esc = [[0, (ZONES.canopy.z0 + ZONES.canopy.z1) / 2], [ZONES.canopy.x1 + 2, (ZONES.canopy.z0 + ZONES.canopy.z1) / 2], [ex, LANES.service], [ex, LANES.parking], [ZONES.parkWall.gateX, LANES.parking], [ZONES.parkWall.gateX, ZONES.parkWall.z + 1], [ASSEMBLY.x, ASSEMBLY.z]].map(([x, z]) => new THREE.Vector3(x, 0.08, z));
   const el2 = new THREE.Line(new THREE.BufferGeometry().setFromPoints(esc), new THREE.LineBasicMaterial({ color: 0x22e06b, depthTest: false })); el2.renderOrder = 12; xr.add(el2);
   const setXray = (on) => { xr.visible = on; const fc = ctx.services.forecourt; for (const g of [fc?.canopy?.group, fc?.moto?.group]) if (g) g.visible = !on && !ctx.services.exhibit?.baseline; ctx.bus.emit('xray', { on }); ctx.toast(on ? '<b>Safety X-ray</b>: underground tanks, product/vent/fill lines, hazardous-area zones and the escape route. Press Z to close.' : 'Safety X-ray off', 'info'); };
   ctx.act.on('xray', () => setXray(!xr.visible));
@@ -126,7 +129,7 @@ export function buildSafety(ctx, parent, svc) {
     [0, 'Drill: a small petrol spill at MPD 3. The attendant presses the EMERGENCY STOP — every dispenser is isolated.'],
     [5, 'Nozzles are hung up; customers are asked to switch off engines and stay out of the spill.'],
     [10, 'A second attendant brings the dry-powder extinguisher and stands up-wind; the spill kit and sand contain the petrol.'],
-    [17, 'Everyone else walks calmly to the ASSEMBLY POINT by the east lane (green arrow in the X-ray).'],
+    [17, 'Everyone else walks calmly to the ASSEMBLY POINT in the family garden, through the park gate (green arrow in the X-ray).'],
     [24, 'The manager calls Rescue 1122 and the fire brigade (16) in a real fire, and keeps the entry gate closed.'],
     [32, 'Spill absorbed and bagged; area checked with the gas detector. ALL CLEAR — pumps reset one by one.'],
   ];
@@ -152,7 +155,8 @@ export function buildSafety(ctx, parent, svc) {
   const coneGeo = new THREE.ConeGeometry(0.18, 0.7, 12); coneGeo.translate(0, 0.35, 0);
   const coneMat = std({ color: 0xff6a00, roughness: 0.6 });
   for (let i = 0; i < 6; i++) { const c = new THREE.Mesh(coneGeo, coneMat); c.visible = false; c.castShadow = true; grp.add(c); cones.push(c); }
-  const conePos = [[-17, -14.8], [-11, -14.8], [-5, -14.8], [2, -14.8], [2, -6], [-20, -6]];
+  const TB = ZONES.tankerBay; // cone off the bay's open sides (north edge and both ends)
+  const conePos = [[TB.x0, TB.z0 - 0.7], [TB.x0 + (TB.x1 - TB.x0) / 3, TB.z0 - 0.7], [TB.x0 + 2 * (TB.x1 - TB.x0) / 3, TB.z0 - 0.7], [TB.x1, TB.z0 - 0.7], [TB.x1 + 0.7, (TB.z0 + TB.z1) / 2], [TB.x0 - 0.7, (TB.z0 + TB.z1) / 2]];
   let decanting = false;
   function* decantJob() {
     decanting = true;

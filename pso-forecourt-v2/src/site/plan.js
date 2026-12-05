@@ -190,3 +190,5 @@ export const QR_PANELS = ISLANDS.map((isl) => ({ id: `qr${isl.id}`, island: isl.
 export const CANOPY_SCREENS = [{ id: 'cs-west', x: -20.2, y: 5.2, z: -21.5, yaw: -Math.PI / 2, w: 4, h: 2.2 }, { id: 'cs-east', x: 20.2, y: 5.2, z: -21.5, yaw: Math.PI / 2, w: 4, h: 2.2 }];
 export const SCREEN_WALL = { x: 0, y: 3.2, z: 1.4, w: 10, h: 2.6, panels: 5, yaw: Math.PI };
 export const PYLON = { x: 55, z: -41, h: 12 };
+/** Fire assembly point: open lawn in the family garden, just through the park-wall gate, far from every hazard zone. */
+export const ASSEMBLY = { x: 4, z: 36 };
