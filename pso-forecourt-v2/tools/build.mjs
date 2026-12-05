@@ -37,8 +37,9 @@ async function variant(lite) {
     .replace('/*__CSS__*/', () => css())
     .replace('/*__JS__*/', () => js);
   const name = lite ? 'PSO_Future_Forecourt_V2_Lite.html' : 'PSO_Future_Forecourt_V2.html';
-  mkdirSync(resolve(ROOT, 'dist'), { recursive: true });
-  const out = resolve(ROOT, 'dist', name);
+  const outDir = process.env.OUTDIR || 'dist'; // OUTDIR=dist-<agent> keeps parallel builds from overwriting each other
+  mkdirSync(resolve(ROOT, outDir), { recursive: true });
+  const out = resolve(ROOT, outDir, name);
   writeFileSync(out, html);
   const mb = statSync(out).size / 1048576;
   const limit = lite ? 15 : 60;
