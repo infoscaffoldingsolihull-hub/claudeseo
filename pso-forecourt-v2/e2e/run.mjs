@@ -75,7 +75,11 @@ await step('car-fuel-journey', async () => {
     f.releasePoint(p.id); return { point: p.id, litres: out.litres, amount: out.amount, ok: out.receipt.check.ok, lines: out.receipt.lines.length };
   });
   await shot('fuel-receipt');
-  const order = (await page.evaluate(() => window.__ev.map((e) => e.type))).filter((t) => /^(static:touch|pump:|receipt:)/.test(t));
+  // NPC customers fuel at other dispensers meanwhile: keep only the events of the player's dispenser
+  const order = await page.evaluate(() => {
+    const mpd = window.__ev.find((e) => e.type === 'pump:start' && e.p?.plate === 'QHD-101')?.p.mpd;
+    return window.__ev.filter((e) => /^(static:touch|pump:|receipt:)/.test(e.type) && e.p?.mpd === mpd).map((e) => e.type);
+  });
   const want = ['static:touch', 'pump:lift', 'pump:start', 'pump:stop', 'pump:hangup', 'receipt:print'];
   assert(JSON.stringify(order) === JSON.stringify(want), 'event order ' + order.join(','));
   assert(r.amount === 2000 && r.ok, 'receipt mismatch ' + JSON.stringify(r));
@@ -86,7 +90,7 @@ await step('car-fuel-journey', async () => {
 await step('moto-helmet-care', async () => {
   await clearEv();
   const r = await page.evaluate(async () => { const f = window.__pso.services.forecourt; const p = f.claimPoint('moto'); const o = await f.requestFuel(p.id, { preset: { litres: 2 }, helmetCare: true, vehicle: { plate: 'QHK-77' } }); f.releasePoint(p.id); return { p: p.id, l: o.litres }; });
-  const h = await ev('helmet:cleaned'); assert(h.length === 1, 'no helmet:cleaned');
+  const h = (await ev('helmet:cleaned')).filter((e) => e.p?.plate === 'QHK-77'); assert(h.length === 1, 'no helmet:cleaned');
   return { detail: `${r.p}: ${r.l} L + visor cleaned` };
 });
 

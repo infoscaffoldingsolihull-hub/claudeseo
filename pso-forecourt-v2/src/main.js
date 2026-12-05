@@ -94,6 +94,17 @@ async function boot() {
   // the title shows the night canopy fly-in
   const W = ctx.services.weather;
   W?.set('night', { instant: true });
+  // Compile every visible material's GPU program now, in parallel where the browser supports it
+  // (KHR_parallel_shader_compile), instead of stalling the first frames one program at a time.
+  title.progress(0.99, 'Preparing shaders');
+  await ctx.yield();
+  await guardAsync('boot:shaders', async () => {
+    const t0 = performance.now();
+    guard('weather', () => W?.update(0));
+    ctx.scene.updateMatrixWorld(true);
+    await renderer.compileAsync(ctx.scene, ctx.camera);
+    diag.lines.push(`boot shaders: ${(performance.now() - t0).toFixed(0)} ms, ${renderer.info.programs.length} programs`);
+  });
   title.progress(1, 'Ready');
 
   // ---- loop
