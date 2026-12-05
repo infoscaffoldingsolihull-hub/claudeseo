@@ -8,7 +8,8 @@
 import * as THREE from 'three';
 import { createVehicle, VEHICLE_TYPES, vehicleKind } from './models.js';
 import { buildDistrict } from './district.js';
-import { buildNetwork, JUNCTION, CHOWK } from './network.js';
+import { buildNetwork, JUNCTION, CHOWK, X0, X1 } from './network.js';
+import { ROAD } from '../site/plan.js';
 import { createSim } from './sim.js';
 import { IDM, brakingDistance } from '../sim/idm.js';
 import { installCustomers } from './customers.js';
@@ -49,11 +50,11 @@ export async function installTraffic(ctx) {
   const zebra = Object.fromEntries(net.zebras.map((z) => [z.id, z]));
   const zebraTest = (z) => (a, sAbs) => z.busy > 0 && (sAbs - a.s - a.L / 2) > Math.min(2, brakingDistance(a.v, a.p) * 0.6);
   const mainState = () => sig.main, sideState = () => sig.side;
-  for (const p of net.WB) { addStop(p, 258 - JUNCTION.stopWB, 'signal', mustStopSignal(mainState)); addStop(p, 258 - (zebra['z-mid'].x1 + 2), 'zebra', zebraTest(zebra['z-mid'])); }
-  for (const lane of net.EB.slice(1)) { const p = lane[0]; addStop(p, JUNCTION.stopEB + 258, 'signal', mustStopSignal(mainState)); addStop(p, zebra['z-junction'].x0 - 1.5 + 258, 'zebra', zebraTest(zebra['z-junction'])); addStop(p, zebra['z-mid'].x0 - 2 + 258, 'zebra', zebraTest(zebra['z-mid'])); }
-  addStop(net.EB0[0], JUNCTION.stopEB + 258, 'signal', mustStopSignal(mainState));
-  addStop(net.EB0[2], zebra['z-junction'].x0 - 1.5 + 140, 'zebra', zebraTest(zebra['z-junction']));
-  addStop(net.EB0[2], zebra['z-mid'].x0 - 2 + 140, 'zebra', zebraTest(zebra['z-mid']));
+  for (const p of net.WB) { addStop(p, X1 - JUNCTION.stopWB, 'signal', mustStopSignal(mainState)); addStop(p, X1 - (zebra['z-mid'].x1 + 2), 'zebra', zebraTest(zebra['z-mid'])); }
+  for (const lane of net.EB.slice(1)) { const p = lane[0]; addStop(p, JUNCTION.stopEB - X0, 'signal', mustStopSignal(mainState)); addStop(p, zebra['z-junction'].x0 - 1.5 - X0, 'zebra', zebraTest(zebra['z-junction'])); addStop(p, zebra['z-mid'].x0 - 2 - X0, 'zebra', zebraTest(zebra['z-mid'])); }
+  addStop(net.EB0[0], JUNCTION.stopEB - X0, 'signal', mustStopSignal(mainState));
+  // EB0 segment c runs from x = JUNCTION.x + 10 eastwards: zebras on it
+  for (const zid of ['z-junction', 'z-mid']) { const zx = zebra[zid].x0 - (zid === 'z-mid' ? 2 : 1.5); const p = net.EB0[2]; const s0 = p.pts[0][0]; if (zx > s0 && zx < p.pts.at(-1)[0]) addStop(p, zx - s0, 'zebra', zebraTest(zebra[zid])); }
   addStop(net.sideS, net.sideS.project(JUNCTION.sideSB, JUNCTION.stopSide), 'signal', mustStopSignal(sideState));
   // roundabout give-way: entering vehicles yield to circulating traffic arriving from the left (upstream)
   for (const IN of net.chowk.IN) {
@@ -61,7 +62,7 @@ export async function installTraffic(ctx) {
     addStop(IN, IN.length - 0.3, 'yield', (a) => sim.near(E.x, E.z, 13, (b) => b !== a && b.path !== IN && (b.path.kind === 'ring') && (() => { const th = Math.atan2(b.z - CHOWK.z, b.x - CHOWK.x); const d = ((thE - th) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2); return d < 1.3 || d > Math.PI * 2 - 0.12; })()).length > 0);
   }
   const southOut = net.chowk.OUT[2];
-  addStop(southOut, southOut.project(CHOWK.armSB, -96.5), 'yield', (a) => sim.near(140, -89.75, 22, (b) => b !== a && b.path.group === 'EB0' && b.x < 157 && (b.v > 1 || b.x > 150)).length > 0);
+  addStop(southOut, southOut.project(CHOWK.armSB, ROAD.footNorth.z0 - 1.5), 'yield', (a) => sim.near(CHOWK.armSB - 11.75, ROAD.north.lanes[0], 22, (b) => b !== a && b.path.group === 'EB0' && b.x < CHOWK.armSB + 5.25 && (b.v > 1 || b.x > CHOWK.x)).length > 0);
 
   // ---------- spawning, pooling, despawning
   const hourNow = () => ctx.services.weather?.get?.().hour ?? 17;

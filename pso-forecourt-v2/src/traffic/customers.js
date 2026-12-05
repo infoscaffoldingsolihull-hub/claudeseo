@@ -4,19 +4,22 @@
 // kiosk order delivered to the window, a park-and-walk visit, AutoWash) and merge back via the OUT gantry.
 // The state machine and KPIs are pure (src/sim/journey.js); this file moves vehicles and people.
 import * as THREE from 'three';
-import { ROUTES, GATES, ISLANDS, POINTS, TANKER_STOP, ROAD } from '../site/plan.js';
+import { GATES, ISLANDS, POINTS, ROAD, ZONES, LANES } from '../site/plan.js';
 import { planVisit, createJourney, createJourneyStats, fallbackServiceTime, STEP_LABEL, STEPS } from '../sim/journey.js';
 import { createQueue } from '../sim/queue.js';
 import { createPath } from './path.js';
 import { createVehicle } from './models.js';
 import { ITEMS, defaultOpts, toOrderItems } from '../sim/menu.js';
+import { X1 } from './network.js';
+import { LANE0, HANDOVER_X, laneZ, carRoute, parkInRoute, parkOutRoute, motoRoute, shaheenRoute, evRoute, evExitRoute, evBackOut, evStop, EV_BAYS, EV_MERGE, tankerRoute, tankerExitRoute,
+  PARK, DOORS, EAST, MERGE, SERVICE_HOLD_X, TANKER_STOP } from './layout.js';
 
 const NAMES_M = ['Ahmed Raza', 'Bilal Memon', 'Imran Soomro', 'Kashif Shaikh', 'Farhan Qureshi', 'Usman Abro', 'Jamal Bhutto', 'Sohail Channa', 'Zahid Jatoi', 'Faisal Talpur'];
 const NAMES_F = ['Saima Baloch', 'Nazia Memon', 'Ayesha Siddiqui', 'Sana Laghari', 'Hina Shah', 'Rubina Khoso', 'Mehwish Junejo', 'Fatima Pirzada'];
 const CAR_TYPES = { hatch800: 5, sedan: 5, midsedan: 3, suv: 3, pickup: 1.5, van: 1.5 };
 const MOTO_TYPES = { moto70: 6, moto125: 3, scooter: 1, escooty: 1 };
 const pickW = (rng, mix) => { let t = 0; for (const k in mix) t += mix[k]; let r = rng() * t; for (const k in mix) if ((r -= mix[k]) <= 0) return k; return Object.keys(mix)[0]; };
-const ROAD_X0 = 262, LANE0 = ROAD.south.lanes[0];
+const SPAWN_NEAR_X = GATES.in.x1 + 85; // where "spawn near" customers appear on the kerb lane (upstream of IN)
 
 export async function installCustomers(ctx, T) {
   const { sim, spawnAgent, despawn, net, rng } = T;
@@ -24,70 +27,103 @@ export async function installCustomers(ctx, T) {
   const customers = new Set();
   const F = () => ctx.services.forecourt;
   const pointById = (id) => (F()?.points || POINTS).find((p) => p.id === id) || POINTS.find((p) => p.id === id);
-  // ---------- lanes (queues per island side, moto, Shaheen, EV)
+  // ---------- lanes (queues per island side, moto, Shaheen, EV). Two pumps per lane; the queue fits between the
+  // east pump and the corridor (x 20), so a lane takes at most 2 at pumps + 2 waiting.
   const lanes = {};
   for (const isl of ISLANDS) for (const side of [-1, 1]) {
     const k = isl.id * 2 - 1, L = side < 0 ? 'N' : 'S';
-    lanes[`i${isl.id}${L}`] = { id: `i${isl.id}${L}`, island: isl.id, side, z: isl.z + side * 2.3, type: isl.fast ? 'fast' : 'car', west: `mpd${k}${L}`, east: `mpd${k + 1}${L}`, members: [], q: createQueue({ id: `i${isl.id}${L}`, capacity: 3, serviceTime: 170 }), cap: 5 };
+    lanes[`i${isl.id}${L}`] = { id: `i${isl.id}${L}`, island: isl.id, side, z: laneZ(isl.z, side), type: isl.fast ? 'fast' : 'car', west: `mpd${k}${L}`, east: `mpd${k + 1}${L}`, members: [], q: createQueue({ id: `i${isl.id}${L}`, capacity: 2, serviceTime: 170 }), cap: 4 };
   }
-  lanes.moto = { id: 'moto', type: 'moto', z: -29.5, west: 'mpd9S', east: 'mpd10S', members: [], q: createQueue({ id: 'moto', capacity: 4, spacing: 2.8, serviceTime: 80 }), cap: 6 };
-  lanes.shaheen = { id: 'shaheen', type: 'shaheen', z: -28.7, west: 'mpd11S', east: 'mpd12S', members: [], q: createQueue({ id: 'shaheen', capacity: 2, serviceTime: 170 }), cap: 4 };
+  lanes.moto = { id: 'moto', type: 'moto', west: 'mpd9S', east: 'mpd10S', members: [], q: createQueue({ id: 'moto', capacity: 3, spacing: 2.8, serviceTime: 80 }), cap: 5 };
+  lanes.shaheen = { id: 'shaheen', type: 'shaheen', west: 'mpd11S', east: 'mpd12S', members: [], q: createQueue({ id: 'shaheen', capacity: 1, serviceTime: 170 }), cap: 3 };
   lanes.ev = { id: 'ev', type: 'ev', members: [], q: createQueue({ id: 'ev', capacity: 3, serviceTime: 300 }), cap: 3 };
+  // EV hub bays: ours (reserved by a customer on its way) or busy in the hub's own session list
+  const evMine = new Set();
+  const evFreeBay = () => {
+    const hub = ctx.services.evhub; const busy = new Set((hub?.sessions?.() || []).map((x) => x.bay));
+    if (hub?.status && hub.status().free - evMine.size <= 1) return null; // leave the hub's own arrivals some room
+    const free = EV_BAYS.filter((b) => !evMine.has(b.id) && !busy.has(b.id));
+    return free.length ? free[Math.floor(rng() * free.length)] : null;
+  };
   const laneLoad = (l) => l.members.length;
-  function chooseLane(laneType) {
-    if (laneType === 'moto' || laneType === 'shaheen' || laneType === 'ev') { const l = lanes[laneType]; return laneLoad(l) < l.cap ? l : null; }
-    const list = Object.values(lanes).filter((l) => l.type === laneType || (laneType === 'car' && l.type === 'fast' && false));
+  function chooseLane(laneType, only) {
+    if (laneType === 'ev') { const l = lanes.ev; return laneLoad(l) < l.cap && evFreeBay() ? l : null; }
+    if (laneType === 'moto' || laneType === 'shaheen') { const l = lanes[laneType]; return laneLoad(l) < l.cap ? l : null; }
+    const list = Object.values(lanes).filter((l) => l.type === laneType && (!only || only.includes(l.id)));
     list.sort((a, b) => laneLoad(a) - laneLoad(b) + (rng() - 0.5) * 0.5);
     return list[0] && laneLoad(list[0]) < list[0].cap ? list[0] : null;
   }
-  // ---------- route builder
-  const roadIn = [[ROAD_X0, LANE0], [96, LANE0]];
-  const exitTail = ROUTES.exit;
-  function routeFor(lane, extras, m) {
-    let pts;
+  // ---------- shared hazards on the private routes
+  let tankerAgent = null;
+  const tankerBlocking = () => !!tankerAgent && tankerAgent.alive && tankerAgent.x < ZONES.tankerBay.x1 + 6 && tankerAgent.x > ZONES.tankerBay.x0 - 8 && tankerAgent.z > ZONES.canopy.z1;
+  const addStopAt = (path, x, z, kind, test, maxD = 3) => { const s = path.project(x, z); const p = path.at(s, {}); if (Math.hypot(p.x - x, p.z - z) > maxD) return; path.stops.push({ s, kind, test }); };
+  // give-way before the northbound corridor merges onto the frontage lane (southbound turners have priority)
+  const mergeBusy = (a) => sim.near(MERGE.x, MERGE.z, 8, (b) => b !== a && b !== a.leaderRef && b.v > 0.2 && b.hz > -0.4 && !(b.hx < -0.8 && b.x < MERGE.x - 2)).length > 0;
+  const crossBusy = (a, z) => sim.near(EAST.south, z, 10, (b) => b !== a && b.hz > 0.5 && b.v > 0.3 && b.z < z + 2).length > 0 || sim.near(EAST.south - 1.5, z, 2.6, (b) => b !== a).length > 0;
+  const exitYield = (a) => a.cust && a.cust.phase !== 'leaving' && a.cust.phase !== 'exiting' ? false : sim.near(GATES.out.x, LANE0, 26, (b) => b !== a && b.path.group === 'WB' && b.path.lane === 0 && b.x > GATES.out.x - 22 && b.x < GATES.out.x + 22 && (b.v > 0.8 || b.x < GATES.out.x - 9)).length > 0;
+  /** Finalise a private path: speed profile, OUT-gate give-way, merge/tanker holds. */
+  function finalise(path, { slow0 = -1, slow1 = -1 } = {}) {
+    const sSite = path.project(GATES.in.x1 + 5, LANE0);
+    const sOutGate = path.project(GATES.out.x - 1.2, ROAD.footSouth.z0 + 0.4);
+    const onRoadEnd = path.pts.at(-1)[1] === LANE0;
+    path.vmax = (s) => (s < sSite ? 13.9 : s > slow0 && s < slow1 ? 0.7 : onRoadEnd && s > sOutGate + 3 ? 6.5 : 4.2);
+    path.sOutGate = onRoadEnd ? sOutGate : Infinity; path.sSite = sSite;
+    if (onRoadEnd) path.stops.push({ s: sOutGate, kind: 'yield', test: exitYield });
+    addStopAt(path, MERGE.x + 1, ZONES.shaheen.z0 + 2.5, 'yield', (a) => mergeBusy(a), 1.5);
+    return path;
+  }
+  const P = (pts, o = {}) => createPath(pts, { name: 'customer', smooth: 2, prio: 0, kind: 'site', ...o });
+  function routeFor(lane, extras, bay, evBay) {
+    let path;
     if (lane.type === 'car' || lane.type === 'fast') {
-      const isl = ISLANDS.find((i) => i.id === lane.island);
-      pts = [...roadIn, ...ROUTES.entry, ...ROUTES.toIslands(isl.z, lane.side).slice(1), [-12, lane.z], [-30, lane.z]];
-      if (extras === 'wash') pts.push([-36, -12], ...ROUTES.toWash.slice(1), ...ROUTES.washTunnel.slice(1), ...ROUTES.washExit.slice(1), ...exitTail.slice(1));
-      else if (extras === 'park') pts.push([-36, -12], [-36.2, -6], [-36.2, 18], [-33, 22.5]);
-      else pts.push(...ROUTES.islandExit(isl.z, lane.side).slice(2), ...exitTail.slice(1));
-    } else if (lane.type === 'moto') pts = [...roadIn, ...ROUTES.entry, ...ROUTES.toMoto.slice(1), [-37.2, -29.5], [-48, -29.5], [-52, -35], [-55, -42], ...exitTail];
-    else if (lane.type === 'shaheen') pts = [...roadIn, ...ROUTES.entry, [63, -42], [62, -30], [60, -28.7], [40, -28.7], ...ROUTES.shaheenExit.slice(1), ...exitTail.slice(1)];
-    else pts = [...roadIn, ...ROUTES.entry.slice(0, -1), ...ROUTES.toEV.slice(1), [60, -12], [36, -12], [-36, -12], [-50, -12], [-55, -30], ...exitTail];
-    const path = createPath(pts, { name: 'customer', smooth: 2, prio: 0, kind: 'site' });
-    const sSite = path.project(96, LANE0) + 2;
-    const sTunnel0 = extras === 'wash' ? path.project(-76, -10) : -1, sTunnel1 = extras === 'wash' ? path.project(-76, -42) : -1;
-    const sOutGate = path.project(-61, -63.5);
-    path.vmax = (s) => (s < sSite ? 13.9 : s > sTunnel0 && s < sTunnel1 ? 0.7 : s > sOutGate + 3 ? 8 : 4.2);
-    path.sOutGate = sOutGate; path.sSite = sSite;
-    // merge give-way at the OUT gate: wait for a gap on the westbound kerb lane
-    path.stops.push({ s: sOutGate, kind: 'yield', test: (a) => a.cust?.phase !== 'leaving' ? false : sim.near(-48, LANE0, 26, (b) => b !== a && b.path.group === 'WB' && b.path.lane === 0 && b.x > -70 && b.x < -25 && (b.v > 0.8 || b.x < -58)).length > 0 });
+      if (extras === 'park' && bay) return finalise(P(parkInRoute(bay)));
+      const pts = carRoute(lane.island, lane.side, extras === 'wash' ? 'wash' : 'none');
+      path = P(pts);
+      const t0 = extras === 'wash' ? path.project(-51.5, ZONES.autowash.z1 - 1) : -1, t1 = extras === 'wash' ? path.project(-51.5, ZONES.autowash.z0 + 1.5) : -1;
+      finalise(path, { slow0: t0, slow1: t1 });
+      if (extras === 'wash') addStopAt(path, -19, lane.z, 'hold', () => tankerBlocking());
+    } else if (lane.type === 'moto') { path = finalise(P(motoRoute())); addStopAt(path, SERVICE_HOLD_X, LANES.service, 'hold', () => tankerBlocking()); }
+    else if (lane.type === 'shaheen') path = finalise(P(shaheenRoute()));
+    else path = finalise(P(evRoute(evBay.x)));
     return path;
   }
   // ---------- spawning
   let nextT = 8;
+  const freeBays = () => PARK.bays.filter((b) => !b.used && b.kind !== 'ev');
   function spawnCustomer(force = {}) {
     let kind = force.kind || (rng() < 0.3 ? 'moto' : rng() < 0.12 ? 'ev' : 'car');
     const gender = force.gender || (rng() < 0.33 ? 'f' : 'm');
-    const capacity = { fast: !!chooseLane('fast'), car: !!chooseLane('car'), moto: !!chooseLane('moto'), shaheen: !!chooseLane('shaheen'), ev: !!chooseLane('ev'), parking: true, wash: true };
+    const capacity = { fast: !!chooseLane('fast'), car: !!chooseLane('car'), moto: !!chooseLane('moto'), shaheen: !!chooseLane('shaheen'), ev: !!chooseLane('ev'), parking: freeBays().length > 0, wash: true };
     const plan = planVisit(rng, { kind, gender, capacity, hour: ctx.services.weather?.get?.().hour });
     if (!plan) return null;
-    if (force.lane) plan.lane = force.lane; if (force.grade) plan.grade = force.grade; if (force.preset) plan.preset = force.preset;
-    const lane = force.point ? Object.values(lanes).find((l) => l.west === force.point || l.east === force.point) : chooseLane(plan.lane);
+    if (force.lane) plan.lane = force.lane; if (force.grade) plan.grade = force.grade; if (force.preset) plan.preset = force.preset; if (force.extras) plan.extras = force.extras;
+    if (plan.kind === 'moto' && plan.extras === 'park') plan.extras = 'none';
+    let lane = force.point ? Object.values(lanes).find((l) => l.west === force.point || l.east === force.point) : null;
+    // park-first and AutoWash visits use island 4 (the lanes nearest the service lane and the parking corridor)
+    if (!lane && (plan.extras === 'park' || plan.extras === 'wash') && (plan.lane === 'car' || plan.lane === 'fast')) {
+      lane = chooseLane('car', plan.extras === 'wash' ? ['i4S'] : ['i4N', 'i4S']);
+      if (!lane) plan.extras = 'none'; else plan.lane = 'car';
+    }
+    if (!lane) lane = chooseLane(plan.lane);
     if (!lane) return null;
-    const type = kind === 'moto' ? (gender === 'f' ? 'escooty' : pickW(rng, MOTO_TYPES)) : kind === 'ev' ? (rng() < 0.5 ? 'midsedan' : 'suv') : pickW(rng, CAR_TYPES);
+    let bay = null;
+    if (plan.extras === 'park') { const fb = freeBays(); if (!fb.length) plan.extras = 'none'; else { bay = fb[Math.floor(rng() * fb.length)]; } }
+    const type = force.type || (kind === 'moto' ? (gender === 'f' ? 'escooty' : pickW(rng, MOTO_TYPES)) : kind === 'ev' ? (rng() < 0.5 ? 'midsedan' : 'suv') : pickW(rng, CAR_TYPES));
     const name = (gender === 'f' ? NAMES_F : NAMES_M)[Math.floor(rng() * (gender === 'f' ? NAMES_F.length : NAMES_M.length))];
+    const evBay = lane.type === 'ev' ? evFreeBay() : null; if (lane.type === 'ev' && !evBay) return null;
+    const path = routeFor(lane, plan.extras, bay, evBay);
+    const sStart = force.near ? path.project(typeof force.near === 'number' ? force.near : SPAWN_NEAR_X, LANE0) : 0;
+    const p0 = path.at(sStart, {});
+    if ([...sim.agents].some((b) => Math.hypot(b.x - p0.x, b.z - p0.z) < 14)) return null;
     const model = createVehicle(type, { rng, color: kind === 'ev' ? 0xf2f4f6 : undefined, passengers: kind === 'car' && rng() < 0.45 ? 1 + Math.floor(rng() * 2) : 0, photoSafe: ctx.settings.photoSafe,
       driver: { ...(ctx.services.people?.randomPerson?.(rng, { role: kind === 'moto' ? 'rider' : 'driver', gender }) || { gender }), gender } });
     T.group.add(model.root);
-    const path = routeFor(lane, plan.extras, model);
-    const sStart = force.near ? path.project(typeof force.near === 'number' ? force.near : 140, LANE0) : 0;
-    if ([...sim.agents].some((b) => Math.hypot(b.x - path.at(sStart, {}).x, b.z - LANE0) < 14)) { model.dispose(); return null; }
+    if (bay) bay.used = true; if (evBay) evMine.add(evBay.id);
     const a = spawnAgent(type, path, sStart, { model, ctrl: CTRL, v: 9, prio: 0 });
     const j = createJourney(plan, ctx.time, { kind: type, plate: model.plate.text, name });
-    a.keepModel = true; a.cust = { j, lane, plan, model, name, phase: 'approach', point: null, t: 0, svcStart: 0, still: 0, walker: null, order: null };
-    lane.members.push(a); lane.q.join(a.id, ctx.time, model.length);
-    customers.add(a); stats.start(j); logStep(a, 'decide', `${name} decides to stop for ${plan.lane === 'fast' ? 'the Fast Lane' : plan.lane}`);
+    a.keepModel = true; a.cust = { j, lane, plan, model, name, phase: 'approach', point: null, t: 0, svcStart: 0, still: 0, walker: null, order: null, bay, evBay };
+    lane.members.push(a); if (!bay && !evBay) lane.q.join(a.id, ctx.time, model.length);
+    customers.add(a); stats.start(j); logStep(a, 'decide', `${name} decides to stop for ${plan.lane === 'fast' ? 'the Fast Lane' : plan.lane}${bay ? ' (parks first)' : ''}`);
     return { journey: j, agent: a, vehicle: model };
   }
   const logStep = (a, step, info = '') => { if (a.cust.j.to(step, ctx.time, info)) stats.step(a.cust.j, step, info); };
@@ -101,21 +137,27 @@ export async function installCustomers(ctx, T) {
       const c = a.cust; const m = c.model; c.t += dt;
       // ---- road: indicator, slow, turn in
       if (c.phase === 'approach') {
-        if (a.x < 140 && c.j.step === 'decide') { logStep(a, 'indicate', 'Left indicator on, slows for the IN gate'); }
-        a.ind = a.x < 140 && a.z < GATES.in.z + 2 ? 'L' : null;
-        if (a.x < 92 && c.j.step === 'indicate') logStep(a, 'turnIn', 'Turns in at the IN gate');
-        if (a.z > GATES.in.gantryZ && a.x > 60 && c.j.step === 'turnIn') {
+        if (a.x < GATES.in.x1 + 85 && c.j.step === 'decide') { logStep(a, 'indicate', 'Left indicator on, slows for the IN gate'); }
+        a.ind = a.x < GATES.in.x1 + 85 && a.z < GATES.in.z ? 'L' : null;
+        if (a.x < GATES.in.x1 + 8 && c.j.step === 'indicate') logStep(a, 'turnIn', 'Turns in at the IN gate');
+        if (a.z > GATES.in.z + 1 && a.x > GATES.in.x0 - 6 && c.j.step === 'turnIn') {
           logStep(a, 'recognise', c.plan.optedIn ? `Welcome back, ${c.name.split(' ')[0]}! (opted in)` : 'Plate recognised — generic welcome');
           ctx.bus.emit('gate:entry', { vehicle: vehInfo(a), lane: c.lane.id, laneLabel: laneLabel(c.lane) });
-          logStep(a, 'lane', `Lane guide: ${laneLabel(c.lane)}`); c.phase = 'queue'; logStep(a, 'queue', 'Joins the lane queue');
+          if (c.bay) { logStep(a, 'lane', `Lane guide: Parking first (Shop Stop / VIBE), then ${laneLabel(c.lane)}`); c.phase = 'parking'; c.pstep = 'in'; a.stopS = a.path.length - 0.2; }
+          else { logStep(a, 'lane', `Lane guide: ${laneLabel(c.lane)}`); c.phase = 'queue'; logStep(a, 'queue', 'Joins the lane queue'); }
         }
       }
       // ---- queue: wait for a free pump (westmost reachable), creep through the queue slots
       if (c.phase === 'queue') {
         const l = c.lane; const idx = l.q.indexOf(a.id);
         if (l.type === 'ev') {
-          const sEnd = a.path.project(68, -8); a.stopS = sEnd - idx * 7;
-          if (Math.abs(a.s - a.stopS) < 0.6 && a.v < 0.1) { c.phase = 'service'; c.svcStart = ctx.time; c.svcDur = 220 + rng() * 160; m.setEngine(false); logStep(a, 'pump', 'Plugs in at an Electro DC charger'); logStep(a, 'fuel', 'Charging (SIMULATED kWh)'); ctx.bus.emit('ev:session', { pos: { x: 68, y: 1, z: -8 }, plate: m.plate.text, state: 'start' }); }
+          const st = evStop(c.evBay.x); a.stopS = a.path.project(st.x, st.z);
+          if (Math.abs(a.s - a.stopS) < 0.6 && a.v < 0.1) {
+            c.phase = 'service'; c.svcStart = ctx.time; c.svcDur = 220 + rng() * 160; m.setEngine(false);
+            logStep(a, 'pump', `Noses into Electro bay ${c.evBay.id} and plugs in (${c.evBay.kind.toUpperCase()})`); logStep(a, 'fuel', 'Charging (SIMULATED kWh)');
+            const hub = ctx.services.evhub; c.evSession = hub?.startSession ? hub.startSession(c.evBay.id, { root: m.root, plate: m.plate.text, soc: 0.2 + rng() * 0.3, driverName: c.name }) : null;
+            if (!c.evSession) ctx.bus.emit('ev:session', { phase: 'start', area: 'ev', pos: { x: st.x, y: 1, z: st.z }, plate: m.plate.text });
+          }
         } else {
           const W = pointById(l.west), E = pointById(l.east);
           const takenW = W.busy || W.byCust, takenE = E.busy || E.byCust;
@@ -125,28 +167,39 @@ export async function installCustomers(ctx, T) {
             if (pick) { pick.busy = true; pick.byCust = a.id; c.point = pick; a.stopS = stopAtPoint(a, pick); l.q.leave(a.id); }
           }
           if (!c.point) { const sE = stopAtPoint(a, E); const sp = l.type === 'moto' ? 3.2 : 6.8; a.stopS = sE - sp * (1 + Math.max(0, idx)); }
-          // engine off in long queues (fuel-saving, image of a calm forecourt)
           c.still = a.v < 0.05 ? c.still + dt : 0; m.setEngine(!(l.q.engineOff(a.id, c.still)));
           if (c.point && Math.abs(a.s - a.stopS) < 0.6 && a.v < 0.08) arriveAtPump(a);
         }
       }
-      if (c.phase === 'service' && c.lane.type === 'ev' && ctx.time - c.svcStart > c.svcDur) { logStep(a, 'pay', 'Pays in the Electro app'); ctx.bus.emit('ev:session', { pos: { x: 68, y: 1, z: -8 }, plate: m.plate.text, state: 'end' }); leave(a); }
+      if (c.phase === 'service' && c.lane.type === 'ev' && ctx.time - c.svcStart > c.svcDur) {
+        logStep(a, 'pay', 'Pays in the Electro app');
+        if (c.evSession) ctx.services.evhub?.stopSession?.(c.evBay.id); else ctx.bus.emit('ev:session', { phase: 'end', area: 'ev', pos: { ...evStop(c.evBay.x), y: 1 }, plate: m.plate.text });
+        if (c.plan.extras === 'lounge') logStep(a, 'extras', 'Coffee in the EV lounge while charging');
+        leave(a); m.setEngine(true); c.phase = 'evReverse'; a.reverse = true; sim.setPath(a, P(evBackOut(c.evBay.x), { smooth: 1 }), 0); a.path.vmax = () => 1.6; a.stopS = a.path.length - 0.05;
+      }
+      if (c.phase === 'evReverse' && a.s > a.path.length - 0.4 && a.v < 0.15) {
+        a.reverse = false; evMine.delete(c.evBay.id); c.phase = 'leaving';
+        const p = finalise(P(evExitRoute(c.evBay.x)));
+        addStopAt(p, EV_MERGE.x, EV_MERGE.z, 'yield', (b) => sim.near(EAST.south, LANES.service - 7, 7, (o) => o !== b && o.hz > 0.5 && o.v > 0.3).length > 0 || sim.near(EAST.south - 1, LANES.service, 3, (o) => o !== b).length > 0, 2);
+        addStopAt(p, SERVICE_HOLD_X, LANES.service, 'hold', () => tankerBlocking());
+        sim.setPath(a, p, 0); a.stopS = null;
+      }
       if (c.phase === 'extras') {
         if (c.order && (c.order.status === 'delivered' || ctx.time - c.extraT > 150)) { if (c.order.status === 'delivered') { stats.delivered(); ctx.caption?.('Shukriya! — window delivery received', c.name); } leave(a); }
       }
       if (c.phase === 'parking') parkTick(a, dt);
       // ---- exit gantry, merge
       if (c.phase === 'leaving') {
-        if (!c.gOut && a.x < -50 && a.z < GATES.out.gantryZ) { c.gOut = true; logStep(a, 'exit', 'Passes the OUT gantry — farewell message'); ctx.bus.emit('gate:exit', { vehicle: vehInfo(a), lane: c.lane.id }); }
-        a.ind = a.s > a.path.sOutGate - 12 && a.z > -71 ? 'L' : null;
-        if (c.gOut && a.z < -67 && c.j.step === 'exit') logStep(a, 'merge', 'Indicator on, merges westbound');
+        if (!c.gOut && a.x < GATES.out.x1 + 2 && a.z < GATES.out.z + 1.5) { c.gOut = true; logStep(a, 'exit', 'Passes the OUT gantry — farewell message'); ctx.bus.emit('gate:exit', { vehicle: vehInfo(a), lane: c.lane.id }); }
+        a.ind = a.s > a.path.sOutGate - 12 && a.z > LANE0 + 0.6 ? 'L' : null;
+        if (c.gOut && a.z < ROAD.footSouth.z0 && c.j.step === 'exit') logStep(a, 'merge', 'Indicator on, merges westbound');
       }
     },
-    end(a) { // end of the private route: hand over to the road network as normal traffic
+    end(a) { // end of the private route (just west of the OUT gate): hand over to the road network as normal traffic
       const c = a.cust; if (!c) return;
       finish(a);
-      const wb = net.WB[0]; const s = 258 - a.x;
-      sim.setPath(a, wb, Math.max(0, s)); a.ctrl = T.driverCtrl || null; a.prio = 1; a.keepModel = false; a.cust = null;
+      const wb = net.WB[0];
+      sim.setPath(a, wb, Math.max(0, X1 - a.x)); a.ctrl = T.driverCtrl || null; a.prio = 1; a.keepModel = false; a.cust = null; a.stopS = null;
       if (!a.ctrl) despawn(a);
     },
   };
@@ -182,14 +235,15 @@ export async function installCustomers(ctx, T) {
   function afterPay(a) {
     const c = a.cust; if (!c || c.phase !== 'service') return;
     if (c.order) { c.phase = 'extras'; c.extraT = ctx.time; logStep(a, 'extras', `Waits for order #${c.order.no} at the window`); return; }
-    if (c.plan.extras === 'park' || c.plan.extras === 'wash') logStep(a, 'extras', c.plan.extras === 'wash' ? 'Drives on to AutoWash' : 'Parks to visit Shop Stop / VIBE');
+    if (c.plan.extras === 'wash') logStep(a, 'extras', 'Drives on to AutoWash');
+    if (c.plan.extras === 'park') logStep(a, 'extras', `Shopped at ${c.door?.label || 'Shop Stop'} before fuelling`);
     leave(a);
   }
   function leave(a) {
     const c = a.cust; m_on(c.model);
     if (c.point) { c.point.busy = false; c.point.byCust = null; F()?.releasePoint?.(c.point.id); c.point = null; }
     const i = c.lane.members.indexOf(a); if (i >= 0) c.lane.members.splice(i, 1); c.lane.q.leave(a.id);
-    a.stopS = null; c.phase = c.plan.extras === 'park' && !c.parked ? 'parking' : 'leaving';
+    a.stopS = null; c.phase = 'leaving';
   }
   const m_on = (m) => { m.setEngine(true); m.setWindow(false); };
   // timed fall-backs (no forecourt service) and safety guards
@@ -203,64 +257,52 @@ export async function installCustomers(ctx, T) {
     for (const l of Object.values(lanes)) if (l.island) stats.queues[l.island] += l.q.length;
   }, { hz: 2 });
 
-  // ---------- park-and-walk: bay -> door -> inside -> back -> reverse out
-  const BAYS = []; for (let x = -27; x <= 27; x += 3) BAYS.push({ x, z: 28.5, used: false });
-  const DOORS = [{ x: -20, z: 21.5, label: 'Shop Stop' }, { x: 6, z: 21.5, label: 'VIBE Café' }, { x: 25, z: 13, label: 'washrooms' }, { x: 0, z: 39, label: 'the family park' }];
+  // ---------- park-first visit: drive to a drive-through bay -> walk to a door -> inside -> back -> drive on to island 4
   function parkTick(a, dt) {
     const c = a.cust, m = c.model;
-    if (!c.bay) {
-      const free = BAYS.filter((b) => !b.used); if (!free.length) { c.parked = true; c.phase = 'leaving'; rerouteExit(a, [[-33, 22.5]]); return; }
-      c.bay = free[Math.floor(rng() * free.length)]; c.bay.used = true;
-      const p = createPath([[a.x, a.z], [-30, 22.5], [c.bay.x - 3.5, 22.5], [c.bay.x - 0.6, 24], [c.bay.x, 26], [c.bay.x, c.bay.z]], { smooth: 2, vmax: 3, prio: 0, kind: 'site' });
-      sim.setPath(a, p, 0); a.stopS = p.length - 0.2; c.pstep = 'in'; return;
-    }
-    if (c.pstep === 'in' && a.v < 0.05 && a.s > a.path.length - 0.5) { // parked: driver walks to a door
-      m.setEngine(false); c.pstep = 'walk'; a.parked = true; a.ghost = false;
+    if (c.pstep === 'in' && a.v < 0.05 && a.s > a.path.length - 0.6) { // parked: driver walks to a door
+      m.setEngine(false); c.pstep = 'walk'; a.parked = true;
       const d = m.driver; const door = DOORS[Math.floor(rng() * DOORS.length)]; c.door = door;
-      if (d) { m.body.remove(d.root); ctx.scene.add(d.root); d.root.position.set(c.bay.x - 1.3, 0, c.bay.z - 1); d.setAnim('walk'); c.walker = { h: d, pts: [[c.bay.x - 1.3, 23], [door.x, door.z]], i: 0, back: false }; }
-      c.inside = 0; logStep(a, 'extras', `${c.name.split(' ')[0]} walks to ${door.label}`);
+      const sideX = c.bay.x - 1.3; // driver's door (right-hand drive, car facing +z): the -x side
+      if (d) { m.body.remove(d.root); ctx.scene.add(d.root); d.root.position.set(sideX, 0, c.bay.z - 0.6); d.setAnim('walk'); c.walker = { h: d, pts: [[sideX, PARK.bayZ0 - 0.6], [door.x, PARK.aisleZ - 1.2], [door.x, door.z]], i: 0, back: false }; }
+      c.inside = 0; logStep(a, 'lane', `${c.name.split(' ')[0]} parks and walks to ${door.label}`);
     }
     if (c.pstep === 'walk' && c.walker) {
-      const w = c.walker, h = w.h, P = h.root.position; const tgt = w.pts[w.i];
-      const dx = tgt[0] - P.x, dz = tgt[1] - P.z, d = Math.hypot(dx, dz);
+      const w = c.walker, h = w.h, Pp = h.root.position; const tgt = w.pts[w.i];
+      const dx = tgt[0] - Pp.x, dz = tgt[1] - Pp.z, d = Math.hypot(dx, dz);
       if (d < 0.3) { w.i++; if (w.i >= w.pts.length) { if (!w.back) { h.root.visible = false; c.pstep = 'inside'; c.inside = c.plan.parkFor; } else { h.root.visible = true; m.body.add(h.root); const st = m.seats[0]; h.root.position.set(st.x, st.y, st.z); h.root.rotation.y = 0; h.setAnim(st.anim); h.speed = 0; c.pstep = 'out'; } } }
-      else { h.speed = 1.3; h.root.rotation.y = Math.atan2(dx, dz); P.x += dx / d * 1.3 * dt; P.z += dz / d * 1.3 * dt; h.setUpper(w.back ? 'carry' : null); }
+      else { h.speed = 1.3; h.root.rotation.y = Math.atan2(dx, dz); Pp.x += dx / d * 1.3 * dt; Pp.z += dz / d * 1.3 * dt; h.setUpper(w.back ? 'carry' : null); }
       h.update(dt);
     }
-    if (c.pstep === 'inside') { c.inside -= dt; if (c.inside < 0) { const w = c.walker; w.back = true; w.pts = [[c.door.x, c.door.z + 0.5], [c.bay.x - 1.3, 23], [c.bay.x - 1.3, c.bay.z - 1]]; w.i = 0; w.h.root.visible = true; c.pstep = 'walk'; } }
-    if (c.pstep === 'walk' && !c.walker) { c.pstep = 'out'; }
-    if (c.pstep === 'out') { // reverse out of the bay, then drive to the exit
-      m.setEngine(true); a.parked = false;
-      const p = createPath([[c.bay.x, c.bay.z], [c.bay.x, 25.2], [c.bay.x + 1.2, 23.4], [c.bay.x + 3.2, 22.6]], { smooth: 2, vmax: 1.6, prio: 0, kind: 'site' });
-      sim.setPath(a, p, 0); a.reverse = true; a.stopS = p.length - 0.1; c.pstep = 'rev';
+    if (c.pstep === 'inside') { c.inside -= dt; if (c.inside < 0) { const w = c.walker; w.back = true; w.pts = [[c.door.x, PARK.aisleZ - 1.2], [c.bay.x - 1.3, PARK.bayZ0 - 0.6], [c.bay.x - 1.3, c.bay.z - 0.6]]; w.i = 0; w.h.root.visible = true; c.pstep = 'walk'; } }
+    if (c.pstep === 'walk' && !c.walker) { c.inside = (c.inside || c.plan.parkFor) - dt; if (c.inside < 0) c.pstep = 'out'; else return; }
+    if (c.pstep === 'out') { // drive forward out of the bay into the back aisle, round to island 4
+      m.setEngine(true); a.parked = false; c.bay.used = false;
+      const p = finalise(P(parkOutRoute(c.bay, c.lane.island, c.lane.side)));
+      const lz = c.lane.z; addStopAt(p, EAST.north, lz + 4, 'yield', (b) => crossBusy(b, lz), 2);
+      sim.setPath(a, p, 0); a.stopS = null; c.pstep = 'done'; c.phase = 'queue'; c.lane.q.join(a.id, ctx.time, m.length); logStep(a, 'queue', `Back from ${c.door?.label || 'the shop'} — joins the ${laneLabel(c.lane)} queue`);
     }
-    if (c.pstep === 'rev' && a.v < 0.05 && a.s > a.path.length - 0.3) { a.reverse = false; c.bay.used = false; c.parked = true; c.phase = 'leaving'; rerouteExit(a, [[c.bay.x + 3.2, 22.6], [c.bay.x - 2, 22.2], [-33, 21.8], [-38.8, 18], [-38.8, -6], [-42, -12], [-50, -12], [-55, -30]]); }
-  }
-  function rerouteExit(a, head) {
-    const p = createPath([[a.x, a.z], ...head, ...ROUTES.exit], { smooth: 2, prio: 0, kind: 'site' });
-    const sOut = p.project(-61, -63.5); p.vmax = (s) => (s > sOut + 3 ? 8 : 4.2); p.sOutGate = sOut;
-    p.stops.push({ s: sOut, kind: 'yield', test: (b) => sim.near(-48, LANE0, 26, (o) => o !== b && o.path.group === 'WB' && o.path.lane === 0 && o.x > -70 && o.x < -25 && (o.v > 0.8 || o.x < -58)).length > 0 });
-    sim.setPath(a, p, 0); a.stopS = null;
   }
 
   // ---------- the PSO fuel tanker for the decanting demo (enter at IN, stop at the tanker bay, leave at OUT; never reverses)
   function spawnTanker() {
     const model = createVehicle('psoTanker', { rng, driver: { gender: 'm', style: 'shalwar', outfit: { top: 0x12509e }, cap: 0x12509e }, photoSafe: ctx.settings.photoSafe });
     T.group.add(model.root);
-    const pts = [[ROAD_X0, LANE0], [96, LANE0], ...ROUTES.entry.slice(0, -1), ...ROUTES.tanker.slice(1)];
-    const p = createPath(pts, { smooth: 2, prio: 3, kind: 'site' }); const sSite = p.project(96, LANE0); p.vmax = (s) => (s < sSite ? 11 : 3.5);
+    const p = createPath(tankerRoute(), { smooth: 2, prio: 3, kind: 'site' }); const sSite = p.project(GATES.in.x1 + 5, LANE0); p.vmax = (s) => (s < sSite ? 11 : 3.5);
     const a = spawnAgent('psoTanker', p, 0, { model, ctrl: { pre() {}, end() {} }, v: 9, prio: 3 });
-    a.keepModel = true; a.stopS = p.project(TANKER_STOP.x, TANKER_STOP.z);
+    a.keepModel = true; a.stopS = p.project(TANKER_STOP.x, TANKER_STOP.z); tankerAgent = a;
     let entered = false;
     const t = {
       vehicle: model, agent: a,
       arrived: () => a.alive && a.v < 0.05 && Math.abs(a.s - a.stopS) < 0.5,
       leave() {
-        const q = createPath([[a.x, a.z], ...ROUTES.tankerExit.slice(1), ...ROUTES.exit.slice(1)], { smooth: 2, prio: 3, kind: 'site' }); q.vmax = 3.5;
-        sim.setPath(a, q, 0); a.stopS = null; a.ctrl = { pre() {}, end: (b) => { sim.setPath(b, net.WB[0], Math.max(0, 258 - b.x)); b.ctrl = T.driverCtrl || null; b.keepModel = false; if (!b.ctrl) despawn(b); } };
+        const q = createPath(tankerExitRoute({ x: a.x, z: a.z }), { smooth: 2, prio: 3, kind: 'site' }); const sOut = q.project(GATES.out.x - 1.2, ROAD.footSouth.z0 + 0.4);
+        q.vmax = (s) => (s > sOut + 3 ? 6.5 : 3.5); q.stops.push({ s: sOut, kind: 'yield', test: (b) => exitYield({ ...b, cust: { phase: 'leaving' } }) });
+        sim.setPath(a, q, 0); a.stopS = null;
+        a.ctrl = { pre() {}, end: (b) => { if (tankerAgent === b) tankerAgent = null; sim.setPath(b, net.WB[0], Math.max(0, X1 - b.x)); b.ctrl = T.driverCtrl || null; b.keepModel = false; if (!b.ctrl) despawn(b); } };
       },
     };
-    a.ctrl.pre = (b) => { b.model.setLights({ hazard: b.v < 0.5 && b.s > sSite }); if (!entered && b.z > GATES.in.gantryZ && b.x > 60) { entered = true; ctx.bus.emit('gate:entry', { vehicle: { plate: model.plate.text, kind: 'tanker', optedIn: false, driverName: 'PSO tanker crew', type: 'psoTanker' }, lane: 'tanker' }); } };
+    a.ctrl.pre = (b) => { b.model.setLights({ hazard: b.v < 0.5 && b.s > sSite }); if (!entered && b.z > GATES.in.z + 1 && b.x > GATES.in.x0 - 6) { entered = true; ctx.bus.emit('gate:entry', { vehicle: { plate: model.plate.text, kind: 'tanker', optedIn: false, driverName: 'PSO tanker crew', type: 'psoTanker' }, lane: 'tanker' }); } };
     return t;
   }
 
@@ -269,7 +311,7 @@ export async function installCustomers(ctx, T) {
     nextT -= dt;
     if (nextT < 0) { nextT = (24 + rng() * 22) / Math.max(0.4, T.density()); spawnCustomer(); }
   }, { hz: 4 });
-  for (let i = 0; i < 3; i++) spawnCustomer({ near: 125 + i * 40 });
+  for (let i = 0; i < 3; i++) spawnCustomer({ near: SPAWN_NEAR_X - 15 + i * 40 });
   ctx.bus.on('order:delivered', () => {});
 
   // ---------- Journey Cam (key J): follows a random customer through every step with a timeline strip

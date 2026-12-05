@@ -7,7 +7,10 @@ import * as THREE from 'three';
 import { createHumanoid } from './humanoid.js';
 import { randomPerson, HEROES, heroOpts, createPerson } from './persons.js';
 import { createAgent, setPath, stepCrowd } from '../sim/crowd.js';
-import { ROAD, ZONES, GATES } from '../site/plan.js';
+import { ROAD, ZONES, GATES, SITE, FREE_KIOSKS } from '../site/plan.js';
+import { ZEBRAS } from '../traffic/network.js';
+import { ISLANDS } from '../site/plan.js';
+const ISLAND_END = Math.max(...ISLANDS.map((i) => i.x1));
 
 const LINES = {
   guard: ['Aaiye, aaiye — left lane, please.', 'Welcome to PSO — follow the lane guide.', 'Slowly please, 10 km/h on site.'],
@@ -27,14 +30,23 @@ export async function installPeople(ctx) {
   // ---------- footpath walkers (district) and forecourt walkway shoppers
   const FS = (ROAD.footSouth.z0 + ROAD.footSouth.z1) / 2, FN = (ROAD.footNorth.z0 + ROAD.footNorth.z1) / 2;
   const walkers = [];
-  const ZEB = [{ id: 'mid', x: -108 }, { id: 'junction', x: -134 }];
+  const ZEB = ZEBRAS.map((z) => ({ id: z.id, x: (z.x0 + z.x1) / 2 }));
   function footRoute(side) {
-    const z = side < 0 ? FS : FN, dir = rng() < 0.5 ? 1 : -1, x0 = (rng() * 2 - 1) * 230;
+    const z = side < 0 ? FS : FN, dir = rng() < 0.5 ? 1 : -1, x0 = (rng() * 2 - 1) * (ROAD.x1 - 30);
     const keep = dir > 0 ? -0.6 : 0.6; // keep-left lanes on the footpath
-    return { start: [x0, z + keep * (side < 0 ? 1 : -1)], pts: [[dir * 245, z + keep * (side < 0 ? 1 : -1)]] };
+    return { start: [x0, z + keep * (side < 0 ? 1 : -1)], pts: [[dir * (ROAD.x1 - 15), z + keep * (side < 0 ? 1 : -1)]] };
   }
-  const WALK_ZONE = [[-33, -1.6], [30, -1.6]];
-  function walkwayRoute() { const a = rng() < 0.5; const z = -1.6 + (rng() - 0.5) * 0.8; return { start: [a ? -33 : 30, z], pts: [[-18 + rng() * 30, z], [a ? 30 : -33, z]] }; }
+  // forecourt-side walkway along the building's north face (between the service lane and the shopfronts)
+  const B = ZONES.building, WZ = B.z0 - 0.75, WX0 = B.x0 + 0.5, WX1 = B.x1 - 0.5;
+  const kioskOnWalk = FREE_KIOSKS.filter((k) => k.z > B.z0 - 2 && k.x > WX0 && k.x < WX1);
+  function walkwayRoute() {
+    const a = rng() < 0.5; const z = WZ + (rng() - 0.5) * 0.3; const xs = [a ? WX0 : WX1, a ? WX1 : WX0];
+    const pts = []; const mid = xs[0] + (xs[1] - xs[0]) * (0.3 + rng() * 0.4);
+    // step around free-standing kiosks on the walkway
+    for (const k of kioskOnWalk.slice().sort((p, q) => (a ? p.x - q.x : q.x - p.x))) pts.push([k.x - (a ? 1.2 : -1.2), z], [k.x, Math.min(z, k.z - 0.9)], [k.x + (a ? 1.2 : -1.2), z]);
+    pts.push([mid, z], [xs[1], z]);
+    return { start: [xs[0], z], pts: pts.filter((p) => (a ? p[0] >= xs[0] : p[0] <= xs[0])).sort((p, q) => (a ? p[0] - q[0] : q[0] - p[0])) };
+  }
   const nFoot = Math.round((ctx.tier?.npc >= 40 ? 34 : 18) * calm()), nWalk = Math.round(10 * calm());
   function spawnWalker(kind) {
     const r = kind === 'walkway' ? walkwayRoute() : footRoute(rng() < 0.6 ? -1 : 1);
@@ -52,7 +64,7 @@ export async function installPeople(ctx) {
   function tryCross(p) {
     const z = ZEB.find((q) => Math.abs(q.x - p.ag.x) < 1.2); if (!z || p.cross || rng() < 0.6) return;
     const T = ctx.services.traffic; if (!T?.zebraClear?.(z.id)) { p.ag.wait = 1.5; return; }
-    const from = p.ag.z, to = from > -80 ? FN : FS;
+    const from = p.ag.z, to = from > (FS + FN) / 2 ? FN : FS;
     T.zebraEnter(z.id); p.cross = z.id; p.resume = p.ag.path.slice(p.ag.i);
     setPath(p.ag, [[z.x, from], [z.x, to], [z.x + (p.resume[0]?.[0] > z.x ? 2 : -2), to]]); p.ag.speed = p.base * 1.25;
   }
@@ -60,33 +72,34 @@ export async function installPeople(ctx) {
   // ---------- static vignettes
   const statics = [];
   const st = (spec, x, z, yaw, anim, extra = {}) => { const h = mk(spec); h.root.position.set(x, extra.y || 0, z); h.root.rotation.y = yaw; h.setAnim(anim); const p = add(h, 'static', extra); statics.push(p); return p; };
-  // café terrace (VIBE front) and family park picnic
-  const sitSpecs = ['saima', 'bilal', 'nazia', 'amna', 'hamza', 'zara'];
-  for (let i = 0; i < Math.round(6 * calm()); i++) { const x = -2 + i * 2.6, z = -3.4 - (i % 2) * 1.2; const p = st(heroOpts(sitSpecs[i]) || randomPerson(rng), x, z, i % 2 ? 0 : Math.PI, 'sit'); p.h.setSeat?.({ hip: 0.46 }); if (i % 3 === 0) p.h.prop('cup'); }
-  // family selfie at the lake
-  const fam = [st(heroOpts('imran'), 12, 44.5, Math.PI, 'selfie'), st(heroOpts('fatima'), 12.7, 44.6, Math.PI, 'idle'), st({ ...randomPerson(rng, { role: 'child' }) }, 11.4, 44.3, Math.PI, 'wave')];
+  // family selfie on the pond's east bank (pond behind them)
+  const L = ZONES.lake, fx = L.cx + L.rx + 1.8;
+  const fam = [st(heroOpts('imran'), fx, L.cz, Math.PI / 2, 'selfie'), st(heroOpts('fatima'), fx + 0.1, L.cz + 0.7, Math.PI / 2, 'idle'), st({ ...randomPerson(rng, { role: 'child' }) }, fx - 0.1, L.cz - 0.65, Math.PI / 2, 'wave')];
   fam[0].h.prop('phone'); fam[0].say = LINES.selfie;
   // tyre-pressure check at AutoCare
-  const tyre = st(heroOpts('kashif'), -44.5, -4.5, Math.PI / 2, 'tyre'); tyre.say = LINES.tyre;
+  const tyre = st(heroOpts('kashif'), ZONES.autocare.x1 - 2.5, ZONES.autocare.z0 + 1.2, Math.PI / 2, 'tyre'); tyre.say = LINES.tyre;
   // chai dhaba across the road
-  const D = ctx.services.traffic?.district?.dhaba || { x: -62, z: -96.5 };
+  const D = ctx.services.traffic?.district?.dhaba || { x: -80, z: ROAD.footNorth.z0 - 1.5, seats: [] };
   for (let i = 0; i < 4; i++) { const p = st(randomPerson(rng, { role: i === 0 ? 'elder' : 'customer', gender: 'm' }), D.x - 2 + i * 1.4, D.z - 1.2 - (i % 2) * 0.6, i % 2 ? 0 : Math.PI, i === 0 ? 'drink' : 'talk'); if (i !== 1) p.h.prop('cup'); }
+  // dhaba regulars on the plastic chairs (chai, newspapers, talk)
+  const sitSpecs = ['saima', 'bilal', 'raza', 'ghulam', 'farhan', 'zara'];
+  ;(D.seats || []).slice(0, Math.round(4 * calm())).forEach((s, i) => { const p = st(heroOpts(sitSpecs[i]) || randomPerson(rng), s.x, s.z, s.yaw, 'sit'); p.h.setSeat?.({ hip: 0.46 }); if (i % 2 === 0) p.h.prop('cup'); });
   // bus-stop waiters
-  for (const b of ctx.services.traffic?.district?.busStops || []) for (let i = 0; i < 2; i++) st(randomPerson(rng), b.x - 1 + i * 1.6, b.z, b.z > -80 ? Math.PI : 0, i ? 'phone' : 'idle');
+  for (const b of ctx.services.traffic?.district?.busStops || []) for (let i = 0; i < 2; i++) st(randomPerson(rng), b.x - 1 + i * 1.6, b.z, b.yaw ?? 0, i ? 'phone' : 'idle');
   // security guard at the IN gate: beckons when a customer car approaches
-  const guard = st(heroOpts('khalid') || randomPerson(rng, { role: 'guard' }), GATES.in.x - 4.2, GATES.in.gantryZ + 1.5, Math.PI * 0.75, 'idle');
+  const guard = st(heroOpts('khalid') || randomPerson(rng, { role: 'guard' }), GATES.in.x1 + 1.1, SITE.z0 + 1.0, -Math.PI * 0.7, 'idle');
   guard.say = LINES.guard; let guardT = 0;
 
   // ---------- VIBE café runner (takes runner:dispatch jobs; digital/runner.js falls back to its own runner otherwise)
-  const DOOR = { x: 6, z: -0.8 };
+  const DOOR = { x: (ZONES.vibe.x0 + ZONES.vibe.x1) / 2, z: ZONES.vibe.z0 - 0.4 };
   const runner = add(mk(heroOpts('hina') || randomPerson(rng, { role: 'runner' })), 'runner', { jobs: [], job: null });
   runner.h.root.position.set(DOOR.x, 0, DOOR.z); runner.h.root.visible = false;
-  const vehPos = (order) => { const v = (ctx.services.traffic?.siteVehicles?.() || []).find((s) => s.plate && s.plate === order.plate); return v ? { x: v.pos.x, z: v.pos.z + (v.pos.z > -30 ? 1.6 : -1.6) } : null; };
+  const vehPos = (order) => { const v = (ctx.services.traffic?.siteVehicles?.() || []).find((s) => s.plate && s.plate === order.plate); return v ? { x: v.pos.x, z: v.pos.z - 1.5 } : null; }; // driver's window (right-hand drive, facing west) = north side
   ctx.bus.on('runner:dispatch', ({ order, target }) => { if (order) runner.jobs.push({ order, target }); });
   function startJob(j) {
     const tg = vehPos(j.order) || (j.target ? { x: j.target.x, z: j.target.z } : null); if (!tg) return;
     const P = [[DOOR.x, DOOR.z - 0.6]];
-    if (tg.z < ZONES.canopy.z1 + 3) P.push([10.6, -12.5], [10.6, tg.z], [tg.x, tg.z]); else P.push([tg.x, Math.min(DOOR.z - 1.5, tg.z)], [tg.x, tg.z]);
+    if (tg.z < ZONES.canopy.z1 + 3) { const ex = ISLAND_END + 1.6; P.push([ex, ZONES.canopy.z1 - 0.6], [ex, tg.z], [tg.x, tg.z]); } else P.push([tg.x, Math.min(DOOR.z - 1.5, tg.z)], [tg.x, tg.z]);
     try { ctx.services.orders?.set(j.order, 'out-to-car'); } catch (e) { /* order already moved on */ }
     runner.job = { ...j, tg, out: true }; runner.h.root.visible = true; runner.h.root.position.set(DOOR.x, 0, DOOR.z);
     runner.ag = createAgent({ x: DOOR.x, z: DOOR.z, speed: 1.9, path: P }); runner.h.prop('tray');
@@ -106,7 +119,7 @@ export async function installPeople(ctx) {
 
   // ---------- update: weather reactions, LOD, crowd stepping
   const cam = new THREE.Vector3(); let frame = 0;
-  const blocked = (x, z) => (z < -68 && z > -91.5 && !ZEB.some((q) => Math.abs(x - q.x) < 2.2)) || (z < -4 && z > -60 && x > -85 && x < 85);
+  const blocked = (x, z) => (z < ROAD.footSouth.z0 && z > ROAD.footNorth.z1 && !ZEB.some((q) => Math.abs(x - q.x) < 2.2)) || (z < ZONES.building.z0 - 1.5 && z > SITE.z0 + 0.5 && x > SITE.x0 && x < SITE.x1);
   ctx.addSystem('people', (dt) => {
     frame++;
     const W = ctx.services.weather?.get?.() || {}; const rain = (W.rain || 0) > 0.3, storm = (W.storm || 0) > 0.5;
@@ -116,8 +129,8 @@ export async function installPeople(ctx) {
       const a = p.ag;
       if (p.kind === 'foot') {
         if (!p.cross) tryCross(p);
-        if (p.cross && a.done) { ctx.services.traffic?.zebraLeave?.(p.cross); p.cross = null; setPath(a, p.resume?.length ? p.resume : [[a.x > 0 ? -245 : 245, a.z]]); a.speed = p.base; }
-        if (a.done || Math.abs(a.x) > 244) { const r = footRoute(rng() < 0.6 ? -1 : 1); a.x = r.start[0]; a.z = r.start[1]; setPath(a, r.pts); }
+        if (p.cross && a.done) { ctx.services.traffic?.zebraLeave?.(p.cross); p.cross = null; setPath(a, p.resume?.length ? p.resume : [[a.x > 0 ? -(ROAD.x1 - 15) : ROAD.x1 - 15, a.z]]); a.speed = p.base; }
+        if (a.done || Math.abs(a.x) > ROAD.x1 - 16) { const r = footRoute(rng() < 0.6 ? -1 : 1); a.x = r.start[0]; a.z = r.start[1]; setPath(a, r.pts); }
       } else if (a.done) { const r = walkwayRoute(); setPath(a, r.pts); a.wait = 2 + rng() * 6; }
       a.speed = p.base * (storm ? 1.45 : rain ? 1.15 : 1);
       p.h.root.position.set(a.x, 0, a.z); if (a.v > 0.05) p.h.root.rotation.y = a.yaw;
@@ -127,7 +140,7 @@ export async function installPeople(ctx) {
     runnerTick(dt);
     // guard beckons approaching customers
     guardT -= dt;
-    const near = (ctx.services.traffic?.siteVehicles?.() || []).some((v) => Math.abs(v.pos.x - GATES.in.x) < 10 && v.pos.z < GATES.in.gantryZ + 3 && v.pos.z > -72);
+    const near = (ctx.services.traffic?.siteVehicles?.() || []).some((v) => Math.abs(v.pos.x - GATES.in.x) < 12 && v.pos.z < GATES.in.z + 4 && v.pos.z > ROAD.south.z0);
     guard.h.setAnim(near ? 'beckon' : 'idle');
     if (near && guardT < 0 && cam.distanceTo(guard.h.root.position) < 22) { guardT = 25; ctx.caption?.(LINES.guard[Math.floor(rng() * LINES.guard.length)], 'Khalid (security)'); }
     // LOD and animation budget

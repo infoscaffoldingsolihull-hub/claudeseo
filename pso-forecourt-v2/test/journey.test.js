@@ -40,3 +40,28 @@ test('crowd agents reach their goals without overlapping', () => {
   for (let i = 0; i < 600; i++) { stepCrowd([a, b], 0.05); minD = Math.min(minD, Math.hypot(a.x - b.x, a.z - b.z)); }
   assert.ok(a.done && b.done, 'arrived'); assert.ok(minD > 0.45, `minD ${minD}`);
 });
+
+// ---- site routes (src/traffic/layout.js): on paved ground, clear of buildings, lounges and islands
+import { carRoute, parkInRoute, parkOutRoute, motoRoute, shaheenRoute, evRoute, evExitRoute, evBackOut, EV_BAYS, tankerRoute, tankerExitRoute, solidRects, PARK, HANDOVER_X } from '../src/traffic/layout.js';
+import { chaikin } from '../src/traffic/path.js';
+import { ISLANDS, SITE, ROAD, GATES, TANKER_STOP } from '../src/site/plan.js';
+
+function sample(pts) { const p = chaikin(pts, 2); const out = []; for (let i = 0; i < p.length - 1; i++) { const [ax, az] = p[i], [bx, bz] = p[i + 1]; const L = Math.hypot(bx - ax, bz - az); for (let s = 0; s < L; s += 0.25) out.push([ax + (bx - ax) * s / L, az + (bz - az) * s / L]); } return out; }
+function checkRoute(name, pts, half = 0.95) {
+  const solids = solidRects();
+  for (const [x, z] of sample(pts)) {
+    for (const r of solids) assert.ok(!(x > r.x0 - half && x < r.x1 + half && z > r.z0 - half && z < r.z1 + half), `${name} hits ${r.what} at (${x.toFixed(1)},${z.toFixed(1)})`);
+    const onRoad = z <= ROAD.south.z1 && z >= ROAD.south.z0 && x <= ROAD.x1 && x >= ROAD.x0;
+    const inSite = x > SITE.x0 + half && x < SITE.x1 - half && z > SITE.z0 && z < SITE.z1;
+    const atGate = z > ROAD.footSouth.z0 - 0.1 && z <= SITE.z0 + 0.1 && [GATES.in, GATES.out].some((g) => x > g.x0 - 4 && x < g.x1 + 4);
+    assert.ok(onRoad || inSite || atGate, `${name} leaves the paved network at (${x.toFixed(1)},${z.toFixed(1)})`);
+  }
+}
+test('every customer route stays on the road / plot and clear of buildings, lounges and islands', () => {
+  for (const i of ISLANDS) for (const s of [-1, 1]) checkRoute(`car i${i.id}${s}`, carRoute(i.id, s));
+  checkRoute('wash', carRoute(4, 1, 'wash'));
+  for (const b of [PARK.bays[0], PARK.bays.at(-1)]) { checkRoute('park-in', parkInRoute(b)); checkRoute('park-out N', parkOutRoute(b, 4, -1)); checkRoute('park-out S', parkOutRoute(b, 4, 1)); }
+  checkRoute('moto', motoRoute(), 0.5); checkRoute('shaheen', shaheenRoute()); for (const b of EV_BAYS) { checkRoute(`ev ${b.id}`, evRoute(b.x)); checkRoute(`ev-back ${b.id}`, evBackOut(b.x), 0.8); checkRoute(`ev-exit ${b.id}`, evExitRoute(b.x)); }
+  checkRoute('tanker', tankerRoute(), 1.3); checkRoute('tanker-exit', tankerExitRoute(TANKER_STOP), 1.3);
+  assert.ok(HANDOVER_X < GATES.out.x0 && PARK.bays.length >= 20);
+});
