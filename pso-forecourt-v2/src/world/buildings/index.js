@@ -308,7 +308,7 @@ export async function installBuildings(ctx) {
 
   // ---------- insights + areas
   const I = (id, x, y, z) => ctx.addInsight(id, { x, y, z });
-  I('washroom', LOG_SCREEN.x, 2.6, LOG_SCREEN.z - 0.4); I('vibe', ORDER_SPOT.x, 2.6, ORDER_SPOT.z); I('shopstop', -19, 2.8, -1.2);
+  I('washroom', LOG_SCREEN.x, 2.6, LOG_SCREEN.z - 0.4); I('complaints', LOG_SCREEN.x + 1.6, 2.6, LOG_SCREEN.z - 0.4); /* QR feedback → 24 h complaint clock */ I('vibe', ORDER_SPOT.x, 2.6, ORDER_SPOT.z); I('shopstop', -19, 2.8, -1.2);
   I('oil-change', -43.6, 3.2, -1.6); I('water', RW_SCREEN.x, 3.3, RW_SCREEN.z - 0.4);
   ctx.addArea('shopstop', 'Shop Stop', ZONES.shopStop); ctx.addArea('vibe', 'VIBE café', ZONES.vibe);
   ctx.addArea('washrooms', 'Washrooms', ZONES.washrooms); ctx.addArea('musalla', 'Musalla and wudu', ZONES.musalla);
