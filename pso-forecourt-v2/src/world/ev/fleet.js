@@ -119,6 +119,7 @@ export function createFleet(ctx, parent, { kind = 'car', count = 6, rng = Math.r
     setPort(i, st) { slots[i].port = st; },
     update(dt, t) {
       for (const s of slots) {
+        if (s.path && s.k >= s.path.length) { s.path = null; s.v = 0; }
         if (s.path) {
           const tgt = s.path[s.k];
           const dx = tgt[0] - s.x, dz = tgt[1] - s.z, d = Math.hypot(dx, dz);

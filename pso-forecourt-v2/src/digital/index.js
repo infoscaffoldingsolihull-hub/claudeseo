@@ -64,7 +64,7 @@ export async function installDigital(ctx) {
 
   /* ---------- player helpers ---------- */
   const veh = () => ctx.services.vehicles?.current?.();
-  const playerPlate = () => ctx.services.vehicles?.playerPlate?.() || veh()?.plate || veh()?.userData?.plate || PLAYER_PLATE;
+  const playerPlate = () => { const pp = ctx.services.vehicles?.playerPlate; return (typeof pp === 'function' ? pp() : pp) || veh()?.plate || veh()?.userData?.plate || PLAYER_PLATE; };
   const refPos = () => (ctx.mode === 'vehicle' && veh()?.position) || ctx.playerPos;
   function nearestPoint(p, r = 6) { let best = null, bd = r; for (const q of POINTS) { const d = Math.hypot(q.x - p.x, q.z - p.z); if (d < bd) { bd = d; best = q; } } return best; }
   function carTarget() {
