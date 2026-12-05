@@ -7,6 +7,12 @@
 import { rngFor } from '../../core/rng.js';
 import { SITE, ROAD, ZONES, GATES, pavedRects, inRect } from '../../site/plan.js';
 import { SPECIES, trunkRadius } from '../../sim/floraSpecies.js';
+import { ZEBRAS } from '../../traffic/network.js';
+import { streetLightSpots } from '../../traffic/layout.js';
+// keep road planting off the zebra crossings and 3 m clear of every street-light pole (same footpath / median)
+const onZebra = (x, pad) => ZEBRAS.some((z) => x > z.x0 - pad && x < z.x1 + pad);
+const LIGHTS = streetLightSpots(ZEBRAS.find((z) => z.id === 'z-mid'));
+const nearLight = (x, z, r = 3) => LIGHTS.some((l) => Math.abs(l.x - x) < r && Math.abs(l.z - z) < 2.5);
 
 const VARIANT_OF = (r, sp) => Math.floor(r() * (SPECIES[sp].variants || 1)) % (SPECIES[sp].variants || 1);
 
@@ -37,8 +43,10 @@ export function placeTrees(seed = 20261204) {
   const sightX = Math.min(GATES.in.x0, -GATES.out.x1) - 6;            // inner edge of the sight triangles (36)
   const vergeZ = (ROAD.footSouth.z0 + ROAD.footSouth.z1) / 2;
   const nG = 7, ax = sightX - gR - 5.6; // crowns clear the sight triangles and the tanker's turn-in by 1.5 m
-  for (let i = 0; i < nG; i++) add('gulmohar', -ax + (2 * ax) * i / (nG - 1), vergeZ, { scale: gs, zone: 'frontage', uplit: true, pit: true });
-  for (const sx of [-1, 1]) add('datePalm', sx * (SITE.x1 + 3.5), vergeZ, { scale: 0.82, zone: 'frontage', uplit: true, pit: true });
+  // slide a verge tree along the footpath until it is 3 m clear of the street-light poles
+  const offPole = (x) => { const l = LIGHTS.find((p) => Math.abs(p.z - vergeZ) < 2.5 && Math.abs(p.x - x) < 3); return l ? l.x + Math.sign(x - l.x || 1) * 3 : x; };
+  for (let i = 0; i < nG; i++) add('gulmohar', offPole(-ax + (2 * ax) * i / (nG - 1)), vergeZ, { scale: gs, zone: 'frontage', uplit: true, pit: true });
+  for (const sx of [-1, 1]) add('datePalm', offPole(sx * (SITE.x1 + 3.5)), vergeZ, { scale: 0.82, zone: 'frontage', uplit: true, pit: true });
 
   // ---- EAST BOUNDARY beside the Shaheen lane: neem in pits (non-shedding, evergreen screen)
   for (const z of [-33, -26, -19]) add('neem', SITE.x1 - 1.5, z, { scale: 0.6, zone: 'edge', pit: true });
@@ -86,17 +94,18 @@ export function placeTrees(seed = 20261204) {
   const med = (ROAD.median.z0 + ROAD.median.z1) / 2;
   const verge = ['neem', 'neem', 'peepal', 'gulmohar', 'conocarpus', 'ber', 'neem', 'gulmohar'];
   for (let x = ROAD.x0 + 6; x <= ROAD.x1 - 6; x += 8) {
-    if (Math.abs(x + 108) < 6) continue; // zebra crossing
+    if (onZebra(x, 4) || nearLight(x, footN)) continue; // zebra crossing, street-light pole
     const s = verge[Math.floor(r() * verge.length)];
     add(s, x + (r() - 0.5) * 2, footN, { scale: sc(0.5, 0.62), zone: 'district', hero: false });
   }
   for (let x = ROAD.x0 + 6; x <= ROAD.x1 - 6; x += 8) {
     if (x > SITE.x0 - 8 && x < SITE.x1 + 8) continue; // the site frontage has its own avenue
+    if (onZebra(x, 4) || nearLight(x, footS)) continue;
     const s = verge[Math.floor(r() * verge.length)];
     add(s, x + (r() - 0.5) * 2, footS, { scale: sc(0.5, 0.6), zone: 'district', hero: false });
   }
   for (let x = ROAD.x0 + 8, i = 0; x <= ROAD.x1 - 8; x += 10, i++) {
-    if (Math.abs(x + 108) < 7) continue;
+    if (onZebra(x, 5) || nearLight(x, med)) continue;
     if (i % 3 === 2) add('conocarpus', x, med, { scale: 0.7, zone: 'district', hero: false });
     else add('datePalm', x, med, { scale: sc(0.78, 0.9), zone: 'district', hero: false });
   }
@@ -130,7 +139,7 @@ export function placeLowPlanting(seed = 20261204) {
   // median planters between the palms
   const med = (ROAD.median.z0 + ROAD.median.z1) / 2;
   for (let x = ROAD.x0 + 13; x <= ROAD.x1 - 13; x += 10) {
-    if (Math.abs(x + 108) < 8) continue;
+    if (onZebra(x, 6) || nearLight(x, med, 2.6)) continue;
     planters.push({ x, z: med, w: 3.0, d: 1.1, h: 0.45, raised: 0.2 });
     for (let k = 0; k < 3; k++) plants.push({ species: 'croton', x: x - 1 + k, z: med + (r() - 0.5) * 0.3, rot: r() * 6.283, scale: 0.8, y: 0.62 });
     for (let k = 0; k < 5; k++) plants.push({ species: 'marigold', x: x - 1.25 + k * 0.62, z: med + (k % 2 ? 0.32 : -0.32), rot: r() * 6.283, scale: 0.8, y: 0.62 });
