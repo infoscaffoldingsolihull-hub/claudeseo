@@ -23,6 +23,7 @@ const LY = EV;
 const EVL = ZONES.evLounge;
 const BAY_Z0 = LY.bayZ0, BAY_Z1 = LY.bayZ1, CHG_Z = LY.chgZ, CAR_Z = LY.carZ;
 const BAYS = LY.bays.map((b) => ({ ...b }));
+
 const MAP = LY.map;
 const ROUTES_TOEV_END = ROUTES.toEV[ROUTES.toEV.length - 1];
 const GREEN = '#1FA84E';
@@ -251,6 +252,8 @@ export async function installEVHub(ctx) {
   for (const b of BAYS) { b.slot = null; b.session = null; b.timer = 0; b.external = null; }
   const sessions = [];
   const bayOf = (bay) => (typeof bay === 'number' ? BAYS[bay] : BAYS.find((b) => b.id === bay));
+  const reserved = new Set(); // bays held for a customer EV on its way (see api.reserve)
+  const isFreeBay = (b) => b.rec.state === 'free' && b.slot === null && !b.session && !reserved.has(b.id);
   function startOn(b, { soc = 0.3, plate = null, slot = null, target = null, dir = null, vehicle = 'sedanEV' } = {}) {
     const s = createSession({ bay: b.id, charger: b.type, vehicle, soc, plate, now: ctx.time });
     b.session = s; b.rec.session = s; b.rec.state = 'charging'; b.rec.plate = plate; sessions.push(s);
@@ -288,6 +291,7 @@ export async function installEVHub(ctx) {
      *  With a root (an external car already parked) the plug goes to it; without, an EV arrives and plugs in. */
     startSession(bay, vehicle = {}) {
       const b = bayOf(bay); if (!b || b.rec.state !== 'free' || b.slot !== null) return null;
+      reserved.delete(b.id); // the reserving vehicle has arrived
       if (vehicle.root) {
         const p = new THREE.Vector3(); vehicle.root.getWorldPosition(p);
         const tgt = new THREE.Vector3(p.x, 0.85, p.z).lerp(new THREE.Vector3(b.x, 0.85, CHG_Z), 0.4);
@@ -298,8 +302,12 @@ export async function installEVHub(ctx) {
       return { bay: b.id, state: 'arriving', simulated: true };
     },
     /** Availability summary for the phone app / digital signage. */
-    status() { const free = BAYS.filter((b) => b.rec.state === 'free' && b.slot === null && !b.session); return { total: BAYS.length, free: free.length, dcFree: free.filter((b) => b.kind === 'dc').length, acFree: free.filter((b) => b.kind === 'ac').length, simulated: true }; },
+    status() { const free = BAYS.filter((b) => b.rec.state === 'free' && b.slot === null && !b.session && !reserved.has(b.id)); return { total: BAYS.length, free: free.length, dcFree: free.filter((b) => b.kind === 'dc').length, acFree: free.filter((b) => b.kind === 'ac').length, simulated: true }; },
     customerStop: { x: ROUTES_TOEV_END[0], z: ROUTES_TOEV_END[1] },
+    /** Hold a bay for a vehicle on its way (customer EVs), so the hub's own arrivals never take it. */
+    reserve(bay) { const b = bayOf(bay); if (!b || !isFreeBay(b)) return false; reserved.add(b.id); return true; },
+    release(bay) { const b = bayOf(bay); if (b) reserved.delete(b.id); },
+    isFree(bay) { const b = bayOf(bay); return !!b && isFreeBay(b); },
     stopSession(bay) { const b = bayOf(bay); if (!b?.session) return false; if (b.slot !== null) leave(b); else endOn(b); return true; },
     group,
   };
@@ -359,7 +367,7 @@ export async function installEVHub(ctx) {
     spawnT -= dt;
     if (spawnT < 0) {
       spawnT = (ctx.settings.calm ? 80 : 35) + rng() * 30;
-      const free = BAYS.filter((b) => b.rec.state === 'free' && b.slot === null);
+      const free = BAYS.filter((b) => isFreeBay(b));
       if (free.length > 2) arrive(free[Math.floor(rng() * free.length)]);
     }
   }, { near: { x: (LY.zone.x0 + LY.zone.x1) / 2, z: (LY.zone.z0 + LY.zone.z1) / 2, r: 85 } });

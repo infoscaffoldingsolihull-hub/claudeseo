@@ -42,7 +42,7 @@ export async function installCustomers(ctx, T) {
   const evFreeBay = () => {
     const hub = ctx.services.evhub; const busy = new Set((hub?.sessions?.() || []).map((x) => x.bay));
     if (hub?.status && hub.status().free - evMine.size <= 1) return null; // leave the hub's own arrivals some room
-    const free = EV_BAYS.filter((b) => !evMine.has(b.id) && !busy.has(b.id));
+    const free = EV_BAYS.filter((b) => !evMine.has(b.id) && !busy.has(b.id) && (hub?.isFree ? hub.isFree(b.id) : true));
     return free.length ? free[Math.floor(rng() * free.length)] : null;
   };
   const laneLoad = (l) => l.members.length;
@@ -118,7 +118,7 @@ export async function installCustomers(ctx, T) {
     const model = createVehicle(type, { rng, color: kind === 'ev' ? 0xf2f4f6 : undefined, passengers: kind === 'car' && rng() < 0.45 ? 1 + Math.floor(rng() * 2) : 0, photoSafe: ctx.settings.photoSafe,
       driver: { ...(ctx.services.people?.randomPerson?.(rng, { role: kind === 'moto' ? 'rider' : 'driver', gender }) || { gender }), gender } });
     T.group.add(model.root);
-    if (bay) bay.used = true; if (evBay) evMine.add(evBay.id);
+    if (bay) bay.used = true; if (evBay) { evMine.add(evBay.id); ctx.services.evhub?.reserve?.(evBay.id); } // the hub's own fleet now skips this bay
     const a = spawnAgent(type, path, sStart, { model, ctrl: CTRL, v: 9, prio: 0 });
     const j = createJourney(plan, ctx.time, { kind: type, plate: model.plate.text, name });
     a.keepModel = true; a.cust = { j, lane, plan, model, name, phase: 'approach', point: null, t: 0, svcStart: 0, still: 0, walker: null, order: null, bay, evBay };
@@ -178,7 +178,7 @@ export async function installCustomers(ctx, T) {
         leave(a); m.setEngine(true); c.phase = 'evReverse'; a.reverse = true; sim.setPath(a, P(evBackOut(c.evBay.x), { smooth: 1 }), 0); a.path.vmax = () => 1.6; a.stopS = a.path.length - 0.05;
       }
       if (c.phase === 'evReverse' && a.s > a.path.length - 0.4 && a.v < 0.15) {
-        a.reverse = false; evMine.delete(c.evBay.id); c.phase = 'leaving';
+        a.reverse = false; evMine.delete(c.evBay.id); ctx.services.evhub?.release?.(c.evBay.id); c.phase = 'leaving';
         const p = finalise(P(evExitRoute(c.evBay.x)));
         addStopAt(p, EV_MERGE.x, EV_MERGE.z, 'yield', (b) => sim.near(EAST.south, LANES.service - 7, 7, (o) => o !== b && o.hz > 0.5 && o.v > 0.3).length > 0 || sim.near(EAST.south - 1, LANES.service, 3, (o) => o !== b).length > 0, 2);
         addStopAt(p, SERVICE_HOLD_X, LANES.service, 'hold', () => tankerBlocking());
