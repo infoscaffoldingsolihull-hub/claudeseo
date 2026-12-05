@@ -50,7 +50,7 @@ export const ZONES = {
   driveThru: { x: 25, z: 12 },
   autocare: { x0: -57, x1: -36, z0: 0, z1: 15 },
   autowash: { x0: -57, x1: -46, z0: -34, z1: -4 },
-  rainwater: { x0: -45, x1: -40, z0: -34, z1: -26 },
+  rainwater: { x0: -58, x1: -53, z0: -43, z1: -36 }, // NW corner, west of the OUT gate and clear of the moto/tanker exit lane at x -41
   tankFarm: { x0: -16, x1: 0, z0: -5.5, z1: 0.5 },
   tankerBay: { x0: -30, x1: -10, z0: -6.5, z1: -0.5 },
   parking: { x0: -50, x1: 40, z0: 19, z1: 30 },
