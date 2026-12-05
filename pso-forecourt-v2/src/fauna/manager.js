@@ -263,7 +263,7 @@ export async function createFauna(ctx, { trees, track, benches, perches, water }
       const [tx, tz] = a.path[a.pi];
       spd = speedFor(a, b.pace);
       const d = steer(a, dt, tx, tz, spd);
-      if (d < 0.25) { a.pi++; if (a.pi >= a.path.length) a.path = null; }
+      if (d < 0.25) { a.pi++; if (!a.path || a.pi >= a.path.length) a.path = null; /* steer() may already have dropped the path */ }
       if (updateStuck(a.stuck, a.pos.x, a.pos.z, true, dt)) { a.path = null; a.brain.t = a.brain.dur; }
     } else { a.speed *= Math.max(0, 1 - dt * 4); if (a.speed > 0.02) { a.pos.x += Math.sin(a.heading) * a.speed * dt; a.pos.z += Math.cos(a.heading) * a.speed * dt; if (!isWalkable(a.habitat.grid, a.pos.x, a.pos.z)) { a.pos.x -= Math.sin(a.heading) * a.speed * dt; a.pos.z -= Math.cos(a.heading) * a.speed * dt; a.speed = 0; } } }
     // stay inside the park: hard clamp (never leaves)
@@ -288,13 +288,13 @@ export async function createFauna(ctx, { trees, track, benches, perches, water }
     if (a.swim) {
       P.mode = 'swim';
       if (st === 'approach' && b.goal === 'player') { const pp = playerPos(); const gp = nearestWalkable(lakeGrid, pp.x, pp.z); if (gp) { a.path = [gp]; a.pi = 0; } }
-      if (a.path && a.pi < a.path.length) { const [tx, tz] = a.path[a.pi]; const d = steer(a, dt, tx, tz, speedFor(a, Math.max(1, b.pace))); if (d < 0.3) { a.pi++; if (a.pi >= a.path.length) a.path = null; } if (updateStuck(a.stuck, a.pos.x, a.pos.z, true, dt)) a.path = null; }
+      if (a.path && a.pi < a.path.length) { const [tx, tz] = a.path[a.pi]; const d = steer(a, dt, tx, tz, speedFor(a, Math.max(1, b.pace))); if (d < 0.3) { a.pi++; if (!a.path || a.pi >= a.path.length) a.path = null; /* steer() may already have dropped the path */ } if (updateStuck(a.stuck, a.pos.x, a.pos.z, true, dt)) a.path = null; }
       else a.speed *= 0.95;
       a.pos.y = water ? water.heightAt(a.pos.x, a.pos.z) - 0.02 : WATER_Y;
       if (a.speed > 0.15 && water && rng() < dt * 1.2) water.addRipple(a.pos.x, a.pos.z, a.size > 0.8 ? 0.8 : 0.4);
     } else {
       P.mode = 'stand';
-      if (a.path && a.pi < a.path.length) { const [tx, tz] = a.path[a.pi]; const d = steer(a, dt, tx, tz, speedFor(a, b.pace)); if (d < 0.25) { a.pi++; if (a.pi >= a.path.length) a.path = null; } if (updateStuck(a.stuck, a.pos.x, a.pos.z, true, dt)) a.path = null; }
+      if (a.path && a.pi < a.path.length) { const [tx, tz] = a.path[a.pi]; const d = steer(a, dt, tx, tz, speedFor(a, b.pace)); if (d < 0.25) { a.pi++; if (!a.path || a.pi >= a.path.length) a.path = null; /* steer() may already have dropped the path */ } if (updateStuck(a.stuck, a.pos.x, a.pos.z, true, dt)) a.path = null; }
       else a.speed *= 0.9;
       a.pos.y = ctx.groundAt(a.pos.x, a.pos.z);
     }
