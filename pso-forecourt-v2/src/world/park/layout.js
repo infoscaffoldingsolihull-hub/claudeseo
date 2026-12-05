@@ -1,90 +1,88 @@
-// PSO BAGH LAYOUT — pure data for the family park (no THREE). Coordinates in
-// metres from src/site/plan.js zones. Positions were chosen around the flora
-// workstream's park trees (banyan at (-40, 52), cherry grove, maples, peepal…)
-// keeping ≥ 2 m between my structures and any trunk.
+// PSO BAGH LAYOUT — pure data for the family garden (no THREE). A 112 x 12 m
+// strip behind the parking wall on the 20-kanal plot. Every position is
+// derived from src/site/plan.js (ZONES.park, ZONES.parkWall, ZONES.lake);
+// the numbers below are offsets inside that strip.
+//
+//  west                                                                      east
+//  banyan + chabutra | play corner | petting corner | picnic lawn | gate | deck · pond (fountain, falls) | pony ring | stable | aviary
+//  ------------------------------- garden walk along the wall (z0 + 1.1) --------------------------------------------------------------
 import { ZONES } from '../../site/plan.js';
 
-export const PARK = ZONES.park;           // x -70..70, z 40..64
-export const WALL = ZONES.parkWall;       // z 39.5, h 2.4, gate x 0, w 5
-export const LAKE = ZONES.lake;           // cx 18, cz 52, rx 22.5, rz 8
-export const WATER_Y = 0.14;
+export const PARK = ZONES.park;           // x -56..56, z 32..44
+export const WALL = ZONES.parkWall;       // z 31, h 2.4, gate x 0, w 4
+export const LAKE = ZONES.lake;           // the pond: centre (18, 38), rx 9, rz 3.6
+export const WATER_Y = 0.12;
+const X0 = PARK.x0, X1 = PARK.x1, Z0 = PARK.z0, Z1 = PARK.z1;
+const ZM = (Z0 + Z1) / 2;
 
-/** Fallback copy of the flora park trees (used if flora is not installed). */
-export const FALLBACK_TREES = [
-  ['banyan', -40, 52], ['cherry', -20, 44.5], ['cherry', -13.8, 44], ['cherry', -8.6, 47.6], ['cherry', -18.6, 50.6], ['cherry', -12.4, 53.4],
-  ['cherry', -20.2, 57.4], ['cherry', -14, 60.6], ['cherry', -7.6, 59.6], ['maple', 45.2, 44.4], ['maple', 47, 50.6], ['maple', 45.4, 57], ['maple', 51.5, 61],
-  ['maple', 53.5, 45.5], ['peepal', -63, 46.2], ['peepal', 64, 54], ['semal', -62, 58.6], ['semal', 59, 46], ['millingtonia', -26, 43.2], ['millingtonia', 34, 62.2],
-  ['millingtonia', 60, 61.6], ['kachnar', -26.5, 60.6], ['kachnar', 2, 62.2], ['kachnar', 25, 62.4], ['ber', -55, 62], ['ber', 40, 42.4], ['ber', 67, 43.2],
-  ['gulmohar', 11, 62.4], ['neem', -66.5, 52.5], ['datePalm', -4.5, 42.6], ['datePalm', 4.5, 42.6],
-].map(([species, x, z]) => ({ species, x, z }));
+/** Main garden walk along the wall (E-W) and the loop south of the pond. */
+export const WALK = { z: Z0 + 1.1, w: 1.5, x0: X0 + 0.8, x1: X1 - 0.8 };
+export const GATE_PLAZA = { x0: WALL.gateX - 2.5, x1: WALL.gateX + 2.5, z0: WALL.z + 0.25, z1: WALK.z + 1.1 };
+export const POND_LOOP = { z: Z1 - 1.6, w: 1.2, x0: LAKE.cx - LAKE.rx - 4, x1: LAKE.cx + LAKE.rx + 3.2 };
 
-export const ISLAND = { x: 8, z: 49.8, r: 1.8 };
-export const BRIDGE = { x: 8, z0: 44.0, z1: 48.3, w: 1.7, rise: 0.55 };       // north shore -> island (N-S)
-export const DECK = { x0: 24, x1: 31, z0: 44.0, z1: 46.8, y: 0.28 };          // lake-side deck over the north shore
-export const FALLS = { x: 38.8, z: 52, top: 1.9, width: 1.8, fx: -1 };       // rock pile in the east tip, falling west
-export const ROCKS = { x: 39.6, z: 52, rx: 2.0, rz: 2.6 };
-export const WILLOWS = [{ x: 8.6, z: 50.4, s: 0.9 }, { a: 160, e: 0.94, s: 1.0 }, { a: 205, e: 0.95, s: 1.05 }];
+/** Pond features. The fountain stands in the middle; the falls tumble west off a rock pile at the east tip. */
+export const FOUNTAIN = { x: LAKE.cx, z: LAKE.cz, r: 0.95 };
+export const FALLS = { x: LAKE.cx + LAKE.rx + 0.55, z: LAKE.cz, top: 1.35, width: 1.1, fx: -1 };
+export const ROCKS = { x: LAKE.cx + LAKE.rx + 1.35, z: LAKE.cz, rx: 1.3, rz: 1.8 };
+/** Timber viewing deck over the pond's west tip (ducks come here to be fed). */
+export const DECK = { x0: LAKE.cx - LAKE.rx - 4.0, x1: LAKE.cx - LAKE.rx + 0.8, z0: LAKE.cz - 1.4, z1: LAKE.cz + 1.4, y: 0.3 };
+/** No island in a pond this size (water.js takes r 0). */
+export const ISLAND = { x: LAKE.cx, z: LAKE.cz, r: 0 };
+/** Weeping willows on the pond shore (x, z, scale). */
+export const WILLOWS = [{ x: LAKE.cx - LAKE.rx + 1.6, z: Z1 - 3.0, s: 0.7 }, { x: LAKE.cx + LAKE.rx * 0.84, z: Z1 - 3.0, s: 0.68 }];
 
+/** Banyan with its chabutra (raised round brick platform) at the west end. */
+export const BANYAN = { x: X0 + 7.5, z: ZM + 0.2 };
+export const CHABUTRA = { x: BANYAN.x, z: BANYAN.z, r: 2.15, h: 0.45 };
+
+export const PLAYGROUND = { x0: X0 + 15.5, x1: X0 + 25.5, z0: Z0 + 3.0, z1: Z1 - 1.2 };
 export const ENCLOSURES = {
-  deer: { x0: -69.5, x1: -50, z0: 43, z1: 63.6, fence: 'deer', gates: [], feeder: { x: -50, z: 52 } },
-  dogs: { x0: -48, x1: -31, z0: 57.8, z1: 63.6, fence: 'picket', gates: [{ side: 'z0', at: -36, w: 1.4 }] },
-  petting: { x0: -30, x1: -22.5, z0: 52, z1: 58, fence: 'low', gates: [{ side: 'z0', at: -26, w: 1.2 }] },
-  aviary: { x0: 55, x1: 69, z0: 48.2, z1: 59.5, h: 6.2, gates: [{ side: 'x0', at: 53.8, w: 1.6 }] },
+  petting: { x0: X0 + 28.5, x1: X0 + 38.5, z0: Z0 + 3.2, z1: Z1 - 1.2, fence: 'low', gates: [{ side: 'z0', at: X0 + 33.5, w: 1.2 }] },
+  aviary: { x0: X1 - 8.4, x1: X1 - 0.6, z0: Z0 + 2.4, z1: Z1 - 0.8, h: 4.0, gates: [{ side: 'x0', at: Z0 + 4.0, w: 1.4 }] },
 };
-export const PLAYGROUND = { x0: -36, x1: -28, z0: 43.6, z1: 50 };
-export const PICNIC = { x0: -20, x1: -9.5, z0: 45, z1: 52 };
-export const SUNDIAL = { x: -16, z: 56 };
-export const TUNNEL = { z: 55.4, x0: -48.5, x1: -31.5, w: 2.4, h: 2.7 };
-export const STABLE = { x0: 48, x1: 52, z0: 40.9, z1: 43.3 };
-export const GATE_PLAZA = { x0: -4, x1: 4, z0: 39.7, z1: 42.5 };
-export const PROMENADE = [{ x0: -68, x1: -3.6, z0: 40.95, z1: 42.35 }, { x0: 3.6, x1: 37.2, z0: 40.95, z1: 42.1 }, { x0: 43, x1: 64.5, z0: 40.95, z1: 42.35 }];
-/** Extra flagstone path polylines [[x,z]...] (width 1.4). */
+export const PICNIC = { x0: X0 + 41, x1: WALL.gateX - 4, z0: Z0 + 3, z1: Z1 - 1 };
+export const SUNDIAL = { x: WALL.gateX - 8.5, z: Z1 - 2.6 };
+/** Pony ring: an oval led-ride track east of the pond (centreline ellipse). */
+export const RING = { cx: X1 - 18.5, cz: ZM + 0.4, rx: 5.0, rz: 3.4, w: 1.6 };
+export const STABLE = { x0: X1 - 11.8, x1: X1 - 9.2, z0: ZM + 0.6, z1: Z1 - 0.6 };
+/** Kachnar / bougainvillea tunnel over the walk along the pond's north shore. */
+export const TUNNEL = { z: WALK.z, x0: LAKE.cx - LAKE.rx - 0.5, x1: LAKE.cx - LAKE.rx + 6.3, w: 2.2, h: 2.6 };
+/** Short flagstone paths [[x,z]...] (width 1.4): walk -> features, and the pond loop. */
 export const PATHS = [
-  [[-16, 42.3], [-15.5, 48.5], [-16, 55]],                  // promenade -> picnic -> sundial
-  [[-26, 42.3], [-26.3, 51.2]],                             // -> petting corner gate
-  [[-48.5, 55.4], [-31.5, 55.4]],                           // tunnel walk
-  [[-36, 42.3], [-36.5, 50.6], [-36, 57.2]],               // promenade -> treehouse -> dog garden gate
-  [[-49.2, 42.3], [-49, 52]],                               // -> deer feeding station
-  [[-3.5, 42.3], [-6.8, 44.5]],                             // gate -> track crossing
-  [[47.5, 42.4], [52.5, 47.8], [53.8, 53.8]],               // -> aviary door
+  [[DECK.x0 - 0.2, WALK.z], [DECK.x0 - 0.6, LAKE.cz], [DECK.x0 - 0.2, POND_LOOP.z]],           // walk -> deck -> pond loop (west)
+  [[POND_LOOP.x1, POND_LOOP.z], [POND_LOOP.x1 - 0.1, LAKE.cz + 2.0], [POND_LOOP.x1, WALK.z]],     // pond loop (east) -> walk, past the falls
+  [[ENCLOSURES.petting.x0 + 5, WALK.z], [ENCLOSURES.petting.x0 + 5, ENCLOSURES.petting.z0 - 0.1]],
+  [[(PICNIC.x0 + PICNIC.x1) / 2, WALK.z], [(PICNIC.x0 + PICNIC.x1) / 2 + 0.5, SUNDIAL.z - 1.6]],
+  [[BANYAN.x + 3.0, WALK.z], [BANYAN.x + 1.6, CHABUTRA.z - CHABUTRA.r + 0.1]],
+  [[ENCLOSURES.aviary.x0 - 1.4, WALK.z], [ENCLOSURES.aviary.x0 - 1.5, ENCLOSURES.aviary.gates[0].at]],
 ];
-/** Benches: x, z, yaw (facing). */
+/** Benches: x, z, yaw (yaw 0 faces +z / south, PI faces the wall). */
 export const BENCHES = [
-  [-58, 42.9, 0], [-44, 42.9, 0], [-12, 42.9, 0], [-18.5, 55.4, 0.4], [-33.5, 51.2, Math.PI],
-  [27.5, 46.2, Math.PI], [25.2, 45.4, Math.PI * 0.5], [20, 42.8, 0], [56.5, 42.9, 0], [52, 51.8, -Math.PI / 2], [-24.4, 51.0, Math.PI],
+  [X0 + 13.0, Z0 + 2.35, 0], [PLAYGROUND.x0 + 5, Z0 + 2.35, 0], [PICNIC.x0 + 3.5, Z0 + 2.35, 0], [PICNIC.x1 - 2.0, Z0 + 2.35, 0],
+  [LAKE.cx - 5, Z1 - 0.45, Math.PI], [LAKE.cx + 1, Z1 - 0.45, Math.PI], [LAKE.cx + 6, Z1 - 0.45, Math.PI],
+  [DECK.x0 + 0.55, LAKE.cz, Math.PI / 2], [RING.cx - 3, Z1 - 0.45, Math.PI],
 ];
-export const LANTERNS_EVERY = 7.5;
+/** Stone arches with bougainvillea: x, z, yaw (yaw 0: piers on x, path along z). */
+export const ARCHES = [[WALL.gateX, GATE_PLAZA.z1 + 0.4, 0], [DECK.x0 - 0.6, LAKE.cz + 2.2, 0], [ENCLOSURES.aviary.x0 - 1.4, WALK.z, Math.PI / 2]];
 
 /* ---------------- geometry helpers (pure) */
 export const lakeE = (x, z) => Math.hypot((x - LAKE.cx) / LAKE.rx, (z - LAKE.cz) / LAKE.rz);
 export const inRect = (r, x, z, pad = 0) => x >= r.x0 - pad && x <= r.x1 + pad && z >= r.z0 - pad && z <= r.z1 + pad;
-/** Point on the lake ellipse at angle a (radians), pushed outward along the normal by off metres. */
+/** Point on the pond ellipse at angle a (radians), pushed outward along the normal by off metres. */
 export function lakePoint(a, off = 0) {
   const ex = Math.cos(a) * LAKE.rx, ez = Math.sin(a) * LAKE.rz;
   let nx = Math.cos(a) / LAKE.rx, nz = Math.sin(a) / LAKE.rz; const l = Math.hypot(nx, nz); nx /= l; nz /= l;
   return [LAKE.cx + ex + nx * off, LAKE.cz + ez + nz * off, nx, nz];
 }
-
-/**
- * Pony track centreline hugging the lake: at each angle the smallest offset
- * (≥ 1.6 m from the water) that clears every trunk by `clear` m, inside the
- * park; then smoothed. Returns closed polyline [[x,z],...].
- */
-export function trackLine(trees, n = 96, clear = 2.2, halfW = 0.8) {
-  const offs = [];
-  for (let i = 0; i < n; i++) {
-    const a = (i / n) * Math.PI * 2; let best = null, bestD = -1, bestOff = 1.6;
-    for (let k = 0; k < 40; k++) {
-      const off = 1.6 + k * 0.1; const [x, z] = lakePoint(a, off);
-      if (z < 41.2 + halfW || z > 63.2 - halfW) continue;
-      let d = Infinity; for (const t of trees) d = Math.min(d, Math.hypot(x - t.x, z - t.z));
-      if (d >= clear) { best = off; break; }
-      if (d > bestD) { bestD = d; bestOff = off; }
-    }
-    offs.push(best ?? bestOff);
-  }
-  for (let pass = 0; pass < 3; pass++) { const c = offs.slice(); for (let i = 0; i < n; i++) offs[i] = Math.max(c[i], (c[(i + n - 1) % n] + c[i] * 2 + c[(i + 1) % n]) / 4); }
-  return offs.map((o, i) => lakePoint((i / n) * Math.PI * 2, o).slice(0, 2));
+/** Normalised ring coordinate: 1 on the track centreline. */
+export const ringE = (x, z) => Math.hypot((x - RING.cx) / RING.rx, (z - RING.cz) / RING.rz);
+/** Approximate distance (m) from the ring centreline. */
+export function ringDist(x, z) { const e = ringE(x, z); const a = Math.atan2((z - RING.cz) / RING.rz, (x - RING.cx) / RING.rx); const r = Math.hypot(Math.cos(a) * RING.rx, Math.sin(a) * RING.rz); return Math.abs(e - 1) * r; }
+/** Ring centreline as a closed polyline [[x,z]...] (the pony is led along it). */
+export function trackLine(_trees, n = 64) {
+  const out = [];
+  for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; out.push([RING.cx + Math.cos(a) * RING.rx, RING.cz + Math.sin(a) * RING.rz]); }
+  return out;
 }
 
 /** Distance from point to a closed polyline; also returns the segment param. */
@@ -100,14 +98,18 @@ export function distToLoop(line, x, z) {
   return { d: best, i: bi, t: bt };
 }
 
-/** Ground fns for the bridge arch, island, deck. Returns height or undefined. */
+/** Ground fn for the deck and the chabutra. Returns height or undefined. */
 export function parkGround(x, z) {
-  const b = BRIDGE;
-  if (Math.abs(x - b.x) < b.w / 2 + 0.05 && z > b.z0 - 0.3 && z < b.z1 + 0.3) {
-    const t = Math.max(0, Math.min(1, (z - b.z0) / (b.z1 - b.z0)));
-    return 0.06 + Math.sin(t * Math.PI) * b.rise + (t > 0.98 || t < 0.02 ? 0 : 0);
-  }
-  if (Math.hypot(x - ISLAND.x, z - ISLAND.z) < ISLAND.r) return 0.28;
   if (inRect(DECK, x, z)) return DECK.y;
+  if (Math.hypot(x - CHABUTRA.x, z - CHABUTRA.z) < CHABUTRA.r - 0.05) return CHABUTRA.h;
   return undefined;
 }
+
+/** Footprints that must stay free of trees (used by the flora placement and its test). */
+export const GARDEN_KEEP_CLEAR = [
+  { ...PLAYGROUND, what: 'play corner' }, { ...ENCLOSURES.petting, what: 'petting corner' }, { ...ENCLOSURES.aviary, what: 'aviary' },
+  { ...STABLE, what: 'stable' }, { x0: RING.cx - RING.rx - 1.2, x1: RING.cx + RING.rx + 1.2, z0: RING.cz - RING.rz - 1.2, z1: RING.cz + RING.rz + 1.2, what: 'pony ring' },
+  { ...DECK, what: 'deck' }, { x0: WALK.x0, x1: WALK.x1, z0: WALK.z - WALK.w / 2, z1: WALK.z + WALK.w / 2, what: 'garden walk' },
+  { x0: POND_LOOP.x0, x1: POND_LOOP.x1, z0: POND_LOOP.z - POND_LOOP.w / 2, z1: POND_LOOP.z + POND_LOOP.w / 2, what: 'pond loop' },
+  { x0: ROCKS.x - ROCKS.rx - 0.4, x1: ROCKS.x + ROCKS.rx + 0.4, z0: ROCKS.z - ROCKS.rz - 0.4, z1: ROCKS.z + ROCKS.rz + 0.4, what: 'falls' },
+];

@@ -1,6 +1,6 @@
 // FLORA PLANTING RULES (§3.4) — pure checks used by test/planting.test.js,
 // docs/FLORA.md and the installer's self-check. No THREE, no DOM.
-import { SITE, ROAD, ZONES, ROUTES, ISLANDS, treeExclusionPoints, treeExclusionRects, pavedRects, inRect } from '../site/plan.js';
+import { SITE, ROAD, ZONES, ROUTES, ISLANDS, VENTS, FILL_POINTS, MOTO_ISLAND, SHAHEEN_ISLAND, treeExclusionPoints, treeExclusionRects, pavedRects, inRect } from '../site/plan.js';
 import { SPECIES } from './floraSpecies.js';
 
 /** Prevailing wind in Hyderabad: from the south-west (sea breeze). Unit vector it blows TOWARD (x east, z south). */
@@ -13,26 +13,28 @@ export const DRAIN_ZONES = [
   { ...ZONES.shaheenCanopy, what: 'Shaheen island drains' },
 ];
 
-/** Underground pipework corridor (tanks -> islands, tanks -> vents) + 3 m (§3.4 "no trees within 3 m of tanks or pipework"). */
+/** Underground pipework corridors (tanks -> islands, tanks -> vents / fill points) + 3 m (§3.4 "no trees within 3 m of tanks or pipework").
+ * Derived from the plan: the tank farm, the islands, the vents and the fill points. */
+const TF = ZONES.tankFarm;
+const span = (xs, zs, pad = 3) => ({ x0: Math.min(...xs) - pad, x1: Math.max(...xs) + pad, z0: Math.min(...zs) - pad, z1: Math.max(...zs) + pad });
 export const PIPEWORK = [
-  { x0: -27, x1: 12, z0: -45, z1: -7, what: 'tank-to-island pipework + 3 m' },
-  { x0: -31.5, x1: -5, z0: -7, z1: -0.5, what: 'vent pipework + 3 m' },
-  { x0: -50, x1: -30, z0: -36, z1: -26, what: 'moto island pipework + 3 m' },
-  { x0: -8, x1: 60, z0: -36, z1: -26, what: 'Shaheen pipework + 3 m' },
+  { ...span([TF.x0, TF.x1, ...ISLANDS.flatMap((i) => [i.x0, i.x1])], [TF.z0, TF.z1, ...ISLANDS.map((i) => i.z)]), what: 'tank-to-island pipework + 3 m' },
+  { ...span([TF.x0, ...VENTS.map((v) => v.x), ...FILL_POINTS.map((f) => f.x)], [TF.z0, TF.z1, ...VENTS.map((v) => v.z)]), what: 'vent and fill pipework + 3 m' },
+  { ...span([TF.x0, MOTO_ISLAND.x0, MOTO_ISLAND.x1], [TF.z0, MOTO_ISLAND.z]), what: 'moto island pipework + 3 m' },
+  { ...span([TF.x1, SHAHEEN_ISLAND.x0, SHAHEEN_ISLAND.x1], [TF.z0, SHAHEEN_ISLAND.z]), what: 'Shaheen pipework + 3 m' },
 ];
 
 /**
  * Paved strips where trees may stand in grated tree pits with root barriers
- * (the paving has a cut-out). Anything else that is paved is off limits.
+ * (the paving has a cut-out), or in raised planters. Anything else that is paved is off limits.
  */
+const PK = ZONES.parking, WZ = ZONES.parkWall.z;
 export const PIT_STRIPS = [
-  { x0: -66, x1: 66, z0: 38.2, z1: 39.0, what: 'parking south edge (park wall) pits' },
-  { x0: -70, x1: -67.5, z0: 24, z1: 38, what: 'parking west edge pits' },
-  { x0: 67.5, x1: 70, z0: 24, z1: 38, what: 'parking east edge pits' },
-  { x0: -1, x1: 18, z0: -4.8, z1: -3.4, what: 'VIBE café terrace pits' },
-  { x0: 51.8, x1: 53, z0: -22, z1: -15, what: 'Shaheen lounge entrance pits' },
-  { x0: -37.6, x1: -36.2, z0: 1, z1: 19, what: 'bamboo planters, building west wall' },
-  { x0: 33.0, x1: 33.6, z0: 1, z1: 9, what: 'bamboo planters, building east wall' },
+  { x0: SITE.x0 + 1, x1: SITE.x1 - 1, z0: PK.z1 - 0.4, z1: WZ - 0.6, what: 'parking south edge (garden wall) pits' },
+  { x0: SITE.x0 + 0.4, x1: SITE.x0 + 2.2, z0: PK.z0 - 2, z1: WZ - 0.6, what: 'parking west edge pits' },
+  { x0: SITE.x1 - 2.2, x1: SITE.x1 - 0.4, z0: PK.z0 - 2, z1: WZ - 0.6, what: 'parking east edge pits' },
+  { x0: SITE.x1 - 2.6, x1: SITE.x1 - 0.4, z0: ZONES.shaheen.z0, z1: ZONES.shaheen.z1, what: 'east boundary pits beside the Shaheen lane' },
+  { x0: ZONES.building.x0 - 2.8, x1: ZONES.building.x0 - 1.2, z0: ZONES.building.z0, z1: ZONES.building.z1, what: 'planters, building west wall' },
 ];
 
 /** All vehicle routes as polylines (the island routes are expanded per island and side). */

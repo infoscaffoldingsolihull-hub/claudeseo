@@ -5,15 +5,15 @@
 import { createFlock, stepFlock, scatterFrom, vSlot, thermalPos } from '../sim/boids.js';
 import { createBirdPool } from './instanced.js';
 
-export function createFlocks(ctx, { centre = [0, 0, 20] } = {}) {
+export function createFlocks(ctx, { centre = [0, 0, 20], roost = [-48, 14, 38] } = {}) {
   const rng = ctx.rng('flocks');
-  const N_PIG = 26, N_PAR = 14, N_EGR = 9, N_KITE = 4;
+  const N_PIG = 22, N_PAR = 10, N_EGR = 7, N_KITE = 3;
   const total = N_PIG + N_PAR + N_EGR + N_KITE;
   const pool = createBirdPool(total, 'sky-flocks');
   ctx.scene.add(pool.mesh);
-  const bounds = { x0: -120, x1: 120, z0: -90, z1: 110 };
+  const bounds = { x0: -110, x1: 110, z0: -90, z1: 90 };
   const pigeons = createFlock({ n: N_PIG, rng, centre: [centre[0] - 10, 22, centre[2]], spread: 25, speed: [6, 11], radius: 9, sep: 2.2, alt: [12, 40], bounds, weights: { home: 0.6 } });
-  const parakeets = createFlock({ n: N_PAR, rng, centre: [-30, 18, 52], spread: 18, speed: [9, 15], radius: 8, sep: 1.8, alt: [10, 30], bounds, weights: { coh: 1.1, home: 0.7 } });
+  const parakeets = createFlock({ n: N_PAR, rng, centre: [roost[0], roost[1] + 4, roost[2]], spread: 14, speed: [9, 15], radius: 8, sep: 1.8, alt: [10, 30], bounds, weights: { coh: 1.1, home: 0.7 } });
   for (let i = 0; i < N_PIG; i++) pool.colours(i, 0x8a8e98, 0x6a6e78, 0x5a6a78);
   for (let i = 0; i < N_PAR; i++) pool.colours(N_PIG + i, 0x3ab84a, 0x2a9a3a, 0x48c858);
   for (let i = 0; i < N_EGR; i++) pool.colours(N_PIG + N_PAR + i, 0xf4f2ea, 0xf0eee6, 0xf2e8c8);

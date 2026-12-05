@@ -202,9 +202,9 @@ export async function installFlora(ctx) {
   // ------------------------------------------------------------------ petals, carpets, lanterns, pits, planters
   function buildTreeExtras(group, recs, models) {
     const out = {};
-    const flowering = recs.filter((r) => ['gulmohar', 'cherry', 'semal', 'kachnar'].includes(r.t.species) && r.t.zone !== 'district');
+    const flowering = recs.filter((r) => ['gulmohar', 'cherry', 'semal', 'kachnar', 'amaltas'].includes(r.t.species) && r.t.zone !== 'district');
     // petal carpets (ground decals)
-    for (const [tile, spp] of [[TILE.petalRed, ['gulmohar', 'semal']], [TILE.petalPink, ['cherry', 'kachnar']]]) {
+    for (const [tile, spp] of [[TILE.petalRed, ['gulmohar', 'semal']], [TILE.petalPink, ['cherry', 'kachnar']], [TILE.petalYellow, ['amaltas']]]) {
       const list = flowering.filter((r) => spp.includes(r.t.species));
       if (!list.length) continue;
       const R = tileRect(tile);
@@ -228,7 +228,7 @@ export async function installFlora(ctx) {
       const rng = ctx.rng('flora-petals');
       let n = 0;
       for (const r of flowering) {
-        const c = r.t.species === 'cherry' ? [1, 0.78, 0.85] : r.t.species === 'kachnar' ? [0.92, 0.6, 0.85] : [0.85, 0.12, 0.05];
+        const c = r.t.species === 'cherry' ? [1, 0.78, 0.85] : r.t.species === 'kachnar' ? [0.92, 0.6, 0.85] : r.t.species === 'amaltas' ? [1, 0.82, 0.12] : [0.85, 0.12, 0.05];
         for (let k = 0; k < per; k++) {
           const a = rng() * 6.283, d = Math.sqrt(rng()) * r.model.R * r.s * 0.9;
           data.set([r.x + Math.cos(a) * d, r.z + Math.sin(a) * d, r.y + r.model.H * r.s * (0.45 + 0.3 * rng()), rng()], n * 4);
@@ -343,7 +343,7 @@ export async function installFlora(ctx) {
     const planters = [...low.planters];
     for (const t of trees) if (t.planter) planters.push({ x: t.x, z: t.z, w: 1.7, d: 1.4, h: 0.45 });
     for (const p of planters) {
-      const y0 = ctx.groundAt(p.x, p.z) + (p.z < -70 ? 0.2 : 0);
+      const y0 = ctx.groundAt(p.x, p.z) + (p.raised || 0);
       const e = new THREE.BoxGeometry(p.w, p.h, p.d); e.translate(p.x, y0 + p.h / 2, p.z); edgeG.push(e);
       const g = new THREE.PlaneGeometry(p.w - 0.16, p.d - 0.16); g.rotateX(-Math.PI / 2); g.translate(p.x, y0 + p.h - 0.03, p.z); soilG.push(g);
       ctx.colliders.addBox(p.x - p.w / 2, p.z - p.d / 2, p.x + p.w / 2, p.z + p.d / 2, { y1: y0 + p.h, tag: 'planter' });

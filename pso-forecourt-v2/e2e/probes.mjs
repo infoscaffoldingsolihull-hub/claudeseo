@@ -57,7 +57,7 @@ await probe('feed-and-pet', async () => {
   const r = await page.evaluate(async () => {
     const c = window.__pso, P = c.services.park; if (!P?.interact) return { skip: 'park service missing' };
     c.services.drone?.exit?.(); c.services.vehicles?.drone?.exit?.();
-    const a = P.animals.find((x) => !x.prof.watchOnly && x.prof.foods?.length) ; if (!a) return { skip: 'no feedable animal' };
+    const a = P.feedable?.()[0] ?? P.animals.find((x) => !x.prof.watchOnly && x.prof.foods?.length); if (!a) return { skip: 'no feedable animal' };
     a.active = true; P.interact.feed(a, a.prof.foods[0]);
     return { id: a.id, name: a.name, species: a.species, food: a.prof.foods[0], x: a.pos.x, z: a.pos.z };
   });

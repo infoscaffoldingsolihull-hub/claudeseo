@@ -258,6 +258,29 @@ P[TILE.croton] = (g, T, r) => {
   }
 };
 
+P[TILE.amaltasLeaf] = (g, T, r) => { // pinnate leaves with 4-8 pairs of large glossy oval leaflets
+  for (let i = 0; i < 6; i++) {
+    g.save(); g.translate(T * (0.5 + (r() - 0.5) * 0.3), T * 0.97); g.rotate((i / 5 - 0.5) * 1.8 + (r() - 0.5) * 0.2);
+    const L = T * (0.62 + r() * 0.28); stem(g, [[0, 0], [0, -L]], Math.max(1, L * 0.012), hsl(80, 25, 30));
+    for (let k = 0; k < 5; k++) { const t = 0.2 + 0.8 * k / 5; for (const sg of [-1, 1]) leaf(g, 0, -L * t, sg * (1.05 + r() * 0.2), L * 0.2, L * 0.075, greenCols(r, 88, 52, 31), { tip: 0.45, base: 0.45, ribCol: 'rgba(230,245,190,0.5)' }); }
+    leaf(g, 0, -L, 0, L * 0.18, L * 0.07, greenCols(r, 88, 52, 31), { tip: 0.45 });
+    g.restore();
+  }
+};
+P[TILE.amaltasFl] = (g, T, r) => { // pendulous racemes of yellow five-petal flowers
+  for (let i = 0; i < 2; i++) leaf(g, T * (0.3 + r() * 0.4), T * 0.3, (r() - 0.5) * 1.4, T * 0.2, T * 0.07, greenCols(r, 88, 50, 32));
+  for (let k = 0; k < 7; k++) {
+    const x0 = T * (0.12 + k * 0.12 + (r() - 0.5) * 0.05), y0 = T * (0.04 + r() * 0.08), L = T * (0.55 + r() * 0.35);
+    stem(g, [[x0, y0], [x0 + (r() - 0.5) * T * 0.04, y0 + L]], Math.max(1, T * 0.005), hsl(70, 40, 35));
+    for (let j = 0; j < 14; j++) {
+      const t = j / 14, R = T * (0.026 + 0.018 * (1 - t));
+      const x = x0 + (r() - 0.5) * T * 0.05, y = y0 + L * (0.04 + t * 0.94);
+      flower5(g, x, y, R, [hsl(48 + r() * 6, 95, 55 + t * 10), hsl(52, 98, 62), hsl(45, 92, 50)], hsl(40, 90, 40), { rot: r() * 6.28, w: 0.62, stamens: 'rgba(160,110,20,0.9)' });
+    }
+  }
+};
+P[TILE.petalYellow] = (g, T, r) => petals(g, T, r, 50, 95, 58);
+
 /**
  * Draw the atlas into an RGBA DataTexture (sRGB, mipmapped). Transparent texels
  * carry their tile's mean leaf colour so mip levels do not halo dark.

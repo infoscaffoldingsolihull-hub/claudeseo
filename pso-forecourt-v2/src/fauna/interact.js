@@ -10,6 +10,7 @@ import { eat, pet, refusalText, isWalkable } from '../sim/animal.js';
 import { rideStep, gaitSpeed } from '../sim/gait.js';
 import { FOOD_ICON } from './species.js';
 import { PARK } from '../world/park/layout.js';
+const clampPark = (x, z) => [Math.max(PARK.x0 + 0.6, Math.min(PARK.x1 - 0.6, x)), Math.max(PARK.z0 + 0.4, Math.min(PARK.z1 - 0.4, z))];
 
 const FOOD_NAME = { carrot: 'carrot', hay: 'hay', seed: 'seed mix', grain: 'grain', lettuce: 'lettuce', pellets: 'deer pellets', treat: 'dog treat', greens: 'leafy greens' };
 const RESPONSE = {
@@ -161,7 +162,7 @@ export function installAnimalInteraction(ctx, fauna) {
   function dismount() {
     if (!ride) return; const a = ride.a; const p = ctx.player;
     const yaw = a.heading; let x = a.pos.x + Math.cos(yaw) * 1.2, z = a.pos.z - Math.sin(yaw) * 1.2;
-    const r = ctx.colliders.resolve(x, z, 0.35, 0.3); x = r.x; z = Math.max(41.3, r.z);
+    const r = ctx.colliders.resolve(x, z, 0.35, 0.3); [x, z] = clampPark(r.x, r.z);
     ctx.mode = 'foot'; p.mode = 'foot'; p.avatar.setAnim('idle');
     p.teleport(x, z, ride.camYaw);
     a.brain.state = 'idle'; a.brain.t = 0; a.brain.dur = 3; a.state = 'idle'; a.speed = 0; a.paused = false;
@@ -184,11 +185,16 @@ export function installAnimalInteraction(ctx, fauna) {
     ride.speed += (want - ride.speed) * Math.min(1, dt * 1.4);
     const steerIn = (inp.down('right') ? 1 : 0) - (inp.down('left') ? 1 : 0);
     a.heading -= steerIn * dt * (0.9 + 0.3 / Math.max(0.6, ride.speed));
-    // move within the park lawn (not into the lake or enclosures), colliders resolved
+    // rides stay on the pony-ring track (the garden is too small for a free ride)
     const nx = a.pos.x + Math.sin(a.heading) * ride.speed * dt, nz = a.pos.z + Math.cos(a.heading) * ride.speed * dt;
-    const r = ctx.colliders.resolve(nx, nz, 0.6, 0.3);
-    const ok = isWalkable(fauna.grids.park, r.x, r.z) || isWalkable(fauna.grids.park, nx, nz);
-    if (ok && r.z >= 41.2 && r.x > PARK.x0 + 1 && r.x < PARK.x1 - 1) { a.pos.x = r.x; a.pos.z = r.z; }
+    if (fauna.track?.length) { // gentle auto-steer along the ring so A/D only fine-tune
+      let bi = 0, bd = 1e9; const T = fauna.track; for (let i = 0; i < T.length; i++) { const d = (T[i][0] - a.pos.x) ** 2 + (T[i][1] - a.pos.z) ** 2; if (d < bd) { bd = d; bi = i; } }
+      const n = T[(bi + 2) % T.length], p0 = T[(bi + T.length - 2) % T.length];
+      let th = Math.atan2(n[0] - p0[0], n[1] - p0[1]); if (Math.cos(th - a.heading) < 0) th += Math.PI;
+      const dh = Math.atan2(Math.sin(th - a.heading), Math.cos(th - a.heading)); a.heading += dh * Math.min(1, dt * 2.2);
+    }
+    const g = a.habitat?.grid || fauna.grids.ring;
+    if (isWalkable(g, nx, nz)) { a.pos.x = nx; a.pos.z = nz; }
     else { ride.speed *= 0.3; if (ride.gait !== 'stand' && ride.speed < 0.2) { ride.gait = 'walk'; } }
     a.pos.y = ctx.groundAt(a.pos.x, a.pos.z); a.speed = ride.speed;
     a.body.root.rotation.y = a.heading;

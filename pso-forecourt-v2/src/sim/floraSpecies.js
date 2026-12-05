@@ -8,7 +8,7 @@
 // as the crown radius in every §3.4 rule check).
 
 /** Foliage atlas: COLS x ROWS square tiles, drawn procedurally at boot. */
-export const ATLAS = { COLS: 4, ROWS: 6 };
+export const ATLAS = { COLS: 4, ROWS: 7 };
 export const TILE = {
   neem: 0, gulLeaf: 1, gulFlower: 2, peepal: 3,
   maple: 4, cherry: 5, kachnar: 6, semal: 7,
@@ -16,6 +16,7 @@ export const TILE = {
   bougain: 12, marigold: 13, rose: 14, jasmine: 15,
   barkGrey: 16, barkBrown: 17, banyan: 18, wildflower: 19,
   petalRed: 20, petalPink: 21, hedge: 22, croton: 23,
+  amaltasLeaf: 24, amaltasFl: 25, petalYellow: 26,
 };
 /** UV rectangle of a tile (GL convention: v=0 at the bottom of the image). */
 export function tileRect(t) {
@@ -85,6 +86,15 @@ export const SPECIES = {
     leaf: TILE.kachnar, flower: TILE.kachnar, flowerRatio: 0.6, card: 1.0, cards: 3, spacing: 0.45,
     tint: [1.0, 1.0, 1.0],
     note: 'Pink-purple orchid-like flowers over bilobed leaves.',
+  },
+  amaltas: {
+    name: 'Amaltas (golden shower)', latin: 'Cassia fistula', kind: 'broadleaf', variants: 2, shed: true, flowering: true,
+    H: 9, R: 4.4, cy: 6.0, ry: 2.8, trunkH: 2.2, trunkR: 0.22, leader: false, lean: 0.08,
+    limbs: 5, limbAngle: [34, 58], n2: 6, n3: 4, len: [0.86, 0.62, 0.5], trop: [0.25, 0.02, -0.22], gnarl: 0.26,
+    bark: 'generic', buttress: 0.15, flare: 0.35,
+    leaf: TILE.amaltasLeaf, flower: TILE.amaltasFl, flowerRatio: 0.5, card: 1.15, cards: 3, spacing: 0.48,
+    tint: [1.0, 1.0, 0.95], petals: TILE.petalYellow,
+    note: 'Native to the subcontinent; May-June curtains of hanging yellow flower chains over large pinnate leaves. Garden and parking shade.',
   },
   millingtonia: {
     name: 'Indian cork tree', latin: 'Millingtonia hortensis', kind: 'broadleaf', variants: 1, shed: true, flowering: true,

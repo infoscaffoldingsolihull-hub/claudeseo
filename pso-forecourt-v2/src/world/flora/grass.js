@@ -184,7 +184,7 @@ export function createGrass(ctx, low, atlas) {
   fillRect(base, SITE.x0, SITE.z0, SITE.x1, SITE.z1, 1);
   for (const p of pavedRects()) fillRect(base, p.x0, p.z0, p.x1, p.z1, 0);
   const B = ZONES.building; fillRect(base, B.x0 - 0.5, B.z0 - 0.5, B.x1 + 0.5, B.z1 + 0.5, 0);
-  for (const g of [GATES.in, GATES.out]) fillRect(base, g.x0, -66, g.x1, -55, 0);
+  for (const g of [GATES.in, GATES.out]) fillRect(base, g.x0, SITE.z0 - 1, g.x1, SITE.z0 + 7, 0);
   fillRect(base, SITE.x0, ZONES.parkWall.z - 0.4, SITE.x1, ZONES.parkWall.z + 0.4, 0);
   const L = ZONES.lake;
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {

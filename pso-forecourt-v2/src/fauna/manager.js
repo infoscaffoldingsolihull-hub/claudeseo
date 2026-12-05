@@ -1,4 +1,6 @@
-// FAUNA MANAGER — spawns every park animal, runs the pure brains
+// FAUNA MANAGER — spawns every garden animal (a small, family-garden-sized
+// cast: petting corner, one led pony and one resting, two dogs on leads,
+// cats, ducks, aviary birds, peafowl, squirrels, a hoopoe), runs the pure brains
 // (src/sim/animal.js) at 8 Hz and their bodies every frame, maps goals to
 // positions on habitat grids with A* and stuck detection, and keeps every
 // animal inside its enclosure/the park (welfare rule §1.7: animals never
@@ -11,7 +13,7 @@ import { createBirdPool, createKoi, createButterflies, createBats } from './inst
 import { createHumanoid } from '../people/humanoid.js';
 import { createBrain, think, makeProfile, createGrid, findPath, randomWalkable, isWalkable, nearestWalkable, createStuck, updateStuck, MOVING } from '../sim/animal.js';
 import { gaitSpeed } from '../sim/gait.js';
-import { LAKE, WATER_Y, ENCLOSURES, PARK, PLAYGROUND, STABLE, ISLAND, ROCKS, DECK, lakeE, inRect, distToLoop } from '../world/park/layout.js';
+import { LAKE, WATER_Y, ENCLOSURES, PARK, PLAYGROUND, STABLE, FOUNTAIN, ROCKS, DECK, WALK, RING, CHABUTRA, BANYAN, PICNIC, WALL, lakeE, ringE, ringDist, inRect } from '../world/park/layout.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 
@@ -25,23 +27,32 @@ export async function createFauna(ctx, { trees, track, benches, perches, water }
   /* ---------------- habitat grids */
   const inset = (r, d) => ({ x0: r.x0 + d, x1: r.x1 - d, z0: r.z0 + d, z1: r.z1 - d });
   const E = ENCLOSURES;
-  const encl = [E.deer, E.dogs, E.petting, E.aviary, PLAYGROUND, STABLE];
+  const ringBox = { x0: RING.cx - RING.rx - 1.6, x1: RING.cx + RING.rx + 1.6, z0: RING.cz - RING.rz - 1.6, z1: RING.cz + RING.rz + 1.6 };
+  const encl = [E.petting, E.aviary, PLAYGROUND, STABLE, ringBox];
+  const PZ0 = PARK.z0 + 0.25, PZ1 = PARK.z1 - 0.35;
+  const hutch = { x0: E.petting.x1 - 2.3, x1: E.petting.x1, z0: E.petting.z1 - 1.8, z1: E.petting.z1 };
   const grids = {
-    deer: createGrid(inset(E.deer, 0.6), 0.5, (x, z) => !nearTree(x, z, 0.9) && Math.hypot(x + 58.5, z - 53.5) > 0.5),
-    dogs: createGrid(inset(E.dogs, 0.45), 0.4, () => true),
-    petting: createGrid(inset(E.petting, 0.35), 0.3, (x, z) => !inRect({ x0: E.petting.x1 - 2.1, x1: E.petting.x1, z0: E.petting.z1 - 1.7, z1: E.petting.z1 }, x, z)),
-    park: createGrid({ x0: PARK.x0 + 0.5, x1: PARK.x1 - 0.5, z0: 41.2, z1: 63.6 }, 0.5, (x, z) => lakeE(x, z) > 1.12 && !encl.some((r) => inRect(r, x, z, 0.5)) && !nearTree(x, z, 0.8) && !ctx.colliders.resolve(x, z, 0.3, 0.2).hit),
+    petting: createGrid(inset(E.petting, 0.35), 0.3, (x, z) => !inRect(hutch, x, z)),
+    park: createGrid({ x0: PARK.x0 + 0.5, x1: PARK.x1 - 0.5, z0: PZ0, z1: PZ1 }, 0.5, (x, z) => lakeE(x, z) > 1.12 && !encl.some((r) => inRect(r, x, z, 0.4)) && !nearTree(x, z, 0.8) && Math.hypot(x - CHABUTRA.x, z - CHABUTRA.z) > CHABUTRA.r + 0.3 && !ctx.colliders.resolve(x, z, 0.3, 0.2).hit),
+    // the pony ring: the track band only (riding stays on the track)
+    ring: createGrid(ringBox, 0.3, (x, z) => ringDist(x, z) < RING.w / 2 - 0.1),
+    // aviary floor for the peafowl
+    aviary: createGrid(inset(E.aviary, 0.5), 0.4, (x, z) => !ctx.colliders.resolve(x, z, 0.25, 0.2).hit),
+    stable: createGrid(inset(STABLE, 0.3), 0.3, () => true),
   };
-  const lakeGrid = createGrid({ x0: LAKE.cx - LAKE.rx, x1: LAKE.cx + LAKE.rx, z0: LAKE.cz - LAKE.rz, z1: LAKE.cz + LAKE.rz }, 0.5, (x, z) => lakeE(x, z) < 0.86 && Math.hypot(x - ISLAND.x, z - ISLAND.z) > ISLAND.r + 0.6 && Math.hypot(x - ROCKS.x, z - ROCKS.z) > 3.2);
+  const lakeGrid = createGrid({ x0: LAKE.cx - LAKE.rx, x1: LAKE.cx + LAKE.rx, z0: LAKE.cz - LAKE.rz, z1: LAKE.cz + LAKE.rz }, 0.4, (x, z) => lakeE(x, z) < 0.84 && Math.hypot(x - FOUNTAIN.x, z - FOUNTAIN.z) > FOUNTAIN.r + 0.5 && Math.hypot(x - ROCKS.x, z - ROCKS.z) > ROCKS.rz + 0.8);
   await ctx.yield();
 
+  const pcx = (E.petting.x0 + E.petting.x1) / 2, avx = (E.aviary.x0 + E.aviary.x1) / 2, avz = (E.aviary.z0 + E.aviary.z1) / 2;
   const habitats = {
-    deer: { grid: grids.deer, water: [-51, 52], shelter: [-58.5, 53.5], shade: [-62, 56], bed: [-58.5, 53.5] },
-    dogs: { grid: grids.dogs, water: [-33.2, 59.3], shelter: [-36, 62.5], shade: [-36, 62.5], bed: [-44, 62.5] },
-    petting: { grid: grids.petting, water: [E.petting.x0 + 1.4, E.petting.z1 - 0.9], shelter: [E.petting.x1 - 2.4, E.petting.z1 - 1.0], shade: [E.petting.x1 - 2.4, E.petting.z1 - 1.0], bed: [E.petting.x1 - 2.4, E.petting.z1 - 1.0] },
-    park: { grid: grids.park, water: [33, 45], shelter: [50, 44.2], shade: [-40, 47.5], bed: [50, 44.2] },
-    lake: { grid: lakeGrid, water: [LAKE.cx, LAKE.cz], shelter: [2, 52], shade: [8.5, 51.8], bed: [3, 53] },
+    petting: { grid: grids.petting, water: [E.petting.x0 + 3.4, E.petting.z1 - 0.9], shelter: [hutch.x0 - 0.3, hutch.z0 + 0.6], shade: [hutch.x0 - 0.5, hutch.z0 - 0.4], bed: [hutch.x0 - 0.3, hutch.z0 + 0.6] },
+    park: { grid: grids.park, water: [LAKE.cx - LAKE.rx - 0.8, LAKE.cz + 2.4], shelter: [BANYAN.x + 3, BANYAN.z + 2.6], shade: [BANYAN.x + 3.2, BANYAN.z - 2.8], bed: [BANYAN.x + 3, BANYAN.z + 2.6] },
+    ring: { grid: grids.ring, water: [RING.cx, RING.cz - RING.rz], shelter: [RING.cx + RING.rx, RING.cz], shade: [RING.cx + RING.rx, RING.cz], bed: [RING.cx + RING.rx, RING.cz] },
+    stable: { grid: grids.stable, water: [STABLE.x0 + 0.6, STABLE.z1 - 0.9], shelter: [(STABLE.x0 + STABLE.x1) / 2, (STABLE.z0 + STABLE.z1) / 2], shade: [(STABLE.x0 + STABLE.x1) / 2, (STABLE.z0 + STABLE.z1) / 2], bed: [(STABLE.x0 + STABLE.x1) / 2, (STABLE.z0 + STABLE.z1) / 2] },
+    aviary: { grid: grids.aviary, water: [E.aviary.x0 + 4.4, E.aviary.z0 + 1.6], shelter: [avx, avz], shade: [avx, avz], bed: [avx, avz] },
+    lake: { grid: lakeGrid, water: [LAKE.cx, LAKE.cz], shelter: [LAKE.cx - LAKE.rx * 0.6, LAKE.cz + 1], shade: [LAKE.cx - LAKE.rx * 0.6, LAKE.cz + 1], bed: [LAKE.cx - LAKE.rx * 0.6, LAKE.cz + 1] },
   };
+  const P = (g, x, z) => nearestWalkable(g, x, z) || [x, z];
 
   /* ---------------- spawn helpers */
   const addQuad = (key, name, x, z, habitat, extra = {}) => {
@@ -71,100 +82,87 @@ export async function createFauna(ctx, { trees, track, benches, perches, water }
   };
 
   /* ---------------- the residents */
-  // dogs in the garden
-  const dg = [['corgi', 'Moti'], ['pug', 'Lado'], ['beagle', 'Chiku'], ['labrador', 'Kalu'], ['chow', 'Bhoora']];
-  dg.forEach(([k, n], i) => addQuad(k, n, -46 + i * 3.2, 59.5 + (i % 2) * 2.2, 'dogs'));
+  // petting corner first: the goats are the friendliest feedable animals (presenters and probes use them)
+  { const [x, z] = P(grids.petting, pcx - 2.5, E.petting.z0 + 2); const g1 = addQuad('goat', 'Gul', x, z, 'petting'); g1.brain.satiety = Math.min(g1.brain.satiety, 0.5); }
+  { const [x, z] = P(grids.petting, pcx + 1.5, E.petting.z0 + 3.4); const g2 = addQuad('goat', 'Mithu', x, z, 'petting'); g2.body.mesh.material.color.set(0x8a6a52); }
+  ['Rui', 'Pari', 'Kaju'].forEach((n, i) => { const [x, z] = P(grids.petting, pcx - 3 + i * 1.3, E.petting.z1 - 2.6 + (i % 2) * 0.6); const r = addQuad('rabbit', n, x, z, 'petting'); if (i % 2) r.body.mesh.material.color.set(0xa08060); });
+  ['Pista', 'Kishmish'].forEach((n, i) => { const [x, z] = P(grids.petting, pcx + 0.4 + i * 0.9, E.petting.z1 - 1.4); addQuad('guineapig', n, x, z, 'petting'); });
+  { const [x, z] = P(grids.petting, pcx + 3.2, E.petting.z0 + 1.6); addQuad('tortoise', 'Dheemi', x, z, 'petting'); }
   await ctx.yield();
-  // dogs on leads with owners walking the promenades
-  const routes = [[[-64, 41.65], [-6, 41.65]], [[6, 41.5], [36, 41.5]], [[44.5, 41.65], [63.5, 41.65]]];
+  // dogs on leads with owners strolling the garden walk
+  const routes = [[[PARK.x0 + 3, WALK.z + 0.3], [WALL.gateX - 3, WALK.z + 0.3]], [[WALL.gateX + 3, WALK.z + 0.3], [E.aviary.x0 - 3, WALK.z + 0.3]]];
   const owners = [];
-  [['golden', 'Bella'], ['husky', 'Sheru'], ['gsd', 'Rocky']].forEach(([k, n], i) => {
-    const r = routes[i]; const x = r[0][0] + (r[1][0] - r[0][0]) * (0.3 + i * 0.2);
-    const owner = createHumanoid({ rng: ctx.rng('owner' + i), gender: i === 1 ? 'f' : 'm', hijab: i === 1 ? 0x6a2a4a : undefined, outfit: { top: [0x3a6a8a, 0xd8c8a8, 0x4a5a3a][i], bottom: [0x2a2a30, 0xd8c8a8, 0x3a3a36][i] } });
+  [['golden', 'Bella'], ['labrador', 'Kalu']].forEach(([k, n], i) => {
+    const r = routes[i]; const x = r[0][0] + (r[1][0] - r[0][0]) * (0.3 + i * 0.3);
+    const owner = createHumanoid({ rng: ctx.rng('owner' + i), gender: i === 1 ? 'f' : 'm', hijab: i === 1 ? 0x6a2a4a : undefined, outfit: { top: [0x3a6a8a, 0xd8c8a8][i], bottom: [0x2a2a30, 0xd8c8a8][i] } });
     owner.root.position.set(x, 0, r[0][1]); group.add(owner.root);
-    const dog = addQuad(k, n, x + 1, r[0][1] + 0.9, 'park', { leashed: true });
+    const dog = addQuad(k, n, x + 1, r[0][1] + 0.6, 'park', { leashed: true });
     const lineG = new THREE.BufferGeometry(); lineG.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3));
-    const lead = new THREE.Line(lineG, new THREE.LineBasicMaterial({ color: [0xc81e1e, 0x2a6ac8, 0x1a1a1a][i] })); lead.frustumCulled = false; group.add(lead);
-    const o = { h: owner, route: r, dir: 1, t: 0.3 + i * 0.2, dog, lead, pause: 0 };
+    const lead = new THREE.Line(lineG, new THREE.LineBasicMaterial({ color: [0xc81e1e, 0x2a6ac8][i] })); lead.frustumCulled = false; group.add(lead);
+    const o = { h: owner, route: r, dir: 1, t: 0.3 + i * 0.3, dog, lead, pause: 0 };
     dog.leash = o; owners.push(o);
   });
   await ctx.yield();
-  // cats on benches and the deck
-  const catKeys = [['ginger', 'Mano'], ['siamese', 'Shehzadi'], ['persian', 'Rani'], ['black', 'Kali'], ['calico', 'Phool']];
-  const seats = benches.slice().sort((a, b) => (a.x > 0) - (b.x > 0) || a.x - b.x);
+  // cats dozing on benches and the chabutra
+  const catKeys = [['ginger', 'Mano'], ['calico', 'Phool'], ['black', 'Kali']];
+  const seats = benches.slice().sort((a, b) => a.x - b.x);
   catKeys.forEach(([k, n], i) => {
-    const b = seats[(i * 2 + 1) % seats.length];
+    const b = seats[(i * 3 + (i === 0 ? 0 : 1)) % seats.length];
     const off = (i % 2 ? 0.45 : -0.45);
     const x = b.x + Math.cos(b.yaw) * off, z = b.z - Math.sin(b.yaw) * off;
     const c = addQuad(k, n, x, z, 'park', { fixedY: b.seatY, perched: true });
     c.body.root.rotation.y = b.yaw + (i % 2 ? 0.9 : -0.6); c.heading = c.body.root.rotation.y;
   });
   await ctx.yield();
-  // horses: two ponies led round the track by grooms; Marwari and Arabian at the stable
+  // ponies: Badal is led round the ring by a groom (rideable); Chandni rests at the stable
   const grooms = [];
-  [['pony1', 'Badal', 0], ['pony2', 'Chandni', 0.5]].forEach(([k, n, s]) => {
-    const i = Math.floor(s * track.length); const [x, z] = track[i];
-    const h = addQuad(k, n, x, z, 'park', { onTrack: true, trackI: i, rideable: true });
-    const g = createHumanoid({ rng: ctx.rng('groom' + n), outfit: { top: 0x12509e, bottom: 0x2a2a30 }, cap: 0x12509e }); g.root.position.set(x, 0, z); group.add(g.root);
-    grooms.push({ h: g, horse: h }); h.groom = grooms[grooms.length - 1];
-  });
-  addQuad('marwari', 'Raja', 49.2, 45.0, 'park', { homeR: 2.5, rideable: true });
-  addQuad('arabian', 'Noor', 51.8, 45.4, 'park', { homeR: 2.5, rideable: true });
+  { const i0 = 0; const [x, z] = track[i0];
+    const h = addQuad('pony1', 'Badal', x, z, 'ring', { onTrack: true, trackI: i0, rideable: true });
+    const g = createHumanoid({ rng: ctx.rng('groomBadal'), outfit: { top: 0x12509e, bottom: 0x2a2a30 }, cap: 0x12509e }); g.root.position.set(x, 0, z); group.add(g.root);
+    grooms.push({ h: g, horse: h }); h.groom = grooms[0]; }
+  { const sx = (STABLE.x0 + STABLE.x1) / 2, sz = (STABLE.z0 + STABLE.z1) / 2; addQuad('pony2', 'Chandni', sx, sz, 'stable', { homeR: 1.2 }); }
   await ctx.yield();
-  // chital herd
-  const deerNames = ['Kesar', 'Sona', 'Rupa', 'Tara'];
-  // the stag (Kesar) carries antlers; the fawn follows Sona
-  const stagSpec = { antlers: 0.5, sh: 0.95, len: 1.0 };
-  deerNames.forEach((n, i) => { const a = addQuad('chital', n, -62 + i * 2.6, 50 + (i % 2) * 3, 'deer', i === 0 ? { spec0: stagSpec } : {}); if (i === 0) a.stag = true; });
-  { const spec = { ...BREEDS.chital, id: 'fawn', sh: 0.5, len: 0.52, neckLen: 0.2, headLen: 0.17, earLen: 0.1 }; const body = buildQuadruped(spec, ctx.rng('fawn'), { groundAt: (px, pz) => ctx.groundAt(px, pz) }); body.root.position.set(-60, 0, 52); group.add(body.root);
-    const prof = profileFor(spec); animals.push({ id: 'deer-chhotu', kind: 'quad', species: 'deer', breed: 'Chital fawn', name: 'Chhotu', pos: body.root.position, mood: 'content', state: 'idle', size: spec.sh, vocal: null, vocalT: -99, body, spec, prof, brain: createBrain(prof, rng), habitat: habitats.deer, hab: 'deer', path: null, pi: 0, goalKey: '', stuck: createStuck(), heading: 0, speed: 0, home: [-60, 52], homeR: 0, offer: null, followMum: 'deer-sona' }); }
+  // palm squirrels near tree trunks in the garden
+  const sqTrees = tr.filter((t) => inRect(PARK, t.x, t.z) && !inRect(E.aviary, t.x, t.z, 1) && t.species !== 'datePalm').slice(0, 3);
+  sqTrees.forEach((t, i) => { const p = nearestWalkable(grids.park, t.x + 1.2, t.z + 0.6) || [t.x + 1.5, t.z]; addQuad('squirrel', `Gilehri ${i + 1}`, p[0], p[1], 'park', { homeR: 3, tree: t }); });
   await ctx.yield();
-  // petting corner
-  addQuad('goat', 'Gul', -28.5, 53.5, 'petting'); { const g2 = addQuad('goat', 'Mithu', -27, 56, 'petting'); g2.body.mesh.material.color.set(0x8a6a52); }
-  ['Rui', 'Pari', 'Kaju', 'Badam'].forEach((n, i) => { const r = addQuad('rabbit', n, -29 + i * 1.2, 54.5 + (i % 2), 'petting'); if (i % 2) r.body.mesh.material.color.set(0xa08060); });
-  ['Pista', 'Kishmish', 'Chhuara'].forEach((n, i) => addQuad('guineapig', n, -28.4 + i * 0.9, 56.6, 'petting'));
-  ['Dheemi', 'Taara'].forEach((n, i) => addQuad('tortoise', n, -25.4 + i * 1.3, 53.2, 'petting'));
-  await ctx.yield();
-  // palm squirrels near tree trunks
-  const sqTrees = tr.filter((t) => t.x > -48 && t.x < 60 && !inRect(E.aviary, t.x, t.z, 1) && t.species !== 'datePalm').slice(0, 5);
-  sqTrees.forEach((t, i) => { const p = nearestWalkable(grids.park, t.x + 1.2, t.z + 0.6) || [t.x + 1.5, t.z]; addQuad('squirrel', `Gilehri ${i + 1}`, p[0], p[1], 'park', { homeR: 4, tree: t }); });
-  await ctx.yield();
-  // birds: ducks and swans on the lake, peafowl on the east lawn, aviary birds, hoopoe
+  // birds: mallards on the pond, peafowl in the aviary with the parrots and birds-of-paradise, a hoopoe on the picnic lawn
   const lp = (a, e) => [LAKE.cx + Math.cos(a) * LAKE.rx * e, LAKE.cz + Math.sin(a) * LAKE.rz * e];
-  [['mallard', 'Bitto'], ['mallardF', 'Bano'], ['mallard', 'Pappu'], ['mallardF', 'Guddi'], ['mallardF', 'Nanhi']].forEach(([k, n], i) => { const [x, z] = lp(1 + i * 1.1, 0.6); addBird(k, n, x, z, 'lake', { swim: true, y: WATER_Y }); });
-  [['swan', 'Hans'], ['swan', 'Hansini']].forEach(([k, n], i) => { const [x, z] = lp(3.6 + i * 0.4, 0.5); addBird(k, n, x, z, 'lake', { swim: true, y: WATER_Y }); });
-  addBird('peacock', 'Mor', 49.5, 53.5, 'park', { homeR: 5 }); addBird('peahen', 'Morni', 48, 55.5, 'park', { homeR: 5 }); addBird('peahen', 'Mayuri', 50.5, 58.5, 'park', { homeR: 5 });
-  addBird('hoopoe', 'Hudhud', -14.5, 48, 'park', { homeR: 4 });
-  const av = E.aviary;
+  [['mallard', 'Bitto'], ['mallardF', 'Bano'], ['mallardF', 'Guddi']].forEach(([k, n], i) => { const [x, z] = P(lakeGrid, ...lp(2.4 + i * 0.5, 0.6)); addBird(k, n, x, z, 'lake', { swim: true, y: WATER_Y }); });
+  { const [x, z] = P(grids.aviary, avx + 1.2, avz + 1.5); addBird('peacock', 'Mor', x, z, 'aviary', { homeR: 2.6 }); }
+  { const [x, z] = P(grids.aviary, avx - 1.2, avz + 2.2); addBird('peahen', 'Morni', x, z, 'aviary', { homeR: 2.6 }); }
+  { const [x, z] = P(grids.park, (PICNIC.x0 + PICNIC.x1) / 2 - 2, PICNIC.z0 + 3); addBird('hoopoe', 'Hudhud', x, z, 'park', { homeR: 3 }); }
   const perchPts = perches.map(([a, b]) => a.clone().lerp(b, 0.6));
-  [['bop', 'Raggi'], ['bopF', 'Pankhi'], ['macaw', 'Neelu'], ['macaw2', 'Laali']].forEach(([k, n], i) => { const p = perchPts[(i * 2 + 1) % perchPts.length]; addBird(k, n, p.x, p.z, 'aviary', { perch: p.clone(), y: p.y, aviary: true }); });
+  [['bop', 'Raggi'], ['macaw', 'Neelu'], ['macaw2', 'Laali']].forEach(([k, n], i) => { const p = perchPts[(i * 2 + 1) % perchPts.length]; addBird(k, n, p.x, p.z, 'aviary', { perch: p.clone(), y: p.y, aviary: true }); });
   await ctx.yield();
 
   /* ---------------- instanced small creatures */
-  const pool = createBirdPool(150, 'small-birds'); group.add(pool.mesh);
+  const pool = createBirdPool(80, 'small-birds'); group.add(pool.mesh);
   const small = []; // {kind, x,y,z, home, state, t, vx, vz, col, perch}
   const addSmall = (kind, n, col, area, opts = {}) => { for (let i = 0; i < n; i++) { const idx = small.length; const p = opts.pick ? opts.pick(i) : randomWalkable(grids.park, rng, area[0], area[1], area[2]) || [area[0], area[1]];
     small.push({ idx, kind, x: p[0], y: opts.y ?? 0, z: p[1], hx: p[0], hz: p[1], st: 'hop', t: rng() * 3, tx: p[0], tz: p[1], yaw: rng() * 6.28, s: opts.s ?? 0.12, aviary: !!opts.aviary, perchY: opts.y, flyT: 0, vocal: opts.vocal });
     pool.colours(idx, col[0], col[1], col[2]); } };
-  addSmall('myna', 5, [0x3a2a1e, 0x2a1e14, 0x111111], [-14, 46, 6], { s: 0.24, vocal: 'myna' });
-  addSmall('bulbul', 4, [0x6a5a4a, 0x4a3e32, 0x161616], [30, 48, 10], { s: 0.2, vocal: 'bulbul' });
-  addSmall('sparrow', 10, [0x8a6a48, 0x6a4a30, 0x5a5048], [-40, 45, 8], { s: 0.15, vocal: 'chirp' });
-  addSmall('dove', 6, [0xb8a8a0, 0x9a8a84, 0xc8b8b0], [10, 42.8, 8], { s: 0.28, vocal: 'coo' });
+  addSmall('myna', 4, [0x3a2a1e, 0x2a1e14, 0x111111], [(PICNIC.x0 + PICNIC.x1) / 2, PICNIC.z0 + 3, 5], { s: 0.24, vocal: 'myna' });
+  addSmall('bulbul', 3, [0x6a5a4a, 0x4a3e32, 0x161616], [LAKE.cx, PARK.z1 - 1.5, 6], { s: 0.2, vocal: 'bulbul' });
+  addSmall('sparrow', 6, [0x8a6a48, 0x6a4a30, 0x5a5048], [BANYAN.x + 4, BANYAN.z, 5], { s: 0.15, vocal: 'chirp' });
+  addSmall('dove', 4, [0xb8a8a0, 0x9a8a84, 0xc8b8b0], [WALL.gateX, WALK.z + 1.2, 6], { s: 0.28, vocal: 'coo' });
   const avIn = (i) => { const p = perchPts[i % perchPts.length]; return [p.x + (rng() - 0.5) * 0.8, p.z + (rng() - 0.5) * 0.4]; };
-  addSmall('parakeet', 6, [0x3ac84a, 0x2a9a3a, 0x3ac84a], null, { s: 0.3, aviary: true, y: 2.4, pick: avIn, vocal: 'squawk' });
-  addSmall('cockatiel', 4, [0xb8b4a8, 0x9a968a, 0xe8c830], null, { s: 0.26, aviary: true, y: 2.2, pick: avIn, vocal: 'whistle' });
-  addSmall('lovebird', 6, [0x48c060, 0x3a9a4a, 0xe8602a], null, { s: 0.18, aviary: true, y: 2.6, pick: avIn, vocal: 'chirp' });
-  // koel & cuckoo perched high in trees
-  const perchTrees = tr.filter((t) => ['banyan', 'peepal', 'neem', 'semal'].includes(t.species));
-  [['koel', [0x101012, 0x0a0a0c, 0x101012]], ['cuckoo', [0x7a7e86, 0x5a5e66, 0x6a6e76]]].forEach(([k, col], i) => { const t = perchTrees[i % Math.max(1, perchTrees.length)] || { x: -40, z: 52 };
-    const idx = small.length; small.push({ idx, kind: k, x: t.x + 1.5, y: 6.5 + i, z: t.z + 0.8, hx: t.x, hz: t.z, st: 'perch', t: 0, tx: 0, tz: 0, yaw: i * 2, s: 0.34, perchY: 6.5 + i, tree: true, vocal: k === 'koel' ? 'koel' : 'cuckoo' }); pool.colours(idx, col[0], col[1], col[2]); });
+  addSmall('parakeet', 5, [0x3ac84a, 0x2a9a3a, 0x3ac84a], null, { s: 0.3, aviary: true, y: 2.2, pick: avIn, vocal: 'squawk' });
+  addSmall('cockatiel', 3, [0xb8b4a8, 0x9a968a, 0xe8c830], null, { s: 0.26, aviary: true, y: 2.0, pick: avIn, vocal: 'whistle' });
+  addSmall('lovebird', 5, [0x48c060, 0x3a9a4a, 0xe8602a], null, { s: 0.18, aviary: true, y: 2.4, pick: avIn, vocal: 'chirp' });
+  // koel & cuckoo perched high in garden trees
+  const perchTrees = tr.filter((t) => ['banyan', 'peepal', 'neem', 'semal', 'amaltas'].includes(t.species) && inRect(PARK, t.x, t.z));
+  [['koel', [0x101012, 0x0a0a0c, 0x101012]], ['cuckoo', [0x7a7e86, 0x5a5e66, 0x6a6e76]]].forEach(([k, col], i) => { const t = perchTrees[i % Math.max(1, perchTrees.length)] || { x: BANYAN.x, z: BANYAN.z };
+    const idx = small.length; small.push({ idx, kind: k, x: t.x + 1.2, y: 4.6 + i, z: t.z + 0.8, hx: t.x, hz: t.z, st: 'perch', t: 0, tx: 0, tz: 0, yaw: i * 2, s: 0.34, perchY: 4.6 + i, tree: true, vocal: k === 'koel' ? 'koel' : 'cuckoo' }); pool.colours(idx, col[0], col[1], col[2]); });
   const smallCount = small.length; pool.mesh.count = smallCount;
-  const koi = createKoi(14); group.add(koi.mesh);
-  const koiS = Array.from({ length: 14 }, (_, i) => { const p = randomWalkable(lakeGrid, rng) || [LAKE.cx, LAKE.cz]; return { x: p[0], z: p[1], h: rng() * 6.28, tx: p[0], tz: p[1], t: 0, sp: 0.25 + rng() * 0.2, d: 0.03 + rng() * 0.05 }; });
-  const flies = createButterflies(24); group.add(flies.mesh);
-  const flyS = Array.from({ length: 24 }, (_, i) => ({ cx: -60 + rng() * 120, cz: 43 + rng() * 19, r: 1 + rng() * 2.5, ph: rng() * 6.28, y: 0.6 + rng() * 1.2, sp: 0.4 + rng() * 0.6 }));
-  const bats = createBats(10); group.add(bats.mesh);
-  const batS = Array.from({ length: 10 }, () => ({ cx: LAKE.cx + (rng() - 0.5) * 30, cz: LAKE.cz + (rng() - 0.5) * 10, r: 4 + rng() * 8, ph: rng() * 6.28, y: 4 + rng() * 6, sp: 1.2 + rng() }));
+  const NK = 8;
+  const koi = createKoi(NK); group.add(koi.mesh);
+  const koiS = Array.from({ length: NK }, () => { const p = randomWalkable(lakeGrid, rng) || [LAKE.cx - 4, LAKE.cz]; return { x: p[0], z: p[1], h: rng() * 6.28, tx: p[0], tz: p[1], t: 0, sp: 0.2 + rng() * 0.15, d: 0.03 + rng() * 0.04 }; });
+  const NF = 16;
+  const flies = createButterflies(NF); group.add(flies.mesh);
+  const flyS = Array.from({ length: NF }, () => ({ cx: PARK.x0 + 4 + rng() * (PARK.x1 - PARK.x0 - 8), cz: PARK.z0 + 2 + rng() * (PARK.z1 - PARK.z0 - 4), r: 0.8 + rng() * 1.8, ph: rng() * 6.28, y: 0.6 + rng() * 1.2, sp: 0.4 + rng() * 0.6 }));
+  const bats = createBats(6); group.add(bats.mesh);
+  const batS = Array.from({ length: 6 }, () => ({ cx: LAKE.cx + (rng() - 0.5) * 30, cz: LAKE.cz + (rng() - 0.5) * 6, r: 3 + rng() * 6, ph: rng() * 6.28, y: 4 + rng() * 5, sp: 1.2 + rng() }));
 
   /* ---------------- per-animal motion */
   const tmp = V(), hand = V();
@@ -209,12 +207,12 @@ export async function createFauna(ctx, { trees, track, benches, perches, water }
     env.threat = null; env.threatPos = null;
     if (glob.sprint && pd < 12 && !a.perched) { env.threat = { dist: pd, kind: 'sprint' }; env.threatPos = pp; }
     if (glob.drone) { const dd = Math.hypot(glob.drone.x - a.pos.x, glob.drone.z - a.pos.z) + Math.max(0, glob.drone.y - 3) * 0.6; if (dd < 25 && glob.drone.y < 14) { env.threat = { dist: dd, kind: 'drone' }; env.threatPos = glob.drone; } }
-    if (a.hab === 'aviary' || a.perched) env.water = false;
+    if (a.aviary || a.perched) env.water = false;
     const prev = a.brain.state;
     think(a.brain, a.prof, env, dt, rng);
     if (a.brain.state !== prev || (MOVING.has(a.brain.state) && !a.path && a.brain.goal !== 'none')) {
       a.path = null;
-      if (MOVING.has(a.brain.state) && !a.perched && !a.onTrack && !a.leashed && a.hab !== 'aviary') {
+      if (MOVING.has(a.brain.state) && !a.perched && !a.onTrack && !a.leashed && !a.aviary) {
         const gp = goalPoint(a, env);
         if (gp) { a.path = findPath(a.habitat.grid, a.pos.x, a.pos.z, gp[0], gp[1], 3000); a.pi = 0; }
       }
@@ -222,7 +220,7 @@ export async function createFauna(ctx, { trees, track, benches, perches, water }
       const v = a.spec.vocal;
       if (v && v !== 'none' && ((a.brain.state === 'alert' || a.brain.state === 'play' || a.brain.state === 'display') && rng() < (ctx.settings.calm ? 0.3 : 0.7))) { a.vocal = v; a.vocalT = ctx.time; }
     }
-    if (a.brain.state === 'approach' && a.brain.goal === 'player' && a.hab !== 'aviary') { const gp = goalPoint(a, env); if (gp) { a.path = findPath(a.habitat.grid, a.pos.x, a.pos.z, gp[0], gp[1], 3000); a.pi = 0; } }
+    if (a.brain.state === 'approach' && a.brain.goal === 'player' && !a.aviary) { const gp = goalPoint(a, env); if (gp) { a.path = findPath(a.habitat.grid, a.pos.x, a.pos.z, gp[0], gp[1], 3000); a.pi = 0; } }
     // random idle vocal
     if (a.spec.vocal && a.spec.vocal !== 'none' && rng() < dt * (ctx.settings.calm ? 0.004 : 0.012)) { a.vocal = a.spec.vocal; a.vocalT = ctx.time; }
     a.state = a.brain.state; a.mood = a.brain.mood;
@@ -251,7 +249,7 @@ export async function createFauna(ctx, { trees, track, benches, perches, water }
       spd = d > 0.4 ? Math.min(3.5, 0.9 + d * 1.2) : 0;
       if (d > 0.2) steer(a, dt, tmp.x, tmp.z, spd); else { a.speed *= 0.8; a.heading += (a.leash.h.root.rotation.y - a.heading) * dt * 2; }
       // leashed dogs stay on the promenade (the owner's route), clamp to park
-      a.pos.z = Math.max(41.1, a.pos.z);
+      a.pos.z = Math.max(PZ0 + 0.2, Math.min(PZ1, a.pos.z));
     } else if (a.onTrack && !(b.state === 'ridden')) {
       // led round the pony track by a groom (stop for sleep/eat/approach)
       const moving = b.state !== 'eat' && b.state !== 'sleep' && b.state !== 'approach' && b.state !== 'alert' && b.state !== 'flee' && b.state !== 'shelter' && !a.paused;
@@ -267,7 +265,7 @@ export async function createFauna(ctx, { trees, track, benches, perches, water }
       if (updateStuck(a.stuck, a.pos.x, a.pos.z, true, dt)) { a.path = null; a.brain.t = a.brain.dur; }
     } else { a.speed *= Math.max(0, 1 - dt * 4); if (a.speed > 0.02) { a.pos.x += Math.sin(a.heading) * a.speed * dt; a.pos.z += Math.cos(a.heading) * a.speed * dt; if (!isWalkable(a.habitat.grid, a.pos.x, a.pos.z)) { a.pos.x -= Math.sin(a.heading) * a.speed * dt; a.pos.z -= Math.cos(a.heading) * a.speed * dt; a.speed = 0; } } }
     // stay inside the park: hard clamp (never leaves)
-    a.pos.x = Math.max(PARK.x0 + 0.5, Math.min(PARK.x1 - 0.5, a.pos.x)); a.pos.z = Math.max(40.95, Math.min(63.8, a.pos.z));
+    a.pos.x = Math.max(PARK.x0 + 0.5, Math.min(PARK.x1 - 0.5, a.pos.x)); a.pos.z = Math.max(PZ0, Math.min(PZ1, a.pos.z));
     a.pos.y = a.fixedY !== undefined ? a.fixedY : ctx.groundAt(a.pos.x, a.pos.z);
     body.root.rotation.y = a.heading;
     body.update(dt, { near: camD });
@@ -298,7 +296,7 @@ export async function createFauna(ctx, { trees, track, benches, perches, water }
       else a.speed *= 0.9;
       a.pos.y = ctx.groundAt(a.pos.x, a.pos.z);
     }
-    a.pos.x = Math.max(PARK.x0 + 0.5, Math.min(PARK.x1 - 0.5, a.pos.x)); a.pos.z = Math.max(40.95, Math.min(63.8, a.pos.z));
+    a.pos.x = Math.max(PARK.x0 + 0.5, Math.min(PARK.x1 - 0.5, a.pos.x)); a.pos.z = Math.max(PZ0, Math.min(PZ1, a.pos.z));
     body.root.rotation.y = a.heading;
     body.update(dt, a.speed);
   }
@@ -329,6 +327,7 @@ export async function createFauna(ctx, { trees, track, benches, perches, water }
     }
   }
 
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), s1 = new THREE.Vector3(1, 1, 1), p3 = V();
   function updateSmall(dt, t, glob) {
     const pp = playerPos();
     for (const b of small) {
@@ -347,7 +346,7 @@ export async function createFauna(ctx, { trees, track, benches, perches, water }
       }
       if (b.st === 'fly') {
         b.flyT -= dt; b.x += b.vx * dt; b.z += b.vz * dt; b.y = Math.min(4, b.y + dt * 2.5);
-        if (b.x < PARK.x0 + 1 || b.x > PARK.x1 - 1) b.vx = -b.vx; if (b.z < 41 || b.z > 63.5) b.vz = -b.vz;
+        if (b.x < PARK.x0 + 1 || b.x > PARK.x1 - 1) b.vx = -b.vx; if (b.z < PZ0 || b.z > PZ1) b.vz = -b.vz;
         b.yaw = Math.atan2(b.vx, b.vz);
         if (b.flyT < 0) { const p = randomWalkable(grids.park, rng, b.hx, b.hz, 7); if (p) { b.tx = p[0]; b.tz = p[1]; } b.st = 'land'; }
         pool.set(b.idx, b.x, b.y, b.z, b.yaw, -0.1, b.s, 1, 0, b.idx * 1.7, 24); continue;
@@ -362,13 +361,12 @@ export async function createFauna(ctx, { trees, track, benches, perches, water }
     }
     pool.commit();
     // koi: cruise between random points, startle away from ripples near the player
-    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), s1 = new THREE.Vector3(1, 1, 1), p3 = V();
     for (let i = 0; i < koiS.length; i++) {
       const k = koiS[i]; k.t -= dt;
       if (k.t < 0 || Math.hypot(k.tx - k.x, k.tz - k.z) < 0.4) { const p = randomWalkable(lakeGrid, rng, k.x, k.z, 6); if (p) { k.tx = p[0]; k.tz = p[1]; } k.t = 6 + rng() * 6; }
       const want = Math.atan2(k.tx - k.x, k.tz - k.z); let dh = want - k.h; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); k.h += dh * Math.min(1, dt * 1.2);
       const nx = k.x + Math.sin(k.h) * k.sp * dt, nz = k.z + Math.cos(k.h) * k.sp * dt; if (isWalkable(lakeGrid, nx, nz)) { k.x = nx; k.z = nz; } else k.t = 0;
-      e.set(0, k.h, 0); q.setFromEuler(e); p3.set(k.x, WATER_Y - 0.06 - k.d, k.z); s1.setScalar(0.9 + (i % 4) * 0.12); m4.compose(p3, q, s1); koi.mesh.setMatrixAt(i, m4);
+      e.set(0, k.h, 0); q.setFromEuler(e); p3.set(k.x, WATER_Y - 0.06 - k.d, k.z); s1.setScalar(0.75 + (i % 4) * 0.1); m4.compose(p3, q, s1); koi.mesh.setMatrixAt(i, m4);
     }
     koi.mesh.instanceMatrix.needsUpdate = true;
     // butterflies by day, bats at dusk
@@ -417,4 +415,3 @@ export async function createFauna(ctx, { trees, track, benches, perches, water }
     dispose() { for (const a of animals) a.body.dispose(); for (const o of owners) o.h.dispose(); for (const g of grooms) g.h.dispose(); pool.dispose(); koi.dispose(); flies.dispose(); bats.dispose(); ctx.scene.remove(group); },
   };
 }
-export { DECK };

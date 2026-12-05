@@ -2,7 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { waveParams, gerstner, heightAt, maxHeight, shoreFade, ellipseNorm, rippleAt } from '../src/sim/waves.js';
 
-const lake = { cx: 18, cz: 52, rx: 22.5, rz: 8 };
+import { ZONES } from '../src/site/plan.js';
+
+const lake = ZONES.lake;
 
 test('wave height is bounded for every wind and storm', () => {
   for (const s of [0, 0.3, 0.7, 1]) for (const storm of [0, 1]) {
@@ -10,7 +12,7 @@ test('wave height is bounded for every wind and storm', () => {
     const H = maxHeight(W);
     assert.ok(H < 0.25, `max height ${H}`);
     for (let i = 0; i < 2000; i++) {
-      const x = (i * 7.3) % 45, z = (i * 3.1) % 16, t = i * 0.37;
+      const x = lake.cx - lake.rx + (i * 7.3) % (2 * lake.rx), z = lake.cz - lake.rz + (i * 3.1) % (2 * lake.rz), t = i * 0.37;
       const o = gerstner(W, x, z, t);
       assert.ok(Math.abs(o.y) <= H + 1e-9);
       assert.ok(o.ny > 0.2, 'normal folds over');
