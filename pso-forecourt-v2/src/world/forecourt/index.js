@@ -31,7 +31,7 @@ export async function installForecourt(ctx) {
   return {
     root, canopy, moto, islands: isl, gates, safety,
     points: svc.points, claimPoint: svc.claimPoint, releasePoint: svc.releasePoint, requestFuel: svc.requestFuel,
-    dispenserPos: svc.dispenserPos, attendants: svc.attendants, setEstop: svc.setEstop,
+    dispenserPos: svc.dispenserPos, attendants: svc.attendants, setEstop: svc.setEstop, get estop() { return svc.estop; },
     columns: ISLANDS.map((i) => ({ x: 0, z: i.z, r: 0.5 })).concat([{ x: -42, z: MOTO_ISLAND.z, r: 0.5 }]),
     pylon: PYLON,
   };

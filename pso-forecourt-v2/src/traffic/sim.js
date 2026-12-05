@@ -13,7 +13,7 @@ export function createSim({ rng, onEnd, heading = true } = {}) {
   const grid = new Map(); const CELL = 16;
   const key = (cx, cz) => cx * 100003 + cz;
   const sim = {
-    agents, grid, time: 0, rainFactor: 1, signals: null,
+    agents, grid, extra: [], time: 0, rainFactor: 1, signals: null,
     add(o) {
       const a = { id: ++VID, path: o.path, s: o.s || 0, v: o.v ?? 0, lat: o.lat || 0, L: o.L || 4.3, W: o.W || 1.7, kind: o.kind || 'car', p: o.p || IDM[o.kind] || IDM.car, x: 0, z: 0, hx: 1, hz: 0,
         prio: o.prio ?? 1, stopS: null, stillT: 0, alive: true, nextPath: null, ctrl: o.ctrl || null, filter: 0, pull: 0, ambulance: !!o.ambulance, reverse: false, vmaxK: o.vmaxK || (0.85 + rng() * 0.25),
@@ -37,7 +37,7 @@ export function createSim({ rng, onEnd, heading = true } = {}) {
     },
     rebuildGrid() {
       grid.clear();
-      for (const a of agents) { const k = key(Math.floor(a.x / CELL), Math.floor(a.z / CELL)); let c = grid.get(k); if (!c) grid.set(k, (c = [])); c.push(a); }
+      for (const a of agents.concat(sim.extra)) { const k = key(Math.floor(a.x / CELL), Math.floor(a.z / CELL)); let c = grid.get(k); if (!c) grid.set(k, (c = [])); c.push(a); }
     },
     /** Agents within r of (x,z) (excluding `not`), optional filter. */
     near(x, z, r, fn) {
@@ -90,7 +90,7 @@ export function createSim({ rng, onEnd, heading = true } = {}) {
         const stopAt = (sAbs, why) => { const d = sAbs - a.s - a.L / 2; if (d < -0.5) return; const ac = idmAccel(a.v, Math.max(0.05, d), a.v, a.p, vmax); if (ac < acc) { acc = ac; a.waiting = why; } };
         for (const st of a.path.stops) if (st.s > a.s - 0.5 && st.s - a.s < 70 && st.test(a)) stopAt(st.s, st.kind);
         if (a.nextPath && a.path.length - a.s < 70) for (const st of a.nextPath.stops) if (st.s < 30 && st.test(a)) stopAt(a.path.length + st.s, st.kind);
-        if (a.stopS !== null) stopAt(a.stopS + a.L / 2, 'stop');
+        if (a.stopS !== null) stopAt(a.stopS + a.L / 2 + a.p.s0 * 0.92, 'stop'); // controller stops are exact (the clamp below catches)
         a.acc = acc; a.brake = acc < -0.6 || (a.v < 0.2 && a.waiting !== '');
         const r = integrate(a.v, acc, dt); a.v = r.v;
         let ds = r.ds;

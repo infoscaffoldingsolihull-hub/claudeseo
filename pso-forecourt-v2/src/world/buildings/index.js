@@ -156,8 +156,8 @@ export async function installBuildings(ctx) {
     shop.chiller?.update(dt);
     // interior fill lights: constant count, intensity by proximity + night
     const nearB = Math.hypot(c.x + 2, c.z - 10) < 55;
-    shop.light.intensity = nearB ? 6 + 18 * n : 0;
-    cafe.light.intensity = nearB ? 5 + 16 * n : 0;
+    shop.light.intensity = nearB ? 30 + 20 * n : 0;
+    cafe.light.intensity = nearB ? 30 + 18 * n : 0;
     void t; void tmp;
   }, { order: 12, near: { x: -10, z: 0, r: 140 } });
   ctx.addSystem('buildings-night', () => updateNight(nightList), { hz: 4 });
@@ -315,8 +315,8 @@ export async function installBuildings(ctx) {
 
   return {
     root,
-    washroom: { log, dispatchCleaner, summary: () => log.summary(clockMin), cleaner: cleaner.h, rooms: ROOMS, screen: logScreen },
-    wash: wash.api, care: care.api,
+    washroom: { log, dispatchCleaner, rate: (stars, room = 'Washrooms') => rate(stars, room), summary: () => log.summary(clockMin), cleaner: cleaner.h, rooms: ROOMS, screen: logScreen },
+    wash: Object.assign(wash.api, { book: (info = {}) => { const v = info.vehicle || info.root || (ctx.mode === 'vehicle' ? ctx.services.vehicles?.current?.() : null); return v?.isObject3D ? wash.api.start(v, info) : Promise.resolve({ queued: false, reason: 'no vehicle' }); } }), care: care.api,
     water: Object.assign(water, { annual: () => annualEstimate(water.opts), screen: rain.screen }),
     doors: shell.doors, cctv, stationRate, clock: () => clockMin,
     seats: cafe.seats, sit: { active: () => sit.on, stand: () => sit.on && standUp() },

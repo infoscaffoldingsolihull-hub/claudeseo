@@ -74,7 +74,7 @@ async function boot() {
     ctx.addSystem('orders', () => ctx.services.orders.tick(), { hz: 2 });
   }]);
   steps.push(['Forecourt paving and the road', () => installGround(ctx)]);
-  for (const [id, label, fn] of INSTALLERS) steps.push([label, async () => { const api = await guardAsync(id, () => fn(ctx)); if (api) ctx.services[id] = { ...(ctx.services[id] || {}), ...api }; }]);
+  for (const [id, label, fn] of INSTALLERS) steps.push([label, async () => { const api = await guardAsync(id, () => fn(ctx)); if (api) { const t = ctx.services[id] || (ctx.services[id] = {}); Object.defineProperties(t, Object.getOwnPropertyDescriptors(api)); } }]);
   steps.push(['Player', () => { installPlayer(ctx, input); ctx.interaction = installInteraction(ctx, input, hud); }]);
   steps.push(['Menus', () => installPanels(ctx)]);
   let i = 0;

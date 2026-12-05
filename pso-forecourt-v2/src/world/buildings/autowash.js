@@ -124,7 +124,9 @@ export function buildAutoWash(ctx, root, nightList, rng, { water } = {}) {
     const rot = car.rotation.y; car.rotation.y = 0; car.updateMatrixWorld(true);
     box.setFromObject(car); car.rotation.y = rot; car.updateMatrixWorld(true);
     const sz = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3()).sub(car.position);
-    const L = car.userData.washLength || sz.z, W = sz.x, Hh = sz.y;
+    const ok = (v) => Number.isFinite(v) && v > 0.3 && v < 12;
+    if (![sz.x, sz.y, sz.z, c.x, c.z].every(Number.isFinite)) c.set(0, 0, 0);
+    const L = car.userData.washLength || (ok(sz.z) ? sz.z : 4.2), W = car.userData.washWidth || (ok(sz.x) ? sz.x : 1.75), Hh = car.userData.washHeight || (ok(sz.y) ? sz.y : 1.5);
     const dirt = new THREE.MeshStandardMaterial({ map: dirtTex, transparent: true, depthWrite: false, roughness: 1, polygonOffset: true, polygonOffsetFactor: -4 });
     const foam = new THREE.MeshStandardMaterial({ map: foamTex, color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -6 });
     const g = new THREE.Group(); g.name = 'wash-decals';
@@ -229,7 +231,7 @@ export function buildAutoWash(ctx, root, nightList, rng, { water } = {}) {
     const kinds = ['sedan', 'hatch', 'suv'];
     let car = null;
     const make = ctx.services.traffic?.createVehicle || ctx.services.traffic?.models?.createVehicle;
-    if (make) { try { const v = make(['sedan', 'hatch800', 'suv'][Math.floor(demoRng() * 3)], { rng: demoRng }); car = { root: v.root, dispose: () => v.dispose?.(), wheels: v.wheels }; } catch { car = null; } }
+    if (make) { try { const v = make(['sedan', 'hatch800', 'suv'][Math.floor(demoRng() * 3)], { rng: demoRng }); car = { root: v.root, dispose: () => v.dispose?.(), wheels: v.wheels, profile: v.profile }; if (v.length) { v.root.userData.washLength = v.length; v.root.userData.washWidth = v.width; v.root.userData.washHeight = v.height; } } catch { car = null; } }
     if (!car) car = createDemoCar(demoRng, kinds[Math.floor(demoRng() * 3)]);
     car.root.userData.wheels = car.wheels;
     car.root.userData.profile = car.profile;
@@ -259,7 +261,7 @@ function along(pts, u) {
 function carTopAt(car, z) {
   const t = (z - (car.z - car.L / 2)) / car.L; // 0 front .. 1 rear
   if (t < 0 || t > 1) return 0;
-  if (car.profile) return car.profile(t);
+  if (car.profile) { const v = car.profile(t); if (Number.isFinite(v)) return v; }
   return t < 0.22 ? car.H * 0.62 : t < 0.62 ? car.H : car.H * 0.7;
 }
 

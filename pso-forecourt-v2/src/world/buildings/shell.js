@@ -376,7 +376,8 @@ function buildTerrace(ctx, grp, k, P, nightList, rng) {
   ctx.colliders.addBox(x0 - 0.5, z0 - 0.5, x1 + 0.5, z0, { y1: 0.6, tag: 'planter' });
   ctx.colliders.addBox(x1, z0 - 0.5, x1 + 0.5, z1, { y1: 0.6, tag: 'planter' });
   ctx.colliders.addBox(x0 - 0.5, z0 - 0.5, x0, -3.2, { y1: 0.6, tag: 'planter' });
-  const tables = [[10.4, -3.9], [13.2, -3.9], [16, -3.9], [11.8, -1.9], [14.8, -1.9]];
+  // kept clear of the flora tree pits at (10.6,-4.4) and (16,-4.4)
+  const tables = [[13.3, -4.1], [10.9, -2.0], [13.3, -1.9], [15.7, -2.0]];
   for (const [tx, tz] of tables) {
     table(k, P, tx, tz, { round: true, w: 0.8, top: P.white, leg: P.darkOut });
     chair(k, P, tx - 0.62, tz, Math.PI / 2, P.woodOut, P.darkOut); chair(k, P, tx + 0.62, tz, -Math.PI / 2, P.woodOut, P.darkOut);

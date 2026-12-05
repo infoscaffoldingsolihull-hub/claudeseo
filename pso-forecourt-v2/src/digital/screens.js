@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { U } from '../engine/materials.js';
 
 export function createScreens(ctx) {
+  const srng = ctx.rng('screens');
   const list = [];
   let budgetMs = 2.5, rr = 0;
   const frustum = new THREE.Frustum(), pm = new THREE.Matrix4(), tmp = new THREE.Vector3();
@@ -24,7 +25,7 @@ export function createScreens(ctx) {
       if (o.mesh) o.mesh.material = mat;
       mesh.name = `screen:${o.id}`;
       const s = {
-        id: o.id, mesh, canvas: c, g, tex, mat, hz: o.hz || 4, acc: Math.random(), draw: o.draw || null, state: o.state || {}, W: pxW, H: pxH,
+        id: o.id, mesh, canvas: c, g, tex, mat, hz: o.hz || 4, acc: srng(), draw: o.draw || null, state: o.state || {}, W: pxW, H: pxH,
         playlist: null, pi: 0, pt: 0, maxDist: o.maxDist || 90, alwaysOn: !!o.alwaysOn, base: o.emissive ?? 1.4,
         setDraw(fn) { s.draw = fn; s.acc = 99; },
         setPlaylist(items) { s.playlist = items; s.pi = 0; s.pt = 0; s.acc = 99; },

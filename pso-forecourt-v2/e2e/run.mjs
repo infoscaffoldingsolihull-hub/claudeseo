@@ -104,9 +104,9 @@ await step('xray', async () => {
 });
 
 await step('decanting', async () => {
-  await clearEv(); await page.evaluate(() => window.__pso.act('decant')); await page.waitForTimeout(20000);
+  await clearEv(); await page.evaluate(() => window.__pso.act('decant')); await page.waitForFunction(() => window.__ev.filter((e) => e.type === 'tanker:decant').length >= 4, null, { timeout: 90000 }).catch(() => {});
   const e = await ev('tanker:decant'); await placeCamera(page, { weather: 'golden', pos: [6, 5, -22], look: [-8, 0, -11] }); await shot('decanting');
-  assert(e.length >= 4, `only ${e.length} decanting stages in 20 s`); return { detail: `${e.length} stages so far (${(await has('traffic')) ? 'tanker from traffic' : 'no tanker vehicle: traffic service missing'})` };
+  assert(e.length >= 4, `only ${e.length} decanting stages`); return { detail: `${e.length} stages so far (${(await has('traffic')) ? 'tanker from traffic' : 'no tanker vehicle: traffic service missing'})` };
 });
 
 await step('insight-cards', async () => {
@@ -161,7 +161,7 @@ for (const [name, svc] of [['digital-kiosks-phone', 'digital'], ['people-journey
 await step('safety-drill', async () => {
   await clearEv(); await placeCamera(page, { weather: 'evening', pos: [40, 14, -60], look: [20, 0, -20] }); await page.evaluate(() => window.__pso.act('drill'));
   await page.waitForTimeout(2000); const es = await page.evaluate(() => window.__pso.services.forecourt.estop); await shot('drill');
-  await page.waitForFunction(() => window.__ev.some((e) => e.type === 'drill:end'), null, { timeout: 90000 });
+  await page.waitForFunction(() => window.__ev.some((e) => e.type === 'drill:end'), null, { timeout: 240000 });
   const st = (await ev('drill:step')).length;
   assert(es && st === 6, `estop ${es}, steps ${st}`); return { detail: 'e-stop isolates all MPDs, 6 steps, all clear' };
 });

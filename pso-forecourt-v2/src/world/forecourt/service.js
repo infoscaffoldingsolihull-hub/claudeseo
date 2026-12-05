@@ -172,7 +172,7 @@ export function installService(ctx, isl, grp) {
     receipt.check = checkReceipt(receipt, T.meter.display(), PRICES[grade]);
     yield* walkTo(h, point.x - (d.small ? 0.3 : 0.9), point.z - side * (d.small ? 0.7 : 1.05) + side * 0, 1.3);
     face(h, point.x - 1.5, point.z); h.setAnim('point');
-    ctx.bus.emit('receipt:print', { mpd: d.id, receipt, plate: veh.plate, isPlayer });
+    ctx.bus.emit('receipt:print', { mpd: d.id, receipt, plate: veh.plate, isPlayer, vehicle: { isPlayer, plate: veh.plate }, grade, helmetCare: !!o.helmetCare });
     if (isPlayer) ctx.panels.open('receipt', receipt);
     yield 1.0;
     show(d, side, { msg: '' });

@@ -191,7 +191,7 @@ export function installPanels(ctx) {
   panels.register('menu', {
     title: 'Paused', render(b) {
       const box = el('div', { style: 'display:grid;gap:8px;max-width:320px' });
-      for (const [a, l] of [['resume', 'Resume'], ['options', 'Options'], ['map', 'Map'], ['capstone', 'Capstone exhibition'], ['help', 'Help']]) box.append(el('button', { class: 'btn', onclick: () => { if (a === 'resume') panels.close(); else ctx.act(a); } }, l));
+      for (const [a, l] of [['resume', 'Resume'], ['options', 'Options'], ['map', 'Map'], ['avatar', 'Avatar…'], ['capstone', 'Capstone exhibition'], ['help', 'Help']]) box.append(el('button', { class: 'btn', onclick: () => { if (a === 'resume') panels.close(); else ctx.act(a); } }, l));
       b.append(box, el('p', { class: 'small' }, DISCLAIMER));
     },
   });

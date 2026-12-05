@@ -10,7 +10,7 @@ import { buildDecor } from './decor.js';
 import { createFauna } from '../../fauna/manager.js';
 import { createFlocks } from '../../fauna/flocks.js';
 import { installAnimalInteraction } from '../../fauna/interact.js';
-import { PARK, LAKE, WATER_Y, ISLAND, FALLS, FALLBACK_TREES, trackLine, parkGround } from './layout.js';
+import { PARK, LAKE, WATER_Y, ISLAND, FALLS, FALLBACK_TREES, PATHS, PROMENADE, PLAYGROUND, GATE_PLAZA, STABLE, DECK, ENCLOSURES, trackLine, parkGround, lakeE } from './layout.js';
 
 export async function installPark(ctx) {
   const rng = ctx.rng('park');
@@ -21,6 +21,15 @@ export async function installPark(ctx) {
   const track = trackLine(trees);
   ctx.groundFns.push(parkGround);
 
+  // keep the flora agent's grass off paths, the track, the lake, pens and the playground
+  const fl = ctx.services.flora;
+  if (fl?.maskGrass) {
+    const mk = (m) => { try { fl.maskGrass(m); } catch { /* flora may not have grass on this tier */ } };
+    for (const r of [...PROMENADE, PLAYGROUND, GATE_PLAZA, STABLE, DECK, ENCLOSURES.petting, ENCLOSURES.aviary]) mk({ rect: r });
+    for (const pts of PATHS) mk({ path: { pts, width: 1.6 } });
+    mk({ path: { pts: [...track, track[0]], width: 1.6 } });
+    mk({ fn: (x, z) => lakeE(x, z) < 1.04 });
+  }
   const S = await buildStructures(ctx, trees, track);
   await ctx.yield();
   const decor = buildDecor(ctx, S, trees, rng);
@@ -68,7 +77,7 @@ export async function installPark(ctx) {
   }, { order: 30 });
 
   const api = {
-    animals: fauna.animals, water, flocks, addRipple: (x, z, s = 1) => water.addRipple(x, z, s),
+    animals: fauna.animals, water, flocks, waterfall: { pos: { x: FALLS.x, y: FALLS.top * 0.5, z: FALLS.z } }, addRipple: (x, z, s = 1) => water.addRipple(x, z, s),
     fauna, interact, decor, structures: S, track,
     dispose() { interact.dispose(); fauna.dispose(); flocks.dispose(); decor.dispose?.(); water.dispose?.(); },
   };
