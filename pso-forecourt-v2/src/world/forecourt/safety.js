@@ -160,7 +160,7 @@ export function buildSafety(ctx, parent, svc) {
     let tanker = null;
     try { tanker = ctx.services.traffic?.spawnTanker?.(); } catch { tanker = null; }
     say('A PSO tanker arrives through the entry gate and follows the marked tanker route to the bay.');
-    if (tanker?.arrived) yield () => tanker.arrived(); else yield 3;
+    if (tanker?.arrived) { const t0 = performance.now(); yield () => tanker.arrived() || performance.now() - t0 > 20000; } else yield 3; // never stall the demo on a blocked route
     say('Engine off, handbrake on, wheel chocks placed. Cones close the bay; no vehicles may pass.');
     conePos.forEach(([x, z], i) => { cones[i].position.set(x, 0, z); cones[i].visible = true; }); yield 4;
     say('The earthing (bonding) clamp goes on first and stays on until the very end.'); yield 4;

@@ -31,6 +31,7 @@ export function createWeather(ctx) {
   const sun = new THREE.DirectionalLight(0xffffff, 3);
   sun.castShadow = true;
   sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.035;
+  let shadowEvery = 1, shadowTick = 0; // Low: shadow map redrawn every 2nd frame (the sun barely moves)
   const sc = sun.shadow.camera; sc.left = -55; sc.right = 55; sc.top = 55; sc.bottom = -55; sc.near = 1; sc.far = 400;
   scene.add(sun, sun.target);
   const hemi = new THREE.HemisphereLight(0x88aaff, 0x443322, 0.6);
@@ -141,7 +142,8 @@ export function createWeather(ctx) {
     }
     // keep the shadow frustum on the player, texel-snapped to stop shimmer
     const fp = ctx.focusPoint || tmpV.set(0, 0, -20);
-    const snap = 110 / sun.shadow.mapSize.x;
+    const snap = (sc.right * 2) / sun.shadow.mapSize.x;
+    if (shadowEvery > 1) { ctx.renderer.shadowMap.autoUpdate = false; if (++shadowTick % shadowEvery === 0) ctx.renderer.shadowMap.needsUpdate = true; }
     sun.target.position.set(Math.round(fp.x / snap) * snap, 0, Math.round(fp.z / snap) * snap);
     sun.position.add(sun.target.position);
     sun.target.updateMatrixWorld();
@@ -185,7 +187,7 @@ export function createWeather(ctx) {
     setRain(v) { state.rainOverride = v; }, setWind(b) { state.windOverride = b; },
     forecast: () => forecast(state.cond),
     strike: lightningStrike,
-    setTier(t) { sky.setTier(t); precip.setTier(t); sun.shadow.mapSize.set(t.shadow, t.shadow); sun.castShadow = t.shadow > 0 && ctx.settings.shadows; if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } },
+    setTier(t) { sky.setTier(t); { const e = t.id === 'low' ? 32 : t.id === 'medium' ? 44 : 55; sc.left = -e; sc.right = e; sc.top = e; sc.bottom = -e; sc.updateProjectionMatrix(); shadowEvery = t.id === 'low' ? 2 : 1; if (shadowEvery === 1) ctx.renderer.shadowMap.autoUpdate = true; } precip.setTier(t); sun.shadow.mapSize.set(t.shadow, t.shadow); sun.castShadow = t.shadow > 0 && ctx.settings.shadows; if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } },
     update(dt) {
       state.time += dt;
       if (state.trans) {

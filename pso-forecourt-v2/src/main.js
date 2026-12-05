@@ -11,6 +11,7 @@ import { createPost } from './engine/post.js';
 import { createWeather } from './engine/weather.js';
 import { createInput } from './engine/input.js';
 import { createHud, createPanels, checkLayout } from './ui/hud.js';
+import { installBudget } from './engine/budget.js';
 import { installPanels } from './ui/panels.js';
 import { loadFonts } from './ui/fonts.js';
 import { loadLogos } from './ui/brandassets.js';
@@ -87,6 +88,7 @@ async function boot() {
     i++;
   }
   applyTier(ctx, post);
+  installBudget(ctx);
   // the title shows the night canopy fly-in
   const W = ctx.services.weather;
   W?.set('night', { instant: true });
