@@ -26,7 +26,7 @@ const CSS = `
 #drivehud .fuel{height:6px;border-radius:3px;background:rgba(255,255,255,.12);margin-top:6px;overflow:hidden}#drivehud .fuel i{display:block;height:100%;background:#22E06B}
 #drivehud .keys{opacity:.55;font-size:11px;margin-top:5px}
 #visorfx{position:fixed;inset:0;pointer-events:none;z-index:3;opacity:0;transition:opacity .35s;background:radial-gradient(ellipse 72% 64% at 50% 46%,rgba(0,0,0,0) 60%,rgba(8,10,14,.55) 82%,rgba(8,10,14,.92) 100%)}
-#visorfx canvas{position:absolute;inset:0;width:100%;height:100%}
+#visorfx canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none!important}
 body.hud-off #drivehud{display:none}
 @media (max-width:900px){#drivehud{bottom:76px}}
 `;

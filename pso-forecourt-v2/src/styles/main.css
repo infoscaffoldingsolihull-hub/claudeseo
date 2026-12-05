@@ -10,7 +10,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 .hidden{display:none!important}
 /* title */
 #title{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 60%,rgba(18,80,158,.25),rgba(3,6,12,.88) 70%);z-index:50;text-align:center;padding:20px}
-#title.fadeout{opacity:0;transition:opacity 1.2s}
+#title.fadeout{opacity:0;transition:opacity 1.2s;pointer-events:none!important}
+#title.fadeout *{pointer-events:none!important}
+/* decorative full-screen layers must never swallow the click that starts mouse-look */
+#visorfx,#visorfx *,#imarks,.fx-layer,.fx-layer *{pointer-events:none!important}
+#imarks .imark{pointer-events:auto!important}
 #title img.roundel{width:min(120px,18vh);height:auto;filter:drop-shadow(0 0 30px rgba(0,166,90,.45));animation:breathe 5s ease-in-out infinite}
 @keyframes breathe{50%{filter:drop-shadow(0 0 46px rgba(255,213,32,.45))}}
 #title h1{font-weight:800;letter-spacing:.02em;margin:.4em 0 .1em;font-size:clamp(24px,4.4vw,52px)}

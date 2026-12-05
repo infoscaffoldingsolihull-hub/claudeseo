@@ -6,6 +6,10 @@ export function createInput(ctx, canvas) {
   const keys = new Set();
   const mouse = { dx: 0, dy: 0, wheel: 0, locked: false, left: false, right: false };
   const touch = { mx: 0, my: 0, lookX: 0, lookY: 0, active: false };
+  // drag-to-look: works when pointer lock is unavailable (embedded viewers, sandboxed iframes) or not yet taken
+  const drag = { on: false, x: 0, y: 0, moved: 0 };
+  let lockDenied = false;
+  const interactive = (t) => !!t?.closest?.('button,a,input,select,textarea,label,[role="dialog"],.panel,#dock,.frame,.imark,[data-ui]');
   const map = () => ({ foot: { ...FOOT, ...(ctx.settings.keys.foot || {}) }, vehicle: { ...VEHICLE, ...(ctx.settings.keys.vehicle || {}) }, drone: DRONE });
   let M = map();
   const input = {
@@ -18,7 +22,14 @@ export function createInput(ctx, canvas) {
       const c = m[action]; return c ? keys.has(c) : false;
     },
     consumeMouse() { const d = { dx: mouse.dx, dy: mouse.dy, wheel: mouse.wheel }; mouse.dx = mouse.dy = mouse.wheel = 0; return d; },
-    lock() { if (!mouse.locked && !ctx.panels?.isOpen()) canvas.requestPointerLock?.()?.catch?.(() => {}); },
+    lock() {
+      if (mouse.locked || ctx.panels?.isOpen() || !canvas.requestPointerLock) return;
+      // raw (unaccelerated) movement where supported: no OS-acceleration jitter; falls back silently
+      let p; try { p = canvas.requestPointerLock({ unadjustedMovement: true }); } catch { p = null; }
+      if (p && p.catch) p.catch(() => { try { canvas.requestPointerLock()?.catch?.(() => { lockDenied = true; }); } catch { lockDenied = true; } });
+      else if (!p) { try { canvas.requestPointerLock(); } catch { lockDenied = true; } }
+    },
+    get dragLook() { return drag.on; },
     lastInput: performance.now(),
   };
   const typing = (e) => /input|textarea|select/i.test(e.target?.tagName) || e.target?.isContentEditable;
@@ -51,13 +62,36 @@ export function createInput(ctx, canvas) {
   });
   addEventListener('keyup', (e) => keys.delete(e.code));
   addEventListener('blur', () => keys.clear());
-  canvas.addEventListener('click', () => { input.lastInput = performance.now(); if (!ctx.panels?.isOpen()) input.lock(); ctx.bus.emit('input:click'); });
-  document.addEventListener('pointerlockchange', () => { mouse.locked = document.pointerLockElement === canvas; ctx.bus.emit('input:lock', mouse.locked); });
-  addEventListener('mousemove', (e) => { input.lastInput = performance.now(); if (mouse.locked) { mouse.dx += e.movementX; mouse.dy += e.movementY; } });
-  addEventListener('mousedown', (e) => { input.lastInput = performance.now(); ctx.bus.emit('input:any'); if (e.button === 0) mouse.left = true; if (e.button === 2) mouse.right = true; });
-  addEventListener('mouseup', (e) => { if (e.button === 0) mouse.left = false; if (e.button === 2) mouse.right = false; });
+  // a click anywhere that is not on a UI control starts mouse-look (overlays above the canvas no longer block it)
+  addEventListener('click', (e) => {
+    input.lastInput = performance.now();
+    if (interactive(e.target) || ctx.panels?.isOpen()) return;
+    if (drag.moved > 6) { drag.moved = 0; return; } // that was a drag-look, not a click
+    input.lock(); ctx.bus.emit('input:click');
+  });
+  document.addEventListener('pointerlockchange', () => { mouse.locked = document.pointerLockElement === canvas; drag.on = false; ctx.bus.emit('input:lock', mouse.locked); });
+  document.addEventListener('pointerlockerror', () => { lockDenied = true; });
+  addEventListener('mousemove', (e) => {
+    input.lastInput = performance.now();
+    if (mouse.locked) {
+      // Chrome occasionally reports a single huge movement on pointer-lock entry or on high-DPI mice: drop it
+      const mx = e.movementX, my = e.movementY;
+      if (Math.abs(mx) > 250 || Math.abs(my) > 250) return;
+      mouse.dx += mx; mouse.dy += my;
+    } else if (drag.on) {
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
+      drag.moved += Math.abs(dx) + Math.abs(dy);
+      mouse.dx += dx * 1.4; mouse.dy += dy * 1.4;
+    }
+  });
+  addEventListener('mousedown', (e) => {
+    input.lastInput = performance.now(); ctx.bus.emit('input:any');
+    if (e.button === 0) mouse.left = true; if (e.button === 2) mouse.right = true;
+    if (!mouse.locked && !interactive(e.target) && !ctx.panels?.isOpen()) { drag.on = true; drag.x = e.clientX; drag.y = e.clientY; drag.moved = 0; }
+  });
+  addEventListener('mouseup', (e) => { if (e.button === 0) mouse.left = false; if (e.button === 2) mouse.right = false; drag.on = false; if (lockDenied) drag.moved = 0; });
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
-  addEventListener('wheel', (e) => { input.lastInput = performance.now(); if (mouse.locked) mouse.wheel += Math.sign(e.deltaY); }, { passive: true });
+  addEventListener('wheel', (e) => { input.lastInput = performance.now(); if (mouse.locked || !interactive(e.target)) mouse.wheel += Math.sign(e.deltaY); }, { passive: true });
   // touch: left half = move stick, right half = look
   const ids = {};
   canvas.addEventListener('touchstart', (e) => {
