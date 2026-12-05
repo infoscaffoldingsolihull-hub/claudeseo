@@ -33,7 +33,7 @@ await probe('autowash-player-car', async () => {
     return { ok: true };
   });
   if (ok.skip) return ok;
-  await placeCamera(page, { weather: 'sunlight', pos: [-62, 6, -30], look: [-76, 1, -26] });
+  await placeCamera(page, { weather: 'sunlight', pos: [-40, 6, -20], look: [-51, 1, -20] });
   await page.waitForTimeout(8000); await shot('autowash-mid');
   await page.waitForFunction(() => window.__washDone, null, { timeout: 420000 });
   const st = (await evs('wash:stage')).map((e) => e.p.stage);
@@ -78,7 +78,7 @@ await probe('feed-and-pet', async () => {
 });
 
 await probe('interiors', async () => {
-  for (const [n, pos, look, w] of [['cafe-day', [6, 1.7, 6], [6, 1.6, 16], 'sunlight'], ['cafe-night', [6, 1.7, 6], [6, 1.6, 16], 'night'], ['shop-day', [-15, 1.7, 8], [-27, 1.7, 12], 'sunlight']]) {
+  for (const [n, pos, look, w] of [['cafe-day', [2, 1.7, 4], [2, 1.6, 14], 'sunlight'], ['cafe-night', [2, 1.7, 4], [2, 1.6, 14], 'night'], ['shop-day', [-12, 1.7, 5], [-26, 1.7, 12], 'sunlight']]) {
     await placeCamera(page, { weather: w, pos, look }); await page.waitForTimeout(3000); await shot(n);
   }
   return { detail: 'café (day, night) and Shop Stop interiors captured: out/e2e/probe-cafe-*.jpg, probe-shop-day.jpg' };

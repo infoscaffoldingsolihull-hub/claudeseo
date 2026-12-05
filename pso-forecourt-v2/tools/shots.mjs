@@ -15,8 +15,8 @@ const W = Number(opt('w', 1280)), H = Number(opt('h', 720));
 const q = opt('q', 'low');
 const spec = args.find((a) => a.endsWith('.json'));
 const DEFAULT = [
-  { name: 'golden-entry', weather: 'golden', pos: [60, 1.7, -56], look: [0, 3, -30] },
-  { name: 'night-canopy', weather: 'night', pos: [34, 4, -52], look: [0, 4, -28] },
+  { name: 'golden-entry', weather: 'golden', pos: [50, 1.7, -50], look: [0, 3, -24] },
+  { name: 'night-canopy', weather: 'night', pos: [26, 4, -46], look: [0, 4, -22] },
 ];
 const shots = spec && existsSync(spec) ? JSON.parse(readFileSync(spec, 'utf8')) : DEFAULT;
 mkdirSync(out, { recursive: true });

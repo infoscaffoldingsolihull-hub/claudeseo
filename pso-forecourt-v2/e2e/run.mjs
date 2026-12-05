@@ -41,7 +41,7 @@ await step('presets', async () => {
   const ids = await page.evaluate(() => window.__pso.services.weather.presets?.map((p) => p.id) || ['golden', 'morning', 'dawn', 'sunlight', 'evening', 'night', 'windy', 'rainy', 'stormy', 'monsoon', 'dust', 'mist', 'noon']);
   const lum = {};
   for (const id of ids) {
-    await placeCamera(page, { weather: id, pos: [38, 6, -62], look: [0, 3, -28] });
+    await placeCamera(page, { weather: id, pos: [30, 8, -52], look: [0, 3, -22] });
     await page.waitForTimeout(1500); await shot('preset-' + id); lum[id] = +(await luminance()).toFixed(3);
   }
   assert(Object.values(lum).every((l) => l > 0.015 && l < 0.97), 'luminance out of range ' + JSON.stringify(lum));
@@ -68,7 +68,7 @@ await step('layout-gate', async () => {
 
 await step('car-fuel-journey', async () => {
   await clearEv();
-  await placeCamera(page, { weather: 'golden', pos: [-1, 1.8, -38.5], look: [-4.5, 1.3, -33] });
+  await placeCamera(page, { weather: 'golden', pos: [-1, 1.8, -37.5], look: [-3.5, 1.3, -32] });
   const r = await page.evaluate(async () => {
     const f = window.__pso.services.forecourt; const p = f.claimPoint('car');
     const out = await f.requestFuel(p.id, { grade: 'premier', preset: { amount: 2000 }, payment: 'Raast QR', vehicle: { plate: 'QHD-101', isPlayer: true } });
@@ -98,14 +98,14 @@ await step('shaheen-fuel', async () => {
 await step('density-check', async () => { await clearEv(); await page.evaluate(() => window.__pso.panels.open('density', 'diesel')); const e = await ev('density:check'); await shot('density'); await page.evaluate(() => window.__pso.panels.close()); assert(e[0]?.p.pass, 'density fail'); return { detail: 'diesel sample within band' }; });
 
 await step('xray', async () => {
-  await placeCamera(page, { weather: 'night', pos: [-2, 16, -62], look: [-4, 0, -24], eval: "__pso.act('xray')" }); await page.waitForTimeout(1500); await shot('xray');
+  await placeCamera(page, { weather: 'night', pos: [-2, 16, -55], look: [-4, 0, -20], eval: "__pso.act('xray')" }); await page.waitForTimeout(1500); await shot('xray');
   const on = await page.evaluate(() => window.__pso.services.forecourt.safety.xray.visible); await page.evaluate(() => window.__pso.act('xray'));
   assert(on, 'x-ray not visible'); return { detail: 'tanks, lines, zones, escape route' };
 });
 
 await step('decanting', async () => {
   await clearEv(); await page.evaluate(() => window.__pso.act('decant')); await page.waitForFunction(() => window.__ev.filter((e) => e.type === 'tanker:decant').length >= 4, null, { timeout: 90000 }).catch(() => {});
-  const e = await ev('tanker:decant'); await placeCamera(page, { weather: 'golden', pos: [6, 5, -22], look: [-8, 0, -11] }); await shot('decanting');
+  const e = await ev('tanker:decant'); await placeCamera(page, { weather: 'golden', pos: [-8, 5, -12], look: [-20, 0, -2] }); await shot('decanting');
   assert(e.length >= 4, `only ${e.length} decanting stages`); return { detail: `${e.length} stages so far (${(await has('traffic')) ? 'tanker from traffic' : 'no tanker vehicle: traffic service missing'})` };
 });
 
@@ -124,7 +124,7 @@ await step('kpi-whatif', async () => {
 });
 
 await step('baseline-toggle', async () => {
-  await placeCamera(page, { weather: 'golden', pos: [38, 6, -62], look: [0, 3, -28] });
+  await placeCamera(page, { weather: 'golden', pos: [30, 8, -52], look: [0, 3, -22] });
   await page.evaluate(() => window.__pso.act('baseline')); await page.waitForTimeout(1600); await shot('baseline');
   const on = await page.evaluate(() => window.__pso.services.exhibit.baseline);
   await page.evaluate(() => window.__pso.act('baseline')); await page.waitForTimeout(1600);
@@ -159,7 +159,7 @@ for (const [name, svc] of [['digital-kiosks-phone', 'digital'], ['people-journey
 }
 
 await step('safety-drill', async () => {
-  await clearEv(); await placeCamera(page, { weather: 'evening', pos: [40, 14, -60], look: [20, 0, -20] }); await page.evaluate(() => window.__pso.act('drill'));
+  await clearEv(); await placeCamera(page, { weather: 'evening', pos: [30, 14, -52], look: [0, 0, -20] }); await page.evaluate(() => window.__pso.act('drill'));
   await page.waitForTimeout(2000); const es = await page.evaluate(() => window.__pso.services.forecourt.estop); await shot('drill');
   await page.waitForFunction(() => window.__ev.some((e) => e.type === 'drill:end'), null, { timeout: 240000 });
   const st = (await ev('drill:step')).length;
