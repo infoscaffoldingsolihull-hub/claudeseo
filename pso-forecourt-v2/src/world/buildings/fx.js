@@ -5,11 +5,13 @@ import * as THREE from 'three';
 const VS = /* glsl */`
 attribute float aSize; attribute vec4 aCol;
 varying vec4 vCol;
-uniform float uScale;
+uniform float uScale; // pixels per metre at 1 m from the camera (viewport height / (2 tan(fov/2)))
 void main(){
-  vCol = aCol;
   vec4 mv = modelViewMatrix * vec4(position, 1.0);
-  gl_PointSize = aSize * uScale / max(0.1, -mv.z);
+  float z = -mv.z;
+  // fade droplets that drift into the lens instead of letting them cover the screen
+  vCol = vec4(aCol.rgb, aCol.a * smoothstep(0.35, 0.9, z));
+  gl_PointSize = min(aSize * uScale / max(0.1, z), 96.0);
   gl_Position = projectionMatrix * mv;
 }`;
 const FS = /* glsl */`
@@ -47,8 +49,9 @@ export function createParticles(parent, { max = 600, additive = false, name = 'p
       life[i] = l; age[i] = 0; base[i] = s; size[i] = s; grav[i] = gr; drag[i] = dr; grow[i] = gw;
       live = max;
     },
-    update(dt, camHeightScale = 1) {
-      mat.uniforms.uScale.value = 300 * camHeightScale;
+    /** pxPerMetre: viewport height / (2 tan(fov/2)), so aSize (metres) projects to its true on-screen size. */
+    update(dt, pxPerMetre = 600) {
+      mat.uniforms.uScale.value = pxPerMetre;
       if (!live) return;
       let any = 0;
       for (let i = 0; i < max; i++) {

@@ -6,7 +6,9 @@
 // Local frame: root at road level, FORWARD = +Z, vehicle's LEFT = +X (driver sits on the RIGHT, -X: right-hand drive).
 // fillerSide = sign of fillerOffset.x (+1 = filler on the vehicle's left).  head: true|false|'auto' ('auto' = on at
 // dusk/night/rain from U.uNight / U.uWet). Indicators blink at 1.5 Hz (photo-safe). Wheels: array of Object3Ds that
-// spin about local X; .userData.steer marks steerable ones, .userData.r the radius.
+// spin about local X; .userData.steer marks steerable ones, .userData.r the radius, .steerPivot the steering Group.
+// NOTE: never name it .pivot: three.js r17x+ reads Object3D.pivot as a Vector3 in updateMatrix(), and a Group there
+// writes NaN into the wheel matrix, which poisons the sun's shadow map (scenes washed out white).
 // Geometry is built once per type and shared; materials are shared (state swaps materials, never clones them);
 // only the plate is per-vehicle (a slot in a shared atlas). Near LOD ≈ 15–24 draw calls, mid 4, far 2.
 import * as THREE from 'three';
@@ -247,7 +249,7 @@ function assemble(type, parts, o) {
   for (const c of parts.mid || []) mid.add(c);
   for (const c of parts.far || []) far.add(c);
   const wheels = parts.wheels || [];
-  for (const w of wheels) near.add(w.pivot || w);
+  for (const w of wheels) near.add(w.steerPivot || w);
   const v = {
     root, type, kind: vehicleKind(type), length: parts.L, width: parts.W, height: parts.H, wheels, body,
     fillerSide: Math.sign(parts.filler.x) || 1, fillerOffset: parts.filler, driverSeat: parts.seats[0] || { x: 0, y: 0, z: 0 }, seats: parts.seats,
@@ -273,7 +275,7 @@ function assemble(type, parts, o) {
     tickShared();
     t += dt; v.speed = speed;
     // wheels
-    for (const w of wheels) { const r = w.userData.r || 0.3; w.rotation.x += speed * dt / r; if (w.userData.steer && w.pivot) w.pivot.rotation.y = steer; }
+    for (const w of wheels) { const r = w.userData.r || 0.3; w.rotation.x += speed * dt / r; if (w.userData.steer && w.steerPivot) w.steerPivot.rotation.y = steer; }
     // suspension: pitch from acceleration, idle shake, roll from cornering
     const acc = dt > 0 ? (speed - lastV) / dt : 0; lastV = speed;
     const k = parts.soft ?? 1;
@@ -322,7 +324,7 @@ function carWheels(G, S, MM) {
     const piv = new THREE.Group(); piv.position.set(sx * wx, S.r, G.axF);
     const w = new THREE.Group(); const t1 = mesh(G.wheel.tyre, MM.rubber), t2 = mesh(G.wheel.rim, rimMat, false);
     if (sx < 0) { t2.scale.x = -1; } w.add(t1, t2); piv.add(w);
-    w.userData = { r: S.r, steer: true }; w.pivot = piv; wheels.push(w);
+    w.userData = { r: S.r, steer: true }; w.steerPivot = piv; wheels.push(w);
   }
   // rear axle(s): both wheels on one rotating group (dual rear for buses, tandem for the big bus)
   const axles = S.L > 9 ? [G.axR, G.axR + 1.3] : [G.axR];
@@ -332,7 +334,7 @@ function carWheels(G, S, MM) {
       const t1 = mesh(G.wheel.tyre, MM.rubber), t2 = mesh(G.wheel.rim, rimMat, false);
       const x = sx * (wx - dual * S.W * 0.12); t1.position.x = x; t2.position.x = x; if (sx < 0) t2.scale.x = -1; rear.add(t1, t2);
     }
-    rear.userData = { r: S.r, steer: false }; rear.pivot = rear; wheels.push(rear);
+    rear.userData = { r: S.r, steer: false }; rear.steerPivot = rear; wheels.push(rear);
   }
   return wheels;
 }
@@ -441,8 +443,8 @@ function buildTruck(type, o) {
     for (const [z, flip] of [[g.frontZ + 0.17, 1], [-L / 2 - 0.06, -1]]) { const c = mesh(chainGeo, MM.chrome, false); c.position.set(0, flip > 0 ? 0.48 : 0.62, z); c.id = o.rng(); swayers.push(c); body.push(c); }
   }
   const wheels = []; const wx = W / 2 - 0.2;
-  for (const sx of [-1, 1]) { const piv = new THREE.Group(); piv.position.set(sx * wx, r, g.frontZ - 1.2); const w = new THREE.Group(); w.add(mesh(g.wheel.tyre, MM.rubber), mesh(g.wheel.rim, MM.rimSteel, false)); piv.add(w); w.userData = { r, steer: true }; w.pivot = piv; wheels.push(w); }
-  for (const az of [-L / 2 + 1.6, -L / 2 + 2.9]) { const rear = new THREE.Group(); rear.position.set(0, r, az); for (const sx of [-1, 1]) for (const d of [0, 0.32]) { const a = mesh(g.wheel.tyre, MM.rubber), b = mesh(g.wheel.rim, MM.rimSteel, false); a.position.x = b.position.x = sx * (wx - d); rear.add(a, b); } rear.userData = { r, steer: false }; rear.pivot = rear; wheels.push(rear); }
+  for (const sx of [-1, 1]) { const piv = new THREE.Group(); piv.position.set(sx * wx, r, g.frontZ - 1.2); const w = new THREE.Group(); w.add(mesh(g.wheel.tyre, MM.rubber), mesh(g.wheel.rim, MM.rimSteel, false)); piv.add(w); w.userData = { r, steer: true }; w.steerPivot = piv; wheels.push(w); }
+  for (const az of [-L / 2 + 1.6, -L / 2 + 2.9]) { const rear = new THREE.Group(); rear.position.set(0, r, az); for (const sx of [-1, 1]) for (const d of [0, 0.32]) { const a = mesh(g.wheel.tyre, MM.rubber), b = mesh(g.wheel.rim, MM.rimSteel, false); a.position.x = b.position.x = sx * (wx - d); rear.add(a, b); } rear.userData = { r, steer: false }; rear.steerPivot = rear; wheels.push(rear); }
   const seatZ = g.ghZ[0] - 1.1;
   const seats = [{ x: -0.5, y: 1.25, z: seatZ, anim: 'drive', hip: 0.3, hands: [[0.17, 0.95, 0.45], [-0.17, 0.95, 0.45]], feet: [0, 0.1, 0.7] }, { x: 0.5, y: 1.25, z: seatZ, anim: 'sit', hip: 0.3 }];
   const mid = [mesh(g.cab, cabMat, false), mesh(g.tank || g.farBody, g.tank ? tankMat : MM.trim, false), mesh(g.lamps, MM.lampsMid, false)];
@@ -512,7 +514,7 @@ function buildTwoWheeler(type, o) {
   let own = [];
   if (!cyc) { const pl = plateMeshes(o, [[0, 0.68, g.rz - 0.31, true]], [0.26, 0.07]); body.push(pl.mesh); own.push(pl.geo); }
   const wheels = [];
-  for (const [z, st] of [[g.fz, true], [g.rz, false]]) { const piv = new THREE.Group(); piv.position.set(0, r, z); const w = new THREE.Group(); w.add(mesh(g.wheel.tyre, MM.rubber), mesh(g.wheel.rim, cyc ? MM.chrome : MM.rim, false)); piv.add(w); w.userData = { r, steer: st }; w.pivot = piv; wheels.push(w); }
+  for (const [z, st] of [[g.fz, true], [g.rz, false]]) { const piv = new THREE.Group(); piv.position.set(0, r, z); const w = new THREE.Group(); w.add(mesh(g.wheel.tyre, MM.rubber), mesh(g.wheel.rim, cyc ? MM.chrome : MM.rim, false)); piv.add(w); w.userData = { r, steer: st }; w.steerPivot = piv; wheels.push(w); }
   const seatY = cyc ? 0.9 : scoot ? 0.88 : 0.84;
   const seats = [{ x: 0, y: 0, z: cyc ? -0.2 : -0.12, anim: 'ride', hip: seatY + 0.02, feet: [0, cyc ? 0.35 : 0.3, cyc ? 0.25 : 0.2], hands: [[0.3, 1.08, g.fz - 0.2 + 0.12], [-0.3, 1.08, g.fz - 0.2 + 0.12]] },
     { x: 0, y: 0, z: -0.52, anim: 'ridePillion', hip: seatY + 0.05, feet: [0, 0.3, 0.05] }];
@@ -557,8 +559,8 @@ function buildThree(type, o) {
   body.push(lm.head, lm.tail, lm.indL, lm.indR);
   const pl = plateMeshes(o, [[0, 0.55, -L / 2 - 0.03, true]], [0.32, 0.08]); body.push(pl.mesh);
   const wheels = [];
-  { const piv = new THREE.Group(); piv.position.set(0, r, ching ? g.fz : L / 2 - 0.3); const w = new THREE.Group(); w.add(mesh(g.wheel.tyre, MM.rubber), mesh(g.wheel.rim, MM.rimSteel, false)); piv.add(w); w.userData = { r, steer: true }; w.pivot = piv; wheels.push(w); }
-  { const rear = new THREE.Group(); rear.position.set(0, r, ching ? g.rz - 0.3 : -L / 2 + 0.55); for (const sx of [-1, 1]) { const a = mesh(g.wheel.tyre, MM.rubber), b = mesh(g.wheel.rim, MM.rimSteel, false); a.position.x = b.position.x = sx * (W / 2 - 0.05); rear.add(a, b); } rear.userData = { r, steer: false }; rear.pivot = rear; wheels.push(rear); }
+  { const piv = new THREE.Group(); piv.position.set(0, r, ching ? g.fz : L / 2 - 0.3); const w = new THREE.Group(); w.add(mesh(g.wheel.tyre, MM.rubber), mesh(g.wheel.rim, MM.rimSteel, false)); piv.add(w); w.userData = { r, steer: true }; w.steerPivot = piv; wheels.push(w); }
+  { const rear = new THREE.Group(); rear.position.set(0, r, ching ? g.rz - 0.3 : -L / 2 + 0.55); for (const sx of [-1, 1]) { const a = mesh(g.wheel.tyre, MM.rubber), b = mesh(g.wheel.rim, MM.rimSteel, false); a.position.x = b.position.x = sx * (W / 2 - 0.05); rear.add(a, b); } rear.userData = { r, steer: false }; rear.steerPivot = rear; wheels.push(rear); }
   const seats = ching
     ? [{ x: 0, y: 0, z: g.fz - 0.95, anim: 'ride', hip: 0.86, feet: [0, 0.3, 0.25], hands: [[0.3, 1.08, 0.88], [-0.3, 1.08, 0.88]] },
       ...[0, 1, 2].flatMap((i) => [{ x: W / 2 - 0.22, y: 0.5, z: g.rz - 0.1 + i * 0.55, yaw: -Math.PI / 2, anim: 'sit', hip: 0.5 }, { x: -W / 2 + 0.22, y: 0.5, z: g.rz - 0.1 + i * 0.55, yaw: Math.PI / 2, anim: 'sit', hip: 0.5 }])]
@@ -583,7 +585,7 @@ function buildDonkeyCart(type, o) {
   const legs = [];
   for (const [x, z, ph] of [[0.12, 2.4, 0], [-0.12, 2.4, 0.5], [0.12, 1.82, 0.5], [-0.12, 1.82, 0]]) { const l = mesh(g.leg, MM.donkey, false); l.position.set(x, 0.75, z); l.userData.ph = ph; legs.push(l); body.push(l); }
   const pl = plateMeshes(o, [[0, 0.85, -1.63, true]], [0.3, 0.07]); body.push(pl.mesh);
-  const rear = new THREE.Group(); rear.position.set(0, 0.33, -0.6); for (const sx of [-1, 1]) { const a = mesh(g.wheel.tyre, MM.rubber), b = mesh(g.wheel.rim, MM.rimSteel, false); a.position.x = b.position.x = sx * 0.78; rear.add(a, b); } rear.userData = { r: 0.33, steer: false }; rear.pivot = rear;
+  const rear = new THREE.Group(); rear.position.set(0, 0.33, -0.6); for (const sx of [-1, 1]) { const a = mesh(g.wheel.tyre, MM.rubber), b = mesh(g.wheel.rim, MM.rimSteel, false); a.position.x = b.position.x = sx * 0.78; rear.add(a, b); } rear.userData = { r: 0.33, steer: false }; rear.steerPivot = rear;
   let gait = 0;
   const lm = { tail: null };
   return { L: 4.6, W: 1.6, H: 1.6, body, mid: [mesh(g.cart, MM.wood, false), mesh(g.donkey, MM.donkey, false)], far: null, wheels: [rear], lightMeshes: lm,
