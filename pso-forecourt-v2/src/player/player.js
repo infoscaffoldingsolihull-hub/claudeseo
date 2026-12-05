@@ -77,9 +77,9 @@ export function installPlayer(ctx, input) {
       camera.position.set(p.pos.x + tmp.x, p.pos.y + eye + bob, p.pos.z + tmp.z);
       if (p.view === 'povBody') av.root.rotation.y = p.yaw + Math.PI;
       camera.rotation.set(p.pitch, p.yaw, 0, 'YXZ');
-      av.head.visible = false;
+      av.head.visible = false; av.head.scale.setScalar(0.001); // skinned head verts follow the bone: collapse it so the eye never sees inside the head
     } else {
-      av.head.visible = true;
+      av.head.visible = true; av.head.scale.setScalar(1);
       const sh = p.view === 'shoulder';
       const arm = sh ? 1.9 : p.armLen;
       const piv = tmp.set(p.pos.x, p.pos.y + (sh ? 1.62 : 1.55), p.pos.z);

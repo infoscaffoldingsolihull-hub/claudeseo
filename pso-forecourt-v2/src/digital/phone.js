@@ -420,7 +420,7 @@ export function installPhone(ctx, app) {
   function chartBars(months, key = 'amount') {
     const c = el('canvas', { class: 'mm', width: 560, height: 220 }); const g = c.getContext('2d');
     g.fillStyle = '#0b1626'; g.fillRect(0, 0, 560, 220); const mx = Math.max(...months.map((m) => m[key])) || 1;
-    months.forEach((m, i) => { const bw = 60, x = 30 + i * 88, h = (m[key] / mx) * 150; const gr = g.createLinearGradient(0, 180 - h, 0, 180); gr.addColorStop(0, '#22E06B'); gr.addColorStop(1, '#00A65A'); g.fillStyle = i === months.length - 1 ? '#FFD520' : gr; g.fillRect(x, 180 - h, bw, h); g.fillStyle = '#cfe1f4'; g.font = '600 16px Inter,Arial'; g.textAlign = 'center'; g.fillText(m.label, x + bw / 2, 204); g.fillStyle = '#fff'; g.font = '600 13px Inter,Arial'; g.fillText(key === 'amount' ? `${Math.round(m[key] / 1000)}k` : `${Math.round(m[key])} L`, x + bw / 2, 172 - h); });
+    months.forEach((m, i) => { const bw = 60, x = 30 + i * 88, h = (m[key] / mx) * 128; /* tallest value label stays clear of the title (y 18) */ const gr = g.createLinearGradient(0, 180 - h, 0, 180); gr.addColorStop(0, '#22E06B'); gr.addColorStop(1, '#00A65A'); g.fillStyle = i === months.length - 1 ? '#FFD520' : gr; g.fillRect(x, 180 - h, bw, h); g.fillStyle = '#cfe1f4'; g.font = '600 16px Inter,Arial'; g.textAlign = 'center'; g.fillText(m.label, x + bw / 2, 204); g.fillStyle = '#fff'; g.font = '600 13px Inter,Arial'; g.fillText(key === 'amount' ? `${Math.round(m[key] / 1000)}k` : `${Math.round(m[key])} L`, x + bw / 2, 172 - h); });
     g.textAlign = 'left'; g.fillStyle = '#9fb0c4'; g.font = '500 13px Inter,Arial'; g.fillText(key === 'amount' ? 'Spend by month (PKR) · SIMULATED' : 'Litres by month · SIMULATED', 10, 18);
     return c;
   }

@@ -298,9 +298,10 @@ export async function installBuildings(ctx) {
   ctx.addInteractable({ id: 'autowash-kiosk', pos: { x: -74, y: 1.1, z: -7.4 }, r: 3.2, modes: ['foot', 'vehicle'],
     label: () => (wash.api.busy ? `AutoWash busy — ${WASH_STAGES.find((s) => s.id === wash.api.stage())?.name || 'in use'}` : ctx.mode === 'vehicle' ? 'Pay and drive into the AutoWash' : 'AutoWash kiosk'),
     use: () => {
-      const v = ctx.mode === 'vehicle' ? ctx.services.vehicles?.current?.() : null;
-      if (v && v.isObject3D) {
-        wash.api.start(v, { plate: 'Your car' }).then((r) => ctx.toast(`Wash complete · ${Math.round(r.litres)} L used, ${Math.round(r.reused)} L of it recycled or rainwater. <small>SIMULATED</small>`, 'good')).catch((e) => ctx.toast(`AutoWash: ${e.message}`, 'warn'));
+      const cur = ctx.mode === 'vehicle' ? ctx.services.vehicles?.current?.() : null;
+      const v = cur?.isObject3D ? cur : cur?.root; // vehicles.current() returns { root, … }
+      if (v && v.isObject3D && cur?.kind !== 'bike') {
+        wash.api.start(v, { plate: cur?.plate || 'Your car' }).then((r) => ctx.toast(`Wash complete · ${Math.round(r.litres)} L used, ${Math.round(r.reused)} L of it recycled or rainwater. <small>SIMULATED</small>`, 'good')).catch((e) => ctx.toast(`AutoWash: ${e.message}`, 'warn'));
         ctx.toast('Paid · hands off the wheel — the conveyor takes over.', 'good');
       } else ctx.toast(`AutoWash: about ${LITRES_PER_CAR} L per car, ~78 % of it recycled through the reclaim tanks. Drive in by car, or watch the demo car. <small>SIMULATED</small>`);
     } });
@@ -316,7 +317,7 @@ export async function installBuildings(ctx) {
   return {
     root,
     washroom: { log, dispatchCleaner, rate: (stars, room = 'Washrooms') => rate(stars, room), summary: () => log.summary(clockMin), cleaner: cleaner.h, rooms: ROOMS, screen: logScreen },
-    wash: Object.assign(wash.api, { book: (info = {}) => { const v = info.vehicle || info.root || (ctx.mode === 'vehicle' ? ctx.services.vehicles?.current?.() : null); return v?.isObject3D ? wash.api.start(v, info) : Promise.resolve({ queued: false, reason: 'no vehicle' }); } }), care: care.api,
+    wash: Object.assign(wash.api, { book: (info = {}) => { let v = info.vehicle || info.root || (ctx.mode === 'vehicle' ? ctx.services.vehicles?.current?.() : null); if (v && !v.isObject3D) v = v.root; return v?.isObject3D ? wash.api.start(v, info) : Promise.resolve({ queued: false, reason: 'no vehicle' }); } }), care: care.api,
     water: Object.assign(water, { annual: () => annualEstimate(water.opts), screen: rain.screen }),
     doors: shell.doors, cctv, stationRate, clock: () => clockMin,
     seats: cafe.seats, sit: { active: () => sit.on, stand: () => sit.on && standUp() },

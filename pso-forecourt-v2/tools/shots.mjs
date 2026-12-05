@@ -22,7 +22,7 @@ const shots = spec && existsSync(spec) ? JSON.parse(readFileSync(spec, 'utf8')) 
 mkdirSync(out, { recursive: true });
 
 export async function launch() {
-  return chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
+  return chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--js-flags=--expose-gc'] });
 }
 export async function openGame(browser, { w = W, h = H, quality = q, extra = '' } = {}) {
   const page = await browser.newPage({ viewport: { width: w, height: h } });

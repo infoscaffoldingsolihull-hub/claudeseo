@@ -341,6 +341,13 @@ export async function installVehicles(ctx) {
         inp.handbrake = v.ui.parkBrake || input.down('handbrake');
         if (v.ui.parkBrake && inp.throttle > 0 && s.engineOn) { v.ui.parkBrake = false; inp.handbrake = input.down('handbrake'); }
       }
+      if (v.model.root.userData.autoWash) {
+        // the AutoWash conveyor owns the car: no throttle, and the pose is read back from the model
+        const r = v.model.root; s.x = r.position.x; s.z = r.position.z; s.y = ctx.groundAt(s.x, s.z); s.heading = r.rotation.y; s.speed = 0; s.steer = 0;
+        v.position.set(s.x, s.y, s.z); v.ui.braking = false;
+        if (v.kind === 'car') v.model.update(s, { ...v.ui, engineOn: s.engineOn, time: ctx.time, night: U.uNight.value || 0, cockpit: drive && view === 'cockpit', name: ctx.settings.playerName }, dt); else v.model.update(s, { ...v.ui }, dt);
+        continue;
+      }
       if (!drive && Math.abs(s.speed) < 0.01 && s.onGround && Math.abs(s.y - ctx.groundAt(s.x, s.z)) < 0.01) {
         // parked: nothing to simulate
       } else stepVehicle(s, v.cfg, inp, dt, envs.get(v));
@@ -357,6 +364,7 @@ export async function installVehicles(ctx) {
       } else v.model.update(s, ui, dt);
     }
     helmet.update(dt);
+    ctx.exposureBias = current && current.kind === 'car' && view === 'cockpit' ? 1.12 : 1; // the cabin is shaded by the roof: lift exposure a touch (weather.js applies it)
     if (!current) { hudEl.style.display = 'none'; visorEl.style.opacity = '0'; return; }
     const v = current, s = v.state;
     // the avatar rides along (player.js hides it while not on foot; it runs before us)
