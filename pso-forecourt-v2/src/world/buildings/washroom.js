@@ -1,6 +1,6 @@
 // WASHROOM BLOCK (WS5.4, Rec. d), MUSALLA + WUDU (WS5.5), SABEEL and the
 // drive-thru pickup room. Spotless and bright: men's, women's (also a direct
-// door from the Shaheen side), accessible WC, baby change; touch-free taps,
+// door off the lobby), accessible WC, baby change; touch-free taps,
 // hand dryers, a real QR feedback code on every door. Calm carpeted prayer room
 // with shoe racks and a separate wudu area with steel taps. No audio here.
 import * as THREE from 'three';
@@ -8,88 +8,99 @@ import { FONTS } from '../../engine/textures.js';
 import { encodeQR, drawQR } from '../../digital/qr.js';
 import { createKit, canvasTex, fitText, triSign, nightEmissive, istd } from './common.js';
 import { palette, pot, extinguisher, bench } from './props.js';
-import { FL } from './shell.js';
+import { ZONES, DRIVE_THRU } from '../../site/plan.js';
+import { FL, DOOR_X, EAST_DOOR } from './shell.js';
+import { surfaces, SPAN } from './surfaces.js';
 
 const WC = 3.0; // washroom ceiling
+const WR = ZONES.washrooms, MU = ZONES.musalla, X = WR.x0, F = WR.z0, ZW = WR.z1;
+const LZ = F + 2.6;                    // lobby / accessible / baby-change depth
+const dw = DRIVE_THRU.window;
 export const ROOMS = {
-  lobby: { x0: 21.4, x1: 28.6, z0: 0, z1: 3.6 },
-  accessible: { x0: 18, x1: 21.4, z0: 0, z1: 3.6, door: { x: 21.4, z: 1.8 } },
-  baby: { x0: 28.6, x1: 32, z0: 0, z1: 3.6, door: { x: 28.6, z: 1.8 } },
-  men: { x0: 18, x1: 25, z0: 3.6, z1: 12, door: { x: 22.5, z: 3.6 } },
-  women: { x0: 25, x1: 32, z0: 3.6, z1: 12, door: { x: 27.5, z: 3.6 } },
-  wudu: { x0: 18, x1: 22.5, z0: 12, z1: 20 },
-  musalla: { x0: 22.5, x1: 28.5, z0: 12, z1: 20 },
-  pickup: { x0: 28.5, x1: 32, z0: 12, z1: 20 },
+  lobby: { x0: X + 3, x1: X + 9, z0: F, z1: LZ },
+  accessible: { x0: X, x1: X + 3, z0: F, z1: LZ, door: { x: X + 3, z: F + 1.3 } },
+  baby: { x0: X + 9, x1: WR.x1, z0: F, z1: LZ, door: { x: X + 9, z: F + 1.3 } },
+  men: { x0: X, x1: X + 6, z0: LZ, z1: ZW, door: { x: X + 4.2, z: LZ } },
+  women: { x0: X + 6, x1: WR.x1, z0: LZ, z1: ZW, door: { x: X + 7.8, z: LZ } },
+  wudu: { x0: MU.x0, x1: MU.x0 + 3.4, z0: MU.z0, z1: MU.z1 },
+  musalla: { x0: MU.x0 + 3.4, x1: MU.x0 + 9, z0: MU.z0, z1: MU.z1 },
+  pickup: { x0: MU.x0 + 9, x1: MU.x1, z0: MU.z0, z1: MU.z1 },
 };
-export const LOG_SCREEN = { x: 22.9, y: 1.6, z: -0.36 };
-export const SABEEL = { x: 19.6, z: -0.8 };
-/** Cleaner's round: [x, z, anim at stop, seconds, room] — routed through doorways. */
+export const LOG_SCREEN = { x: DOOR_X.wc + 2.4, y: 1.6, z: F - 0.36 };
+export const SABEEL = { x: X + 2.4, z: F - 0.8 };
+/** Cleaner's round: [x, z, anim at stop, seconds, room] — routed through doorways, round the privacy baffles. */
 export const ROUND = [
-  [25, 1.6, 'idle', 2, 'Lobby'],
-  [22.5, 2.8, null, 0], [22.4, 5.0, null, 0], [19.6, 6.2, 'wipe', 6, 'Men'], [20.6, 9.0, 'wipe', 5, 'Men'], [23.6, 6.2, 'wipe', 5, 'Men'], [22.5, 4.6, null, 0], [22.5, 2.8, null, 0],
-  [27.5, 2.8, null, 0], [27.6, 5.0, null, 0], [26.4, 6.5, 'wipe', 5, 'Women'], [28.5, 9.2, 'wipe', 5, 'Women'], [30.6, 9.2, 'wipe', 5, 'Women'], [27.5, 4.6, null, 0], [27.5, 2.8, null, 0],
-  [22.2, 1.8, null, 0], [20.3, 1.8, 'wipe', 5, 'Accessible'], [22.2, 1.8, null, 0],
-  [27.8, 1.8, null, 0], [29.8, 1.8, 'wipe', 5, 'Baby change'], [27.8, 1.8, null, 0],
-  [25, 1.6, 'phone', 3, 'Log'],
+  [X + 6, F + 1.3, 'idle', 2, 'Lobby'],
+  [X + 4.2, F + 2.0, null, 0], [X + 4.2, F + 3.0, null, 0], [X + 2.9, F + 3.0, null, 0], [X + 2.9, F + 4.2, null, 0],
+  [X + 1.0, F + 4.0, 'wipe', 6, 'Men'], [X + 1.8, F + 5.3, 'wipe', 5, 'Men'], [X + 4.7, F + 4.6, 'wipe', 5, 'Men'],
+  [X + 2.9, F + 4.2, null, 0], [X + 2.9, F + 3.0, null, 0], [X + 4.2, F + 3.0, null, 0], [X + 4.2, F + 2.0, null, 0],
+  [X + 7.8, F + 2.0, null, 0], [X + 7.8, F + 3.0, null, 0], [X + 9.1, F + 3.0, null, 0], [X + 9.1, F + 4.2, null, 0],
+  [X + 10.6, F + 5.3, 'wipe', 5, 'Women'], [X + 8.4, F + 5.3, 'wipe', 5, 'Women'], [X + 7.3, F + 4.6, 'wipe', 5, 'Women'],
+  [X + 9.1, F + 4.2, null, 0], [X + 9.1, F + 3.0, null, 0], [X + 7.8, F + 3.0, null, 0], [X + 7.8, F + 2.0, null, 0],
+  [X + 3.6, F + 1.3, null, 0], [X + 1.9, F + 1.2, 'wipe', 5, 'Accessible'], [X + 3.6, F + 1.3, null, 0],
+  [X + 8.4, F + 1.3, null, 0], [X + 10.2, F + 1.2, 'wipe', 5, 'Baby change'], [X + 8.4, F + 1.3, null, 0],
+  [X + 6, F + 1.0, 'phone', 3, 'Log'],
 ];
 
 export function buildWashrooms(ctx, root, nightList, rng) {
-  const P = palette();
+  const P = palette(), SF = surfaces();
   const grp = new THREE.Group(); grp.name = 'washroom-block'; root.add(grp);
   const detail = new THREE.Group(); detail.name = 'washroom-detail'; grp.add(detail);
   const k = createKit('wash'), kd = createKit('wash-detail');
   const C = ctx.colliders;
-  const wall = (x0, z0, x1, z1, mat = P.whiteIn, h = WC) => { k.box(mat, x0, FL, z0, x1, h, z1, 1.2); C.addBox(x0, z0, x1, z1, { tag: 'wall' }); };
-  const wallTile = istd({ color: 0xf6f7f6, roughness: 0.25 }); wallTile.name = 'wall-tile';
+  const wall = (x0, z0, x1, z1, mat = SF.wallTile, h = WC) => { k.box(mat, x0, FL, z0, x1, h, z1, mat === SF.wallTile ? SPAN.wallTile : 1.2); C.addBox(x0, z0, x1, z1, { tag: 'wall' }); };
+  const X1 = WR.x1 - 0.25;               // inner face of the east wall
   // ceilings + LED panels
-  k.box(P.whiteIn, 18, WC, 0, 32, WC + 0.05, 12, 2);
-  k.box(P.whiteIn, 18, 3.4, 12, 32, 3.45, 20, 2);
+  k.box(P.whiteIn, X, WC, F, WR.x1, WC + 0.05, ZW, 2);
+  k.box(P.whiteIn, MU.x0, 3.4, MU.z0, MU.x1, 3.45, MU.z1, 2);
   const led = nightEmissive(nightList, 0xf4fbff, 1.7, 2.4, { name: 'washroom-led' });
-  for (const [x, z] of [[25, 1.8], [19.7, 1.8], [30.3, 1.8], [21.5, 6], [21.5, 10], [28.5, 6], [28.5, 10]]) k.box(led, x - 0.6, WC - 0.02, z - 0.6, x + 0.6, WC, z + 0.6, 1);
-  // ---------- partitions (doorways open; QR codes beside each)
-  wall(21.3, 0.2, 21.5, 1.2); wall(21.3, 2.4, 21.5, 3.6);
-  wall(28.5, 0.2, 28.7, 1.2); wall(28.5, 2.4, 28.7, 3.6);
-  wall(18.15, 3.5, 21.9, 3.7); wall(23.1, 3.5, 26.9, 3.7); wall(28.1, 3.5, 31.75, 3.7);
-  wall(24.9, 3.7, 25.1, 12);
-  wall(18.15, 11.9, 31.75, 12.1, P.plasterIn, 3.4);
-  wall(31.75, 0.2, 32.0, 7.4); // inner face of east wall
-  k.box(wallTile, 18.16, FL, 3.7, 18.2, 2.2, 11.9, 1); k.box(wallTile, 31.7, FL, 3.7, 31.74, 2.2, 11.9, 1);
+  for (const [x, z] of [[X + 6, F + 1.3], [X + 1.5, F + 1.3], [X + 10.5, F + 1.3], [X + 3, F + 4.2], [X + 3, F + 6.3], [X + 9, F + 4.2], [X + 9, F + 6.3]]) k.box(led, x - 0.5, WC - 0.02, z - 0.5, x + 0.5, WC, z + 0.5, 1);
+  // ---------- glazed-tile walls: outer wall linings, partitions (doorways open; QR codes beside each)
+  k.box(SF.wallTile, X + 0.15, FL, F + 0.2, X + 0.19, 2.4, ZW, SPAN.wallTile);
+  k.box(SF.wallTile, X1 - 0.04, FL, F + 0.2, X1, 2.4, EAST_DOOR.z - 0.75, SPAN.wallTile); k.box(SF.wallTile, X1 - 0.04, FL, EAST_DOOR.z + 0.75, X1, 2.4, ZW, SPAN.wallTile);
+  k.box(SF.wallTile, X + 0.2, FL, F + 0.2, X1, 2.4, F + 0.24, SPAN.wallTile);
+  wall(X + 2.9, F + 0.24, X + 3.1, F + 0.75); wall(X + 2.9, F + 1.85, X + 3.1, LZ);
+  wall(X + 8.9, F + 0.24, X + 9.1, F + 0.75); wall(X + 8.9, F + 1.85, X + 9.1, LZ);
+  wall(X + 0.15, LZ - 0.1, X + 3.6, LZ + 0.1); wall(X + 4.8, LZ - 0.1, X + 7.2, LZ + 0.1); wall(X + 8.4, LZ - 0.1, X1, LZ + 0.1);
+  wall(X + 5.9, LZ + 0.1, X + 6.1, ZW);
+  wall(X + 0.15, ZW - 0.1, X1, ZW + 0.1, SF.wallTile, 3.4);
   // privacy baffles inside men's / women's doors
-  wall(21.0, 4.7, 23.9, 4.85); wall(26.1, 4.7, 29.0, 4.85);
-  // ---------- men's: urinals with dividers, two cubicles, basins + dryers
+  wall(X + 3.3, F + 3.32, X + 5.0, F + 3.47); wall(X + 7.0, F + 3.32, X + 8.7, F + 3.47);
+  // ---------- men's: urinals with dividers, two cubicles, basins + dryer
   const ceramic = P.ceramic;
-  for (let i = 0; i < 3; i++) { const z = 5.6 + i * 0.9; kd.add(ceramic, new THREE.CapsuleGeometry(0.17, 0.3, 4, 10), { pos: [18.35, 0.85, z], scale: [0.7, 1, 1] }); if (i) k.box(P.steelIn, 18.2, 0.5, z - 0.47, 18.75, 1.6, z - 0.43, 1); kd.cyl(P.chrome, 18.25, 1.25, z, 0.02, 0.15, 8); }
-  cubicles(k, kd, P, 18.2, 21.6, 9.6, 11.9, 2, 'z');
-  basins(k, kd, P, 24.85, 5.4, 8.6, -1, nightList);
-  // ---------- women's: three cubicles, basins + dryers, sanitary bin
-  cubicles(k, kd, P, 25.1, 31.7, 9.6, 11.9, 3, 'z');
-  basins(k, kd, P, 25.15, 5.4, 8.6, 1, nightList);
+  const cubZ = ZW - 1.75;
+  for (let i = 0; i < 3; i++) { const z = F + 3.4 + i * 0.85; kd.add(ceramic, new THREE.CapsuleGeometry(0.17, 0.3, 4, 10), { pos: [X + 0.35, 0.85, z], scale: [0.7, 1, 1] }); if (i) k.box(P.steelIn, X + 0.2, 0.5, z - 0.45, X + 0.75, 1.6, z - 0.41, 1); kd.cyl(P.chrome, X + 0.25, 1.25, z, 0.02, 0.15, 8); }
+  cubicles(k, kd, P, X + 0.2, X + 3.5, cubZ, ZW - 0.1, 2);
+  basins(k, kd, P, X + 5.88, F + 3.8, F + 5.1, -1, nightList, [F + 5.5]);
+  // ---------- women's: three cubicles, basins + dryer, sanitary bin
+  cubicles(k, kd, P, X + 6.12, Math.min(X1, EAST_DOOR.z > cubZ - 0.9 ? EAST_DOOR.x - 2.1 : X1), cubZ, ZW - 0.1, 2);   // keeps the east door (Shaheen walkway) clear
+  basins(k, kd, P, X + 6.12, F + 3.8, F + 5.1, 1, nightList, [F + 5.5]);
   // ---------- accessible WC: grab rails, alarm cord, low basin
-  kd.add(ceramic, new THREE.BoxGeometry(0.4, 0.42, 0.65), { pos: [18.7, 0.24, 2.6] });
-  kd.add(ceramic, new THREE.BoxGeometry(0.45, 0.35, 0.2), { pos: [18.4, 0.62, 2.6] });
-  kd.strut(P.chrome, [18.2, 0.75, 1.8], [18.2, 0.75, 3.3], 0.018);
-  kd.strut(P.chrome, [19.1, 0.75, 2.2], [19.1, 0.75, 3.0], 0.018);
-  kd.strut(P.chrome, [19.1, 0.75, 2.2], [19.1, 0.05, 2.2], 0.018);
-  kd.add(ceramic, new THREE.BoxGeometry(0.5, 0.12, 0.4), { pos: [20.2, 0.78, 3.35] });
-  kd.strut(P.red, [21.2, 2.2, 3.4], [21.2, 0.15, 3.4], 0.006);
+  kd.add(ceramic, new THREE.BoxGeometry(0.4, 0.42, 0.65), { pos: [X + 0.7, 0.24, F + 1.6] });
+  kd.add(ceramic, new THREE.BoxGeometry(0.45, 0.35, 0.2), { pos: [X + 0.4, 0.62, F + 1.6] });
+  kd.strut(P.chrome, [X + 0.2, 0.75, F + 0.8], [X + 0.2, 0.75, F + 2.3], 0.018);
+  kd.strut(P.chrome, [X + 1.1, 0.75, F + 1.2], [X + 1.1, 0.75, F + 2.0], 0.018);
+  kd.strut(P.chrome, [X + 1.1, 0.75, F + 1.2], [X + 1.1, 0.05, F + 1.2], 0.018);
+  kd.add(ceramic, new THREE.BoxGeometry(0.5, 0.12, 0.4), { pos: [X + 2.2, 0.78, LZ - 0.3] });
+  kd.strut(P.red, [X + 2.8, 2.2, LZ - 0.2], [X + 2.8, 0.15, LZ - 0.2], 0.006);
   const accTex = canvasTex(128, 128, (g, w, h) => { g.fillStyle = '#12509E'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.beginPath(); g.arc(64, 24, 10, 0, 7); g.fill(); g.lineWidth = 10; g.strokeStyle = '#fff'; g.beginPath(); g.moveTo(60, 38); g.lineTo(60, 70); g.lineTo(88, 70); g.lineTo(96, 100); g.stroke(); g.beginPath(); g.arc(60, 84, 26, 0.6, 3.6); g.stroke(); });
-  // ---------- baby change: fold-down table, basin, bin, chair
-  k.box(P.whiteIn, 31.3, 0.85, 0.6, 31.75, 0.92, 1.5, 1); k.box(P.blueIn, 31.3, 0.92, 0.6, 31.75, 1.0, 0.65, 1);
-  kd.add(ceramic, new THREE.BoxGeometry(0.5, 0.12, 0.4), { pos: [30.0, 0.85, 3.35] });
-  kd.cyl(P.steelIn, 31.4, FL, 2.8, 0.15, 0.55, 12);
-  bench(kd, P, 29.4, 0.5, 0, 1.0, P.wood);
-  // ---------- lobby: feedback tablet, sanitiser, bench, janitor cupboard
-  k.box(P.blueIn, 21.5, FL, 3.3, 28.5, 0.1, 3.5, 1);
-  k.box(P.woodDark, 24.4, FL, 3.25, 25.6, 2.1, 3.5, 1); // janitor cupboard door
-  kd.cyl(P.whiteIn, 21.7, 1.0, 0.45, 0.05, 0.25, 10);
-  extinguisher(k, P, 28.3, 0.35, 0);
+  // ---------- baby change: fold-down table, basin, bin, bench
+  k.box(P.whiteIn, X1 - 0.45, 0.85, F + 0.6, X1, 0.92, F + 1.5, 1); k.box(P.blueIn, X1 - 0.45, 0.92, F + 0.6, X1, 1.0, F + 0.65, 1);
+  kd.add(ceramic, new THREE.BoxGeometry(0.5, 0.12, 0.4), { pos: [X + 10.0, 0.85, LZ - 0.3] });
+  kd.cyl(P.steelIn, X1 - 0.35, FL, F + 2.0, 0.15, 0.55, 12);
+  bench(kd, P, X + 9.9, F + 0.55, 0, 1.0, P.wood);
+  // ---------- lobby: sanitiser, janitor cupboard, extinguisher
+  k.box(P.blueIn, X + 3.1, FL, LZ - 0.3, X + 8.9, 0.1, LZ - 0.1, 1);
+  k.box(P.woodDark, X + 5.4, FL, LZ - 0.12, X + 6.6, 2.1, LZ - 0.1, 1);
+  kd.cyl(P.whiteIn, X + 3.35, 1.0, F + 0.45, 0.05, 0.25, 10);
+  extinguisher(k, P, X + 8.75, F + 0.35, 0);
   // ---------- signs + QR codes on every door
   const doorSigns = [
-    { en: 'Men', ur: 'مرد', sd: 'مرد', x: 22.5, z: 3.48, ry: Math.PI, room: 'men', col: '#12509E' },
-    { en: 'Women', ur: 'خواتین', sd: 'عورتون', x: 27.5, z: 3.48, ry: Math.PI, room: 'women', col: '#F0538A' },
-    { en: 'Accessible', ur: 'معذور افراد', sd: 'معذور', x: 21.52, z: 1.8, ry: Math.PI / 2, room: 'accessible', col: '#12509E' },
-    { en: 'Baby change', ur: 'بچوں کی تبدیلی', sd: 'ٻارن لاءِ', x: 28.48, z: 1.8, ry: -Math.PI / 2, room: 'baby', col: '#00A65A' },
-    { en: 'Women', ur: 'خواتین', sd: 'عورتون', x: 32.36, z: 8, ry: Math.PI / 2, room: 'women-east', col: '#F0538A' },
+    { en: 'Men', ur: 'مرد', sd: 'مرد', x: ROOMS.men.door.x, z: LZ - 0.12, ry: Math.PI, room: 'men', col: '#12509E' },
+    { en: 'Women', ur: 'خواتین', sd: 'عورتون', x: ROOMS.women.door.x, z: LZ - 0.12, ry: Math.PI, room: 'women', col: '#F0538A' },
+    { en: 'Accessible', ur: 'معذور افراد', sd: 'معذور', x: X + 3.12, z: F + 1.3, ry: Math.PI / 2, room: 'accessible', col: '#12509E' },
+    { en: 'Women', ur: 'خواتین', sd: 'عورتون', x: X1 - 0.02, z: EAST_DOOR.z, ry: -Math.PI / 2, room: 'women-east', col: '#F0538A' },
+    { en: 'Baby change', ur: 'بچوں کی تبدیلی', sd: 'ٻارن لاءِ', x: X + 8.88, z: F + 1.3, ry: -Math.PI / 2, room: 'baby', col: '#00A65A' },
   ];
   const qrSpots = [];
   for (const d of doorSigns) {
@@ -101,32 +112,36 @@ export function buildWashrooms(ctx, root, nightList, rng) {
     const q = encodeQR(`PSO HYD-01 washroom feedback: ${d.room}. Rate 1-5 in the PSO app.`);
     const qTex = canvasTex(256, 320, (g, w, h) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); drawQR(g, q, 16, 16, 224); fitText(g, 'Rate this washroom', w / 2, 266, w - 20, 22, { color: '#12509E' }); fitText(g, 'اپنی رائے دیں', w / 2, 298, w - 20, 22, { color: '#333', font: FONTS.nastaliq, weight: 400, rtl: true }); });
     const qMat = istd({ map: qTex, roughness: 0.5 }); qMat.name = 'qr';
-    const side = ax ? 0 : 0.85;
-    const qx = d.x + (ax ? off[0] * 2 : side), qz = d.z + (ax ? 0.85 : off[1] * 2);
+    const qx = d.x + (ax ? off[0] * 2 : 0.85), qz = d.z + (ax ? 0.75 : off[1] * 2);
     k.add(qMat, new THREE.PlaneGeometry(0.22, 0.275), { pos: [qx, 1.45, qz], rot: [0, d.ry, 0] });
     qrSpots.push({ room: d.room, x: qx, z: qz, y: 1.45, label: d.en });
   }
   const accMat = istd({ map: accTex }); accMat.name = 'acc-icon';
-  k.add(accMat, new THREE.PlaneGeometry(0.22, 0.22), { pos: [21.53, 1.85, 2.75], rot: [0, Math.PI / 2, 0] });
+  k.add(accMat, new THREE.PlaneGeometry(0.22, 0.22), { pos: [X + 3.13, 1.85, F + 0.5], rot: [0, Math.PI / 2, 0] });
 
   // ---------- wudu: steel trough with taps, seats, grate, shoe racks, towels
-  wall(22.4, 12.1, 22.6, 18.3, P.plasterIn, 3.4); wall(22.4, 19.5, 22.6, 19.95, P.plasterIn, 3.4);
-  wall(28.4, 12.1, 28.6, 19.95, P.plasterIn, 3.4);
-  k.box(wallTile, 18.16, FL, 12.1, 18.22, 2.0, 18.6, 1);
-  k.box(P.hala, 18.17, 2.0, 12.1, 18.23, 2.3, 18.6, 0.6);
-  k.box(P.steelIn, 18.2, 0.55, 12.4, 18.75, 0.62, 18.0, 1);
-  k.box(P.steelIn, 18.7, 0.35, 12.4, 18.75, 0.62, 18.0, 1);
-  for (let i = 0; i < 6; i++) { const z = 12.9 + i * 0.95; kd.add(P.chrome, new THREE.CylinderGeometry(0.015, 0.015, 0.16, 8), { pos: [18.32, 1.0, z], rot: [0, 0, Math.PI / 2 - 0.3] }); kd.cyl(P.chrome, 18.22, 0.92, z, 0.03, 0.1, 8); kd.cyl(P.concrete, 19.55, FL, z, 0.17, 0.32, 12); }
+  const W = ROOMS.wudu, M = ROOMS.musalla, PU = ROOMS.pickup;
+  const op0 = MU.z1 - 1.6, op1 = MU.z1 - 0.35;           // opening wudu -> musalla
+  wall(W.x1 - 0.1, MU.z0 + 0.1, W.x1 + 0.1, op0, P.plasterIn, 3.4); wall(W.x1 - 0.1, op1, W.x1 + 0.1, MU.z1, P.plasterIn, 3.4);
+  wall(M.x1 - 0.1, MU.z0 + 0.1, M.x1 + 0.1, MU.z1, P.plasterIn, 3.4);
+  k.box(P.plasterIn, M.x0 + 0.1, FL, MU.z0 + 0.1, M.x1 - 0.1, 3.4, MU.z0 + 0.13, 3);   // musalla lining over the tiled washroom wall
+  k.box(P.plasterIn, MU.x0 + 0.15, FL, MU.z1 - 0.03, X1, 3.4, MU.z1, 3);               // lining on the brick back wall
+  k.box(SF.wallTile, W.x0 + 0.15, FL, MU.z0 + 0.1, W.x0 + 0.2, 2.0, op0, SPAN.wallTile);
+  k.box(P.hala, W.x0 + 0.16, 2.0, MU.z0 + 0.1, W.x0 + 0.22, 2.3, op0, 0.6);
+  const tz0 = MU.z0 + 0.5, tz1 = MU.z0 + 4.0;
+  k.box(P.steelIn, W.x0 + 0.2, 0.55, tz0, W.x0 + 0.75, 0.62, tz1, 1);
+  k.box(P.steelIn, W.x0 + 0.7, 0.35, tz0, W.x0 + 0.75, 0.62, tz1, 1);
+  for (let i = 0; i < 4; i++) { const z = tz0 + 0.45 + i * 0.85; kd.add(P.chrome, new THREE.CylinderGeometry(0.015, 0.015, 0.16, 8), { pos: [W.x0 + 0.32, 1.0, z], rot: [0, 0, Math.PI / 2 - 0.3] }); kd.cyl(P.chrome, W.x0 + 0.22, 0.92, z, 0.03, 0.1, 8); kd.cyl(P.concrete, W.x0 + 1.55, FL, z, 0.17, 0.32, 12); }
   const grate = istd({ color: 0x8c9196, roughness: 0.4, metalness: 0.8 }); grate.name = 'wudu-grate';
-  k.box(grate, 18.75, FL, 12.4, 19.1, FL + 0.01, 18.0, 0.3);
-  shoeRack(k, kd, P, 20.0, 19.6, 1.8, rng);
-  kd.box(P.whiteIn, 21.9, 1.2, 12.2, 22.35, 1.6, 12.4, 1);
+  k.box(grate, W.x0 + 0.75, FL, tz0, W.x0 + 1.1, FL + 0.01, tz1, 0.3);
+  C.addBox(W.x0 + 0.15, tz0, W.x0 + 0.75, tz1, { y1: 0.7, tag: 'trough' });
+  shoeRack(k, kd, P, DOOR_X.musalla + 0.7, MU.z1 - 0.3, W.x1 - DOOR_X.musalla - 0.85, rng);
+  kd.box(P.whiteIn, W.x1 - 0.55, 1.2, MU.z0 + 0.15, W.x1 - 0.1, 1.6, MU.z0 + 0.35, 1);
   const wTex = canvasTex(512, 160, (g, w, h) => triSign(g, w, h, { en: 'Wudu area', ur: 'وضو خانہ', sd: 'وضو جي جاءِ', bg: '#0b6b3a' }));
-  k.add(istd({ map: wTex }), new THREE.PlaneGeometry(1.0, 0.31), { pos: [20.2, 2.4, 12.13], rot: [0, 0, 0] });
+  k.add(istd({ map: wTex }), new THREE.PlaneGeometry(1.0, 0.31), { pos: [W.x0 + 1.7, 2.4, MU.z0 + 0.14], rot: [0, 0, 0] });
   // ---------- musalla: carpet with saf rows facing qibla (≈ 266°, nearly due west), mihrab niche, jaali screen
   const carpetTex = canvasTex(512, 512, (g, w, h) => {
     g.fillStyle = '#1f5a3a'; g.fillRect(0, 0, w, h);
-    // rows parallel to the west (qibla) wall: one prayer space 1.2 m x 0.75 m
     for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) {
       const x = r * 128, y = c * 85.3;
       g.fillStyle = '#24704a'; g.fillRect(x + 6, y + 6, 116, 73);
@@ -136,29 +151,33 @@ export function buildWashrooms(ctx, root, nightList, rng) {
   });
   carpetTex.wrapS = carpetTex.wrapT = THREE.RepeatWrapping;
   const carpet = istd({ map: carpetTex, roughness: 0.98 }); carpet.name = 'carpet';
-  const cg = new THREE.PlaneGeometry(5.8, 7.6); cg.rotateX(-Math.PI / 2); cg.translate(25.5, FL + 0.012, 16.05);
-  const cuv = cg.attributes.uv; for (let i = 0; i < cuv.count; i++) cuv.setXY(i, cuv.getX(i) * 5.8 / 4.8, cuv.getY(i) * 7.6 / 4.5);
+  const cw = M.x1 - M.x0 - 0.2, cd = MU.z1 - MU.z0 - 0.25;
+  const cg = new THREE.PlaneGeometry(cw, cd); cg.rotateX(-Math.PI / 2); cg.translate((M.x0 + M.x1) / 2, FL + 0.012, (MU.z0 + MU.z1) / 2);
+  const cuv = cg.attributes.uv; for (let i = 0; i < cuv.count; i++) cuv.setXY(i, cuv.getX(i) * cw / 4.8, cuv.getY(i) * cd / 4.5);
   k.add(carpet, cg);
-  k.box(P.plasterIn, 22.6, 0.9, 14.9, 22.75, 2.7, 16.1, 1);           // mihrab niche back
-  k.box(P.hala, 22.6, 0.9, 14.7, 22.85, 2.95, 14.9, 0.5); k.box(P.hala, 22.6, 0.9, 16.1, 22.85, 2.95, 16.3, 0.5); k.box(P.hala, 22.6, 2.7, 14.7, 22.85, 2.95, 16.3, 0.5);
+  const mz = MU.z0 + 2.2, mxx = M.x0 + 0.1;                       // mihrab on the west (qibla) wall
+  k.box(P.plasterIn, mxx - 0.25, 0.9, mz - 0.6, mxx - 0.1, 2.7, mz + 0.6, 1);
+  k.box(P.hala, mxx - 0.1, 0.9, mz - 0.8, mxx + 0.15, 2.95, mz - 0.6, 0.5); k.box(P.hala, mxx - 0.1, 0.9, mz + 0.6, mxx + 0.15, 2.95, mz + 0.8, 0.5); k.box(P.hala, mxx - 0.1, 2.7, mz - 0.8, mxx + 0.15, 2.95, mz + 0.8, 0.5);
   const calm = nightEmissive(nightList, 0xffd9a0, 0.5, 1.0, { name: 'musalla-wall-light' });
-  for (const z of [13.0, 18.9]) k.box(calm, 22.62, 2.4, z - 0.25, 22.66, 2.6, z + 0.25, 1);
-  k.box(calm, 24, 3.38, 13.5, 27, 3.4, 18.5, 1);
-  // jaali screen for a separate women's section
+  for (const z of [mz - 1.4, mz + 1.4]) k.box(calm, mxx + 0.02, 2.4, z - 0.25, mxx + 0.06, 2.6, z + 0.25, 1);
+  k.box(calm, M.x0 + 1.4, 3.38, MU.z0 + 1.0, M.x1 - 1.4, 3.4, MU.z1 - 1.0, 1);
   const jaali = istd({ color: 0x8a5a33, roughness: 0.7 }); jaali.name = 'jaali';
-  for (let z = 12.4; z < 19.0; z += 0.16) kd.box(jaali, 27.4, FL, z, 27.45, 2.0, z + 0.05, 1);
-  kd.box(jaali, 27.38, 1.95, 12.4, 27.47, 2.02, 19.0, 1);
-  shoeRack(k, kd, P, 23.2, 19.55, 1.4, rng);
+  const jx = M.x0 + 4.0, jz0 = MU.z0 + 0.3, jz1 = MU.z1 - 1.3;
+  for (let z = jz0; z < jz1; z += 0.16) kd.box(jaali, jx, FL, z, jx + 0.05, 2.0, z + 0.05, 1);
+  kd.box(jaali, jx - 0.02, 1.95, jz0, jx + 0.07, 2.02, jz1, 1);
+  C.addBox(jx - 0.02, jz0, jx + 0.07, jz1, { y1: 2, tag: 'jaali' });
+  shoeRack(k, kd, P, M.x0 + 0.2, MU.z1 - 0.3, 1.4, rng);
   const mTex = canvasTex(512, 160, (g, w, h) => triSign(g, w, h, { en: 'Musalla · quiet please', ur: 'مصلیٰ · خاموشی', sd: 'مصلیٰ · خاموشي', bg: '#0b6b3a' }));
-  k.add(istd({ map: mTex }), new THREE.PlaneGeometry(1.1, 0.34), { pos: [22.38, 2.45, 18.9], rot: [0, -Math.PI / 2, 0] });
-  pot(kd, P, 28.0, 12.5, 1.1, rng);
-  // ---------- drive-thru pickup room (window on the east wall)
-  k.box(P.blackIn, 31.0, FL, 13.6, 31.75, 0.98, 16.4, 1);
-  k.box(P.woodDark, 31.0, 0.98, 13.6, 31.75, 1.02, 16.4, 1);
-  k.box(P.steelIn, 28.7, FL, 18.6, 30.6, 1.8, 19.9, 1);
+  k.add(istd({ map: mTex }), new THREE.PlaneGeometry(1.1, 0.34), { pos: [W.x1 - 0.12, 2.6, op0 - 0.7], rot: [0, -Math.PI / 2, 0] });
+  pot(kd, P, M.x1 - 0.5, MU.z0 + 0.5, 1.1, rng);
+  // ---------- drive-thru pickup room (window on the east wall at DRIVE_THRU.window)
+  k.box(P.blackIn, X1 - 0.75, FL, dw.z - 1.4, X1, 0.98, dw.z + 1.4, 1);
+  k.box(SF.marbleDark, X1 - 0.8, 0.98, dw.z - 1.45, X1, 1.02, dw.z + 1.45, SPAN.marble);
+  k.box(P.steelIn, PU.x0 + 0.3, FL, MU.z1 - 0.9, PU.x0 + 2.2, 1.8, MU.z1 - 0.1, 1);
   const bag = istd({ color: 0x1b1b1d, roughness: 0.9 }); bag.name = 'vibe-bag';
-  for (let i = 0; i < 5; i++) kd.box(bag, 28.8 + i * 0.36, 1.02, 18.7, 29.08 + i * 0.36, 1.36, 18.95, 1);
-  C.addBox(31.0, 13.6, 31.75, 16.4, { y1: 1.0, tag: 'counter' });
+  for (let i = 0; i < 5; i++) kd.box(bag, PU.x0 + 0.4 + i * 0.36, 1.02, MU.z1 - 0.8, PU.x0 + 0.68 + i * 0.36, 1.36, MU.z1 - 0.55, 1);
+  C.addBox(X1 - 0.75, dw.z - 1.4, X1, dw.z + 1.4, { y1: 1.0, tag: 'counter' });
+  k.box(P.woodDark, PU.x0 + 1.0, 0.0, MU.z1 + 0.26, PU.x0 + 2.0, 2.1, MU.z1 + 0.3, 1);   // staff door (outside, back wall)
 
   // ---------- sabeel (free chilled drinking water) outside the entrance
   const sx = SABEEL.x, sz = SABEEL.z;
@@ -177,7 +196,7 @@ export function buildWashrooms(ctx, root, nightList, rng) {
   return { group: grp, detail, qrSpots };
 }
 
-function cubicles(k, kd, P, x0, x1, z0, z1, n, axis) {
+function cubicles(k, kd, P, x0, x1, z0, z1, n) {
   const w = (x1 - x0) / n;
   const part = istd({ color: 0x3d6f9c, roughness: 0.35 }); part.name = 'cubicle';
   for (let i = 0; i <= n; i++) k.box(part, x0 + i * w - 0.02, 0.15, z0, x0 + i * w + 0.02, 2.1, z1, 1);
@@ -191,9 +210,8 @@ function cubicles(k, kd, P, x0, x1, z0, z1, n, axis) {
     kd.cyl(P.chrome, cx + 0.35, 0.8, z1 - 0.1, 0.06, 0.12, 10);
     kd.box(P.chrome, cx - 0.4, 0.55, z1 - 0.5, cx - 0.36, 0.58, z1 - 0.35, 1); // health faucet (muslim shower)
   }
-  void axis;
 }
-function basins(k, kd, P, x, z0, z1, dir, nightList) {
+function basins(k, kd, P, x, z0, z1, dir, nightList, dryers = [z1 + 0.6, z1 + 1.4]) {
   const top = istd({ color: 0x2b2f33, roughness: 0.2 }); top.name = 'basin-top';
   const xa = x + dir * 0.6;
   k.box(top, Math.min(x, xa), 0.82, z0, Math.max(x, xa), 0.88, z1, 1);
@@ -201,7 +219,7 @@ function basins(k, kd, P, x, z0, z1, dir, nightList) {
   k.box(mirror, x + dir * 0.01, 1.15, z0 + 0.1, x + dir * 0.03, 2.05, z1 - 0.1, 1);
   const mled = nightEmissive(nightList, 0xffffff, 1.2, 1.6, { name: 'mirror-led' });
   k.box(mled, x + dir * 0.035, 2.06, z0 + 0.1, x + dir * 0.05, 2.09, z1 - 0.1, 1);
-  const n = 3, step = (z1 - z0) / n;
+  const n = Math.max(1, Math.round((z1 - z0) / 0.65)), step = (z1 - z0) / n;
   for (let i = 0; i < n; i++) {
     const z = z0 + (i + 0.5) * step;
     kd.add(P.ceramic, new THREE.SphereGeometry(0.2, 12, 6, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), { pos: [x + dir * 0.32, 0.88, z], scale: [1, 0.5, 1.2] });
@@ -211,7 +229,7 @@ function basins(k, kd, P, x, z0, z1, dir, nightList) {
     kd.add(P.whiteIn, new THREE.BoxGeometry(0.1, 0.18, 0.08), { pos: [x + dir * 0.06, 1.25, z + step * 0.35] });            // soap
   }
   // hand dryers (air-blade style)
-  for (const z of [z1 + 0.6, z1 + 1.4]) { kd.add(P.steelIn, new THREE.BoxGeometry(0.22, 0.62, 0.3), { pos: [x + dir * 0.12, 1.25, z] }); kd.add(P.blackIn, new THREE.BoxGeometry(0.2, 0.05, 0.22), { pos: [x + dir * 0.13, 0.96, z] }); }
+  for (const z of dryers) { kd.add(P.steelIn, new THREE.BoxGeometry(0.22, 0.62, 0.3), { pos: [x + dir * 0.12, 1.25, z] }); kd.add(P.blackIn, new THREE.BoxGeometry(0.2, 0.05, 0.22), { pos: [x + dir * 0.13, 0.96, z] }); }
   kd.cyl(P.steelIn, x + dir * 0.25, FL, z0 - 0.4, 0.16, 0.6, 12);
 }
 function shoeRack(k, kd, P, x, z, len, rng) {

@@ -10,6 +10,8 @@ import { U, BRAND } from '../../engine/materials.js';
 import { FONTS } from '../../engine/textures.js';
 import { drawLogo } from '../../ui/brandassets.js';
 import { createKit, canvasTex, fitText, triSign, nightEmissive, istd } from './common.js';
+import { surfaces, SPAN } from './surfaces.js';
+import { shopStopSign, vibeSign, installHolo } from './signage.js';
 import { palette, bins, bollard, planter, extinguisher, bench, chair, table, pot } from './props.js';
 
 export const FL = 0.03;          // finished floor level
@@ -66,134 +68,157 @@ function ledPanelMaterial(nightList, wM = 8, hM = 4) {
 /** Plane with UVs scaled for a repeating panel texture (metres per repeat). */
 function panelGeo(w, h, mW, mH) { const g = new THREE.PlaneGeometry(w, h); const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w / mW, uv.getY(i) * h / mH); return g; }
 
+/** Plan-derived layout of the building block (all from ZONES; offsets are zone-relative). */
+const B = ZONES.building, S = ZONES.shopStop, V = ZONES.vibe, WR = ZONES.washrooms, MU = ZONES.musalla;
+export const FRONT = B.z0, BACK = B.z1;
+export const DOOR_X = { shop: S.x1 - 3.5, vibe: V.x0 + 14.2, wc: WR.x0 + 6, musalla: MU.x0 + 1.7 };
+/** Women's washroom east door (the Shaheen/EV covered walkway ends here). */
+export const EAST_DOOR = { x: WR.x1, z: WR.z1 - 1.5, w: 1.2 };
+export const PIERS = [B.x0, S.x1, WR.x0, B.x1];          // render-clad structural piers on the front line
+const GX0 = B.x0 + 0.3, GX1 = WR.x0 - 0.25;             // shopfront glazing run
+
 export function buildShell(ctx, root, nightList, rng) {
-  const P = palette();
-  const B = ZONES.building;
+  const P = palette(), SF = surfaces();
   const k = createKit('shell');
   const grp = new THREE.Group(); grp.name = 'building-shell'; root.add(grp);
   const ledMat = ledPanelMaterial(nightList);
   const doors = [];
+  const F = FRONT, BK = BACK, D = DOOR_X;
 
-  // ---------- floor slabs per zone (indoor, dry)
-  k.box(P.tile, ZONES.shopStop.x0, -0.06, 0, ZONES.shopStop.x1, FL, 16, 2.4);
-  k.box(P.wood, ZONES.vibe.x0, -0.06, 0, ZONES.vibe.x1, FL, 14, 2.4);
-  k.box(P.tile, 18, -0.06, 0, 32, FL, 12, 2.4);
-  k.box(P.concrete, B.x0, -0.06, 16, ZONES.shopStop.x1, FL, 20, 3);
-  k.box(P.concrete, ZONES.vibe.x0, -0.06, 14, ZONES.vibe.x1, FL, 20, 3);
-  // ---------- exterior walls (plaster outside, light plaster inside)
+  // ---------- floor slabs per zone (indoor, dry): terrazzo shop, marble café, porcelain washrooms
+  k.box(SF.terrazzo, S.x0, -0.06, F, S.x1, FL, BK, SPAN.terrazzo);
+  k.box(SF.marble, V.x0, -0.06, F, V.x1, FL, BK, SPAN.marble);
+  k.box(SF.porcelain, WR.x0, -0.06, F, WR.x1, FL, BK, SPAN.porcelain);
+  // sandstone walkway along the shopfront (outside every hazardous zone: the fill points sit north of it)
+  k.box(SF.stone, B.x0, 0, F - 1.6, B.x1, 0.018, F, SPAN.stone);
+  // ---------- exterior walls: exposed Sindhi brick at the back, plastered ends behind the LED cladding
   const T = 0.25;
-  // back wall z = 20
-  k.box(P.plaster, B.x0, 0, 20, B.x1, ROOF - 0.3, 20 + T, 3);
-  // west / east end walls (LED cladding added below)
-  k.box(P.plasterIn, B.x0, 0, 0, B.x0 + T, ROOF - 0.3, 20, 3);
-  k.box(P.plasterIn, B.x1 - T, 0, 0, B.x1, ROOF - 0.3, 20, 3);
-  // front piers and washroom-block front
-  k.box(P.darkOut, B.x0, 0, -0.1, -33.6, GLASS_TOP, 0.15, 1);
-  k.box(P.darkOut, 17.6, 0, -0.1, 18.2, GLASS_TOP, 0.15, 1);
-  k.box(P.plasterIn, 18.2, 0, -0.05, 24.2, ROOF - 0.3, 0.2, 3);
-  k.box(P.plasterIn, 25.8, 0, -0.05, B.x1, ROOF - 0.3, 0.2, 3);
-  k.box(P.plasterIn, 24.2, DOOR_H + 0.4, -0.05, 25.8, ROOF - 0.3, 0.2, 3);
+  k.box(SF.brick, B.x0, 0, BK, D.musalla - 0.6, ROOF - 0.3, BK + T, SPAN.brick);
+  k.box(SF.brick, D.musalla + 0.6, 0, BK, B.x1, ROOF - 0.3, BK + T, SPAN.brick);
+  k.box(SF.brick, D.musalla - 0.6, DOOR_H + 0.15, BK, D.musalla + 0.6, ROOF - 0.3, BK + T, SPAN.brick);
+  k.box(SF.renderIn, B.x0, 0, F, B.x0 + T, ROOF - 0.3, BK, SPAN.render);
+  // east end wall with the drive-thru window opening
+  const dw = DRIVE_THRU.window, wz0 = dw.z - 0.75, wz1 = dw.z + 0.75;
+  const ez0 = EAST_DOOR.z - EAST_DOOR.w / 2 - 0.1, ez1 = EAST_DOOR.z + EAST_DOOR.w / 2 + 0.1;   // women's east door opening
+  k.box(SF.renderIn, B.x1 - T, 0, F, B.x1, ROOF - 0.3, ez0, SPAN.render);
+  k.box(SF.renderIn, B.x1 - T, 0, ez1, B.x1, ROOF - 0.3, wz0, SPAN.render);
+  k.box(SF.renderIn, B.x1 - T, DOOR_H + 0.15, ez0, B.x1, ROOF - 0.3, ez1, SPAN.render);
+  k.box(SF.renderIn, B.x1 - T, 0, wz1, B.x1, ROOF - 0.3, BK, SPAN.render);
+  k.box(SF.renderIn, B.x1 - T, 0, wz0, B.x1, 0.95, wz1, SPAN.render);
+  k.box(SF.renderIn, B.x1 - T, 2.1, wz0, B.x1, ROOF - 0.3, wz1, SPAN.render);
+  // render-clad structural piers on the front line (shop/café partition, washroom block, corners)
+  for (const x of PIERS) {
+    const x0 = Math.max(B.x0, x - 0.28), x1 = Math.min(B.x1, x + 0.28);
+    k.box(SF.render, x0, 0, F - 0.28, x1, GLASS_TOP, F + 0.22, SPAN.render);
+    k.box(P.coping, x0 - 0.03, 0, F - 0.31, x1 + 0.03, 0.22, F + 0.25, 1);   // plinth
+  }
+  // washroom-block front (solid, LED clad outside) with its entrance
+  k.box(P.plasterIn, WR.x0 + 0.28, 0, F - 0.05, D.wc - 0.8, ROOF - 0.3, F + 0.2, 3);
+  k.box(P.plasterIn, D.wc + 0.8, 0, F - 0.05, B.x1 - 0.28, ROOF - 0.3, F + 0.2, 3);
+  k.box(P.plasterIn, D.wc - 0.8, DOOR_H + 0.4, F - 0.05, D.wc + 0.8, ROOF - 0.3, F + 0.2, 3);
   // spandrel band above the interior ceiling behind the glass
-  k.box(P.darkOut, -33.6, CEIL, 0.12, 17.6, GLASS_TOP, 0.2, 1);
+  k.box(P.darkOut, GX0, CEIL, F + 0.12, GX1, GLASS_TOP, F + 0.2, 1);
 
   // ---------- curtain-wall glazing with mullions and the door openings
-  const doorSpans = [[-20.2, -17.8], [4.8, 7.2]];
-  const gx0 = -33.6, gx1 = 17.6;
-  const mullions = [];
-  for (let x = gx0; x <= gx1 + 0.01; x += (gx1 - gx0) / 34) mullions.push(x);
-  for (const x of mullions) {
-    const inDoor = doorSpans.some(([a, b]) => x > a + 0.05 && x < b - 0.05);
-    k.box(P.gunmetal, x - 0.04, inDoor ? DOOR_H + 0.1 : 0, -0.08, x + 0.04, GLASS_TOP, 0.06, 1);
-  }
-  k.box(P.gunmetal, gx0, 2.55, -0.08, gx1, 2.63, 0.06, 1);    // transom
-  k.box(P.gunmetal, gx0, 0, -0.1, gx1, 0.12, 0.08, 1);         // sill
+  const doorSpans = [[D.shop - 1.2, D.shop + 1.2], [D.vibe - 1.2, D.vibe + 1.2]];
+  const runs = [[GX0, S.x1 - 0.28], [S.x1 + 0.28, GX1]];
   const glassK = createKit('shell-glass');
-  let x = gx0;
-  const spans = [[gx0, -20.2], [-17.8, 4.8], [7.2, gx1]];
-  for (const [a, b] of spans) glassK.add(P.glass, new THREE.PlaneGeometry(b - a, GLASS_TOP - 0.12), { pos: [(a + b) / 2, 0.12 + (GLASS_TOP - 0.12) / 2, 0], rot: [0, Math.PI, 0] });
-  for (const [a, b] of doorSpans) {
-    glassK.add(P.glass, new THREE.PlaneGeometry(b - a, GLASS_TOP - DOOR_H - 0.1), { pos: [(a + b) / 2, (GLASS_TOP + DOOR_H + 0.1) / 2, 0], rot: [0, Math.PI, 0] });
-    k.box(P.gunmetal, a, DOOR_H, -0.1, b, DOOR_H + 0.12, 0.08, 1);
+  for (const [r0, r1] of runs) {
+    const nM = Math.max(2, Math.round((r1 - r0) / 1.5));
+    for (let i = 0; i <= nM; i++) {
+      const x = r0 + (r1 - r0) * i / nM;
+      const inDoor = doorSpans.some(([a, b]) => x > a - 0.05 && x < b + 0.05);
+      k.box(P.gunmetal, x - 0.04, inDoor ? DOOR_H + 0.1 : 0, F - 0.08, x + 0.04, GLASS_TOP, F + 0.06, 1);
+    }
+    k.box(P.gunmetal, r0, 2.55, F - 0.08, r1, 2.63, F + 0.06, 1);    // transom
+    k.box(P.gunmetal, r0, 0, F - 0.1, r1, 0.12, F + 0.08, 1);         // sill
+    // glass panes, split round the doors
+    const cuts = doorSpans.filter(([a, b]) => a > r0 && b < r1);
+    let x = r0;
+    for (const [a, b] of cuts) { glassK.add(P.glass, new THREE.PlaneGeometry(a - x, GLASS_TOP - 0.12), { pos: [(a + x) / 2, 0.12 + (GLASS_TOP - 0.12) / 2, F], rot: [0, Math.PI, 0] }); x = b; }
+    glassK.add(P.glass, new THREE.PlaneGeometry(r1 - x, GLASS_TOP - 0.12), { pos: [(r1 + x) / 2, 0.12 + (GLASS_TOP - 0.12) / 2, F], rot: [0, Math.PI, 0] });
   }
-  void x;
+  for (const [a, b] of doorSpans) {
+    glassK.add(P.glass, new THREE.PlaneGeometry(b - a, GLASS_TOP - DOOR_H - 0.1), { pos: [(a + b) / 2, (GLASS_TOP + DOOR_H + 0.1) / 2, F], rot: [0, Math.PI, 0] });
+    k.box(P.gunmetal, a, DOOR_H, F - 0.1, b, DOOR_H + 0.12, F + 0.08, 1);
+  }
   // ---------- Hala tile door surrounds (Hyderabad touch) + mats + tactile strip
-  for (const [a, b] of [...doorSpans, [24.2, 25.8]]) {
-    k.box(P.hala, a - 0.42, 0, -0.32, a, 2.62, -0.02, 0.6);
-    k.box(P.hala, b, 0, -0.32, b + 0.42, 2.62, -0.02, 0.6);
-    k.box(P.hala, a - 0.42, 2.62, -0.34, b + 0.42, 2.92, -0.02, 0.6);
-    k.box(P.rubber, a, 0, -1.6, b, 0.012, -0.05, 1);                       // entrance mat outside
-    k.box(P.rubber, a, FL, 0.1, b, FL + 0.01, 1.6, 1);                       // and inside
-    k.box(P.psoYellow, a - 0.2, 0, -2.3, b + 0.2, 0.008, -1.7, 1);           // tactile warning strip
+  for (const [a, b] of [...doorSpans, [D.wc - 0.8, D.wc + 0.8]]) {
+    k.box(P.hala, a - 0.42, 0, F - 0.32, a, 2.62, F - 0.02, 0.6);
+    k.box(P.hala, b, 0, F - 0.32, b + 0.42, 2.62, F - 0.02, 0.6);
+    k.box(P.hala, a - 0.42, 2.62, F - 0.34, b + 0.42, 2.92, F - 0.02, 0.6);
+    k.box(P.rubber, a, 0.018, F - 1.5, b, 0.03, F - 0.05, 1);                 // entrance mat outside
+    k.box(P.rubber, a, FL, F + 0.1, b, FL + 0.01, F + 1.6, 1);                // and inside
+    k.box(P.psoYellow, a - 0.2, 0.018, F - 2.1, b + 0.2, 0.026, F - 1.62, 1); // tactile warning strip
   }
 
-  // ---------- fascia (extruded profile along x)
-  const fx0 = B.x0 - 0.35, fx1 = 18.35;
+  // ---------- fascia (extruded profile along x) over the shop + café
+  const fx0 = B.x0, fx1 = WR.x0 + 0.35;
   const prof = new THREE.Shape([new THREE.Vector2(0, GLASS_TOP), new THREE.Vector2(1.5, GLASS_TOP), new THREE.Vector2(1.95, 6.75), new THREE.Vector2(0, 6.75)]);
   const fg = new THREE.ExtrudeGeometry(prof, { depth: fx1 - fx0, bevelEnabled: false });
-  fg.rotateY(Math.PI / 2); fg.translate(fx0, 0, 0);
+  fg.rotateY(Math.PI / 2); fg.translate(fx0, 0, F);
   k.add(P.psoBlue, fg);
-  // soffit underside with warm downlights
   const soffitLights = nightEmissive(nightList, 0xfff1d6, 0.3, 3.2, { name: 'soffit-downlights' });
-  for (let xx = fx0 + 1; xx < fx1 - 0.5; xx += 2.2) k.add(soffitLights, new THREE.CircleGeometry(0.09, 12), { pos: [xx, GLASS_TOP - 0.005, -0.85], rot: [Math.PI / 2, 0, 0] });
-  // white LED line along the fascia's lower edge (image 4)
-  const edgeLed = nightEmissive(nightList, 0xeaf6ff, 0.4, 3.0, { name: 'fascia-edge-led' });
-  k.box(edgeLed, fx0, GLASS_TOP - 0.03, -1.56, fx1, GLASS_TOP + 0.02, -1.47, 1);
+  for (let xx = fx0 + 1; xx < fx1 - 0.5; xx += 2.2) k.add(soffitLights, new THREE.CircleGeometry(0.09, 12), { pos: [xx, GLASS_TOP - 0.005, F - 0.85], rot: [Math.PI / 2, 0, 0] });
+  const edgeLed = nightEmissive(nightList, 0xeaf6ff, 0.4, 1.5, { name: 'fascia-edge-led' });
+  k.box(edgeLed, fx0, GLASS_TOP - 0.03, F - 1.56, fx1, GLASS_TOP + 0.02, F - 1.47, 1);
   // green LED parapet band above the fascia, wrapping the whole roofline
   const band = (w, h, mw, mh, pos, ry) => k.add(ledMat, panelGeo(w, h, mw, mh), { pos, rot: [0, ry, 0] });
-  band(B.x1 - B.x0 + 0.7, 0.8, 8, 4, [(B.x0 + B.x1) / 2, 7.15, -0.36], Math.PI);
-  band(20.7, 0.8, 8, 4, [B.x0 - 0.36, 7.15, 10], -Math.PI / 2);
-  band(20.7, 0.8, 8, 4, [B.x1 + 0.36, 7.15, 10], Math.PI / 2);
-  // end walls fully clad in the bamboo LED façade
-  band(20.6, ROOF + 0.45, 8, 4, [B.x0 - 0.3, (ROOF + 0.45) / 2, 10], -Math.PI / 2);
-  band(20.6, ROOF + 0.45, 8, 4, [B.x1 + 0.3, (ROOF + 0.45) / 2, 10], Math.PI / 2);
-  // washroom-block front: LED panels either side of the entrance, glazed lower strip
-  band(5.6, ROOF + 0.45, 8, 4, [21.1, (ROOF + 0.45) / 2, -0.3], Math.PI);
-  band(5.9, ROOF + 0.45, 8, 4, [29.05, (ROOF + 0.45) / 2, -0.3], Math.PI);
-  band(1.6, ROOF - 2.9, 8, 4, [25, 2.9 + (ROOF - 2.9) / 2, -0.3], Math.PI);
-  // cladding frames
-  for (const xx of [B.x0 - 0.32, B.x1 + 0.32]) for (const zz of [0, 20]) k.box(P.darkOut, xx - 0.06, 0, zz - 0.06, xx + 0.06, 7.55, zz + 0.06, 1);
+  const dep = BK - F, zc = (F + BK) / 2;
+  band(B.x1 - B.x0 + 0.7, 0.8, 8, 4, [(B.x0 + B.x1) / 2, 7.15, F - 0.36], Math.PI);
+  band(dep + 0.7, 0.8, 8, 4, [B.x0 - 0.36, 7.15, zc], -Math.PI / 2);
+  band(dep + 0.7, 0.8, 8, 4, [B.x1 + 0.36, 7.15, zc], Math.PI / 2);
+  // west end fully clad in the bamboo LED façade; east end clad either side of the drive-thru bay
+  band(dep + 0.6, ROOF + 0.45, 8, 4, [B.x0 - 0.3, (ROOF + 0.45) / 2, zc], -Math.PI / 2);
+  const e0 = wz0 - 0.9, e1 = wz1 + 0.9;
+  band(ez0 - F + 0.3, ROOF + 0.45, 8, 4, [B.x1 + 0.3, (ROOF + 0.45) / 2, (F - 0.3 + ez0) / 2], Math.PI / 2);
+  band(e0 - ez1, ROOF + 0.45, 8, 4, [B.x1 + 0.3, (ROOF + 0.45) / 2, (ez1 + e0) / 2], Math.PI / 2);
+  band(ez1 - ez0, ROOF + 0.45 - DOOR_H - 0.15, 8, 4, [B.x1 + 0.3, DOOR_H + 0.15 + (ROOF + 0.45 - DOOR_H - 0.15) / 2, EAST_DOOR.z], Math.PI / 2);
+  band(BK + 0.3 - e1, ROOF + 0.45, 8, 4, [B.x1 + 0.3, (ROOF + 0.45) / 2, (e1 + BK + 0.3) / 2], Math.PI / 2);
+  band(e1 - e0, ROOF + 0.45 - 3.0, 8, 4, [B.x1 + 0.3, 3.0 + (ROOF + 0.45 - 3.0) / 2, dw.z], Math.PI / 2);
+  // washroom-block front: LED panels either side of the entrance and above it
+  band(D.wc - 0.8 - WR.x0 - 0.28, ROOF + 0.45, 8, 4, [(WR.x0 + 0.28 + D.wc - 0.8) / 2, (ROOF + 0.45) / 2, F - 0.3], Math.PI);
+  band(B.x1 + 0.3 - D.wc - 0.8, ROOF + 0.45, 8, 4, [(D.wc + 0.8 + B.x1 + 0.3) / 2, (ROOF + 0.45) / 2, F - 0.3], Math.PI);
+  band(1.6, ROOF - 2.9, 8, 4, [D.wc, 2.9 + (ROOF - 2.9) / 2, F - 0.3], Math.PI);
+  for (const xx of [B.x0 - 0.32, B.x1 + 0.32]) for (const zz of [F, BK]) k.box(P.darkOut, xx - 0.06, 0, zz - 0.06, xx + 0.06, 7.55, zz + 0.06, 1);
 
-  // ---------- roof deck, coping, solar, mang, screened plant
-  k.box(P.membrane, B.x0 - 0.3, ROOF - 0.32, -0.3, B.x1 + 0.3, ROOF, 20.3, 2);
-  k.box(P.coping, B.x0 - 0.35, ROOF, 19.95, B.x1 + 0.35, ROOF + 0.6, 20.35, 2);
-  k.box(P.coping, -35.35, ROOF, -0.3, -34.95, ROOF + 0.6, 20.35, 2);
-  k.box(P.coping, B.x1 - 0.05, ROOF, -0.3, B.x1 + 0.35, ROOF + 0.6, 20.35, 2);
-  // gutters + downpipes on the back wall (roof water → harvesting, see rainwater corner)
-  for (const xx of [-30, -12, 6, 26]) { k.cyl(P.steel, xx, 0, 20.45, 0.06, ROOF, 10); k.cyl(P.steel, xx, 0.02, 20.45, 0.18, 0.08, 12); }
-  k.box(P.steel, B.x0, ROOF - 0.15, 20.3, B.x1, ROOF + 0.02, 20.55, 1);
+  // ---------- roof deck, coping, gutters, solar, mang, screened plant
+  k.box(P.membrane, B.x0 - 0.3, ROOF - 0.32, F - 0.3, B.x1 + 0.3, ROOF, BK + 0.3, 2);
+  k.box(P.coping, B.x0 - 0.35, ROOF, BK - 0.05, B.x1 + 0.35, ROOF + 0.6, BK + 0.35, 2);
+  k.box(P.coping, B.x0 - 0.35, ROOF, F - 0.3, B.x0 + 0.05, ROOF + 0.6, BK + 0.35, 2);
+  k.box(P.coping, B.x1 - 0.05, ROOF, F - 0.3, B.x1 + 0.35, ROOF + 0.6, BK + 0.35, 2);
+  for (const xx of [S.x0 + 4, S.x0 + 16, V.x0 + 6, WR.x0 + 8]) { k.cyl(P.steel, xx, 0, BK + 0.45, 0.06, ROOF, 10); k.cyl(P.steel, xx, 0.02, BK + 0.45, 0.18, 0.08, 12); }
+  k.box(P.steel, B.x0, ROOF - 0.15, BK + 0.3, B.x1, ROOF + 0.02, BK + 0.55, 1);
   buildSolar(ctx, grp, k, P);
   buildMang(ctx, grp, k, P, nightList);
-  // rooftop plant behind louvred screens
-  const px0 = 11.5, px1 = 17.5, pz0 = 15.2, pz1 = 19.4;
-  for (const [ux, uz] of [[12.8, 16.4], [15.6, 16.4], [14.2, 18.4]]) {
+  const px0 = MU.x0 + 2.4, px1 = MU.x0 + 8.0, pz0 = MU.z0 + 1.2, pz1 = MU.z1 - 0.8;
+  for (const [ux, uz] of [[px0 + 1.3, pz0 + 1.1], [px0 + 4.1, pz0 + 1.1], [px0 + 2.7, pz1 - 1.0]]) {
     k.box(P.whiteIn, ux - 0.9, ROOF, uz - 0.6, ux + 0.9, ROOF + 1.1, uz + 0.6, 1);
     k.cyl(P.darkOut, ux - 0.4, ROOF + 1.1, uz, 0.36, 0.04, 16); k.cyl(P.darkOut, ux + 0.4, ROOF + 1.1, uz, 0.36, 0.04, 16);
   }
   for (let xx = px0; xx <= px1; xx += 0.22) { k.boxC(P.gunmetal, xx, ROOF + 0.85, pz0, 0.05, 1.7, 0.16); k.boxC(P.gunmetal, xx, ROOF + 0.85, pz1, 0.05, 1.7, 0.16); }
   for (let zz = pz0; zz <= pz1; zz += 0.22) { k.boxC(P.gunmetal, px0, ROOF + 0.85, zz, 0.16, 1.7, 0.05); k.boxC(P.gunmetal, px1, ROOF + 0.85, zz, 0.16, 1.7, 0.05); }
-  // roof hatch + safety rail
-  k.box(P.darkOut, -2, ROOF, 18.2, -0.8, ROOF + 0.5, 19.4, 1);
+  k.box(P.darkOut, V.x0 + 1.0, ROOF, BK - 1.6, V.x0 + 2.2, ROOF + 0.5, BK - 0.4, 1);   // roof hatch
 
-  // ---------- signage on the fascia: official logos
-  fasciaSigns(grp, nightList);
+  // ---------- 3D dimensional signage on the fascia (client request)
+  fasciaSigns(ctx, grp, nightList);
 
   // ---------- drive-thru pickup window (device + screens by the digital workstream at DRIVE_THRU.window)
-  const dw = DRIVE_THRU.window;
-  k.box(P.gunmetal, B.x1 - 0.05, 0.9, dw.z - 0.75, B.x1 + 0.2, 0.98, dw.z + 0.75, 1);
-  k.box(P.gunmetal, B.x1 - 0.05, 2.05, dw.z - 0.75, B.x1 + 0.2, 2.13, dw.z + 0.75, 1);
+  k.box(P.gunmetal, B.x1 - 0.05, 0.9, wz0, B.x1 + 0.2, 0.98, wz1, 1);
+  k.box(P.gunmetal, B.x1 - 0.05, 2.05, wz0, B.x1 + 0.2, 2.13, wz1, 1);
+  for (const zz of [wz0, wz1]) k.box(P.gunmetal, B.x1 - 0.05, 0.9, zz - 0.04, B.x1 + 0.2, 2.13, zz + 0.04, 1);
   glassK.add(P.glass, new THREE.PlaneGeometry(1.4, 1.07), { pos: [B.x1 + 0.12, 1.515, dw.z], rot: [0, Math.PI / 2, 0] });
   k.box(P.psoBlue, B.x1 + 0.3, 2.7, dw.z - 1.6, B.x1 + 1.5, 2.85, dw.z + 1.6, 1);  // little canopy
   k.box(P.hala, B.x1 + 0.3, 0, dw.z - 1.05, B.x1 + 0.4, 0.9, dw.z + 1.05, 0.6);
 
   // ---------- sliding doors
   const doorDefs = [
-    { id: 'shopstop', x: -19, z: 0, axis: 'x', w: 2.4, name: 'Shop Stop entrance' },
-    { id: 'vibe', x: 6, z: 0, axis: 'x', w: 2.4, name: 'VIBE Café entrance' },
-    { id: 'washrooms', x: 25, z: 0, axis: 'x', w: 1.6, name: 'Washrooms' },
-    { id: 'women-east', x: B.x1, z: 8, axis: 'z', w: 1.2, name: "Women's washroom (east)" },
-    { id: 'musalla', x: 19.6, z: 20, axis: 'x', w: 1.2, name: 'Musalla and wudu' },
+    { id: 'shopstop', x: D.shop, z: F, axis: 'x', w: 2.4, name: 'Shop Stop entrance' },
+    { id: 'vibe', x: D.vibe, z: F, axis: 'x', w: 2.4, name: 'VIBE Café entrance' },
+    { id: 'washrooms', x: D.wc, z: F, axis: 'x', w: 1.6, name: 'Washrooms' },
+    { id: 'musalla', x: D.musalla, z: BK, axis: 'x', w: 1.2, name: 'Musalla and wudu', back: true },
+    { id: 'women-east', x: EAST_DOOR.x, z: EAST_DOOR.z, axis: 'z', w: EAST_DOOR.w, name: "Women's washroom (east)" },
   ];
-  const leafMatFrame = P.gunmetal;
   for (const d of doorDefs) {
     const g = new THREE.Group(); g.name = `door:${d.id}`; grp.add(g);
     const leaves = [];
@@ -202,16 +227,15 @@ export function buildShell(ctx, root, nightList, rng) {
       const leaf = new THREE.Group();
       const glass = new THREE.Mesh(new THREE.PlaneGeometry(lw - 0.08, DOOR_H - 0.1), P.glass);
       glass.position.y = DOOR_H / 2; leaf.add(glass);
-      const fr = new THREE.Mesh(boxFrameGeo(lw, DOOR_H), leafMatFrame); leaf.add(fr);
+      const fr = new THREE.Mesh(boxFrameGeo(lw, DOOR_H), P.gunmetal); leaf.add(fr);
       const sign = i === 0 ? new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.06), P.psoGreen) : null; if (sign) { sign.position.set(0, 1.05, -0.03); sign.rotation.y = Math.PI; leaf.add(sign); }
       const dir = n === 2 ? (i === 0 ? -1 : 1) : 1;
       const off = n === 2 ? (i === 0 ? -lw / 2 : lw / 2) : 0;
       leaf.userData = { off, dir, lw };
       g.add(leaf); leaves.push(leaf);
     }
-    if (d.axis === 'z') g.rotation.y = Math.PI / 2;
-    g.position.set(d.x, FL, d.z + (d.axis === 'x' ? (d.z > 10 ? 0.1 : -0.02) : 0));
-    if (d.axis === 'z') g.position.x = d.x + 0.05;
+    g.position.set(d.x, FL, d.z + (d.back ? 0.1 : -0.02));
+    if (d.axis === 'z') { g.rotation.y = Math.PI / 2; g.position.set(d.x + 0.05, FL, d.z); }
     const door = { ...d, group: g, leaves, open: 0, target: 0, forced: null, setOpen(v) { door.forced = v; } };
     doors.push(door);
     for (const l of leaves) l.position.x = l.userData.off;
@@ -220,35 +244,31 @@ export function buildShell(ctx, root, nightList, rng) {
   // ---------- colliders (walls with door gaps; floors are walkable)
   const C = ctx.colliders;
   const wallY = { y0: 0, y1: 6 };
-  C.addBox(B.x0, 20, B.x1, 20.3, { ...wallY, tag: 'building' });
-  C.addBox(B.x0 - 0.35, 0, B.x0 + T, 20, { ...wallY, tag: 'building' });
-  C.addBox(B.x1 - T, 0, B.x1 + 0.35, 7.4, { ...wallY, tag: 'building' });
-  C.addBox(B.x1 - T, 8.6, B.x1 + 0.35, 20, { ...wallY, tag: 'building' });
-  C.addBox(B.x0, -0.12, -20.2, 0.15, { ...wallY, tag: 'shopfront' });
-  C.addBox(-17.8, -0.12, 4.8, 0.15, { ...wallY, tag: 'shopfront' });
-  C.addBox(7.2, -0.12, 24.2, 0.2, { ...wallY, tag: 'shopfront' });
-  C.addBox(25.8, -0.12, B.x1, 0.2, { ...wallY, tag: 'shopfront' });
+  C.addBox(B.x0, BK, D.musalla - 0.6, BK + 0.3, { ...wallY, tag: 'building' });
+  C.addBox(D.musalla + 0.6, BK, B.x1, BK + 0.3, { ...wallY, tag: 'building' });
+  C.addBox(B.x0 - 0.35, F, B.x0 + T, BK, { ...wallY, tag: 'building' });
+  C.addBox(B.x1 - T, F, B.x1 + 0.35, ez0, { ...wallY, tag: 'building' });
+  C.addBox(B.x1 - T, ez1, B.x1 + 0.35, BK, { ...wallY, tag: 'building' });
+  C.addBox(B.x0, F - 0.12, D.shop - 1.2, F + 0.2, { ...wallY, tag: 'shopfront' });
+  C.addBox(D.shop + 1.2, F - 0.12, D.vibe - 1.2, F + 0.2, { ...wallY, tag: 'shopfront' });
+  C.addBox(D.vibe + 1.2, F - 0.12, D.wc - 0.8, F + 0.2, { ...wallY, tag: 'shopfront' });
+  C.addBox(D.wc + 0.8, F - 0.12, B.x1, F + 0.2, { ...wallY, tag: 'shopfront' });
 
   // ---------- exterior detail along the walkway (detail density)
   const ext = createKit('shell-ext');
-  for (const xx of [-31, -24.5, -12.5, -1.5, 11, 21.5, 29.5]) bollard(ext, P, xx, -3.3);
-  bins(ext, P, -23.2, -1.1); bins(ext, P, 2.6, -1.1); bins(ext, P, 27.4, -1.2);
-  extinguisher(ext, P, -33.2, -0.22, Math.PI); extinguisher(ext, P, 17.9, -0.25, Math.PI); extinguisher(ext, P, 31.5, -0.25, Math.PI);
-  planter(ext, P, -34.6, -2.2, -32.2, -0.9, 0.5, rng);
-  planter(ext, P, -14.8, -2.0, -12.9, -0.8, 0.5, rng);
-  bench(ext, P, -9.8, -1.4, Math.PI, 1.8);
-  // drainage channel grate along the façade (roof water goes to harvesting, forecourt water to the interceptor)
+  for (const xx of [B.x0 + 1.5, B.x0 + 6, S.x1 - 7, S.x1 - 1.4, V.x0 + 5, V.x0 + 11, WR.x0 + 1, WR.x0 + 4.4]) { bollard(ext, P, xx, F - 2.3); C.addCircle(xx, F - 2.3, 0.12, { y1: 0.9, tag: 'bollard' }); }
+  bins(ext, P, S.x1 - 1.0, F - 0.8); bins(ext, P, B.x1 - 2.2, F - 0.8);
+  extinguisher(ext, P, D.shop - 1.75, F - 0.22, Math.PI); extinguisher(ext, P, D.vibe + 1.75, F - 0.22, Math.PI); extinguisher(ext, P, D.wc - 1.15, F - 0.25, Math.PI);
+  planter(ext, P, B.x0 + 0.4, F - 1.5, B.x0 + 2.8, F - 0.4, 0.5, rng);
+  C.addBox(B.x0 + 0.4, F - 1.5, B.x0 + 2.8, F - 0.4, { y1: 0.6, tag: 'planter' });
+  bench(ext, P, V.x0 + 5.8, F - 3.0, 0, 1.8);
   const grate = istd({ color: 0x3c4044, roughness: 0.6, metalness: 0.6 }); grate.name = 'grate';
-  ext.box(grate, B.x0, 0, -2.75, B.x1, 0.01, -2.55, 0.5);
-  // CCTV cameras on the fascia soffit
-  for (const xx of [-30, -8, 16]) { ext.boxC(P.white, xx, GLASS_TOP - 0.2, -1.2, 0.12, 0.12, 0.3); ext.cyl(P.darkOut, xx, GLASS_TOP - 0.1, -1.1, 0.03, 0.1, 6); }
-  // emergency exit signs above doors (green, lit)
+  ext.box(grate, B.x0, 0.019, F - 0.85, B.x1, 0.024, F - 0.65, 0.5);
+  for (const xx of [S.x0 + 6, V.x0 + 4, WR.x0 + 2]) { ext.boxC(P.white, xx, GLASS_TOP - 0.2, F - 1.2, 0.12, 0.12, 0.3); ext.cyl(P.darkOut, xx, GLASS_TOP - 0.1, F - 1.1, 0.03, 0.1, 6); }
   const exitMat = nightEmissive(nightList, 0x22e06b, 0.6, 1.6, { name: 'exit-sign' });
-  ext.boxC(exitMat, -19, 2.75, 0.2, 0.6, 0.18, 0.04); ext.boxC(exitMat, 6, 2.75, 0.2, 0.6, 0.18, 0.04);
-  // terrace (outside the café's east/front corner; outside every hazardous zone)
+  ext.boxC(exitMat, D.shop, 2.75, F + 0.2, 0.6, 0.18, 0.04); ext.boxC(exitMat, D.vibe, 2.75, F + 0.2, 0.6, 0.18, 0.04);
   buildTerrace(ctx, grp, ext, P, nightList, rng);
-  // totem
-  buildTotem(grp, ext, P, nightList);
+  buildTotem(ctx, grp, ext, P, nightList);
   ext.build(grp, { cast: true });
   k.build(grp, { cast: true });
   glassK.build(grp, { cast: false, receive: false });
@@ -273,39 +293,31 @@ function mergeAll(gs) {
   return r;
 }
 
-/** Official logos on the fascia as lit channel-letter panels. */
-function fasciaSigns(grp, nightList) {
-  // slanted fascia face: from (z -1.5, y 4.7) up to (z -1.95, y 6.75)
+/** 3D dimensional logos on the slanted fascia + the trilingual washroom sign. */
+function fasciaSigns(ctx, grp, nightList) {
+  installHolo(ctx);
+  const F = FRONT;
+  // slanted fascia face: from (z F-1.5, y 4.7) up to (z F-1.95, y 6.75)
   const d = new THREE.Vector3(0, 2.05, -0.45).normalize();
   const n = new THREE.Vector3(0, -0.45, -2.05).normalize();
   const basis = new THREE.Matrix4().makeBasis(new THREE.Vector3(-1, 0, 0), d, n);
-  const place = (mesh, x, yMid) => {
-    const t = (yMid - 4.7) / 2.05; const z = -1.5 - 0.45 * t - 0.03;
-    mesh.matrixAutoUpdate = false; mesh.matrix.copy(basis).setPosition(x, yMid, z); grp.add(mesh);
+  const place = (obj, x, along) => {
+    const pos = new THREE.Vector3(x, GLASS_TOP, F - 1.5).addScaledVector(d, along).addScaledVector(n, 0.015);
+    obj.matrixAutoUpdate = false; obj.matrix.copy(basis).setPosition(pos); obj.updateMatrixWorld(true); grp.add(obj);
   };
-  // Shop Stop: logo on the blue fascia (image 4)
-  const ssTex = canvasTex(1024, 256, (g, w, h) => { g.clearRect(0, 0, w, h); drawLogo(g, 'shopStop', 0, 0, w, h); });
-  const ssMat = new THREE.MeshStandardMaterial({ map: ssTex, emissiveMap: ssTex, emissive: 0xffffff, emissiveIntensity: 0.25, roughness: 0.35, transparent: true, alphaTest: 0.05 });
-  ssMat.userData.night = { day: 0.25, night: 1.35 }; nightList.push(ssMat); ssMat.name = 'logo-shopstop';
-  const ss = new THREE.Mesh(new THREE.PlaneGeometry(7.6, 1.9), ssMat); ss.name = 'logo-shopstop';
-  place(ss, -19.5, 5.72);
-  // VIBE: black logo on a white lit panel
-  const vTex = canvasTex(512, 256, (g, w, h) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); drawLogo(g, 'vibe', w * 0.08, h * 0.06, w * 0.84, h * 0.88); });
-  const vMat = new THREE.MeshStandardMaterial({ map: vTex, emissiveMap: vTex, emissive: 0xffffff, emissiveIntensity: 0.3, roughness: 0.3 });
-  vMat.userData.night = { day: 0.3, night: 1.2 }; nightList.push(vMat); vMat.name = 'logo-vibe';
-  const v = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 1.75), vMat); v.name = 'logo-vibe';
-  place(v, 6.5, 5.72);
-  const frame = new THREE.Mesh(new THREE.BoxGeometry(4.0, 1.95, 0.12), palette().darkOut); frame.matrixAutoUpdate = false;
-  frame.matrix.copy(basis).setPosition(6.5, 5.72, -1.5 - 0.45 * ((5.72 - 4.7) / 2.05) + 0.03); grp.add(frame);
+  const ss = shopStopSign(nightList, { height: 1.55 });
+  place(ss.group, (S.x0 + S.x1) / 2, 0.26);
+  const vb = vibeSign(nightList, { height: 1.4 });
+  place(vb.group, (V.x0 + V.x1) / 2, 0.3);
   // Washroom block sign (trilingual) above its entrance
   const wsTex = canvasTex(1024, 256, (g, w, h) => triSign(g, w, h, { en: 'Washrooms · Musalla', ur: 'واش روم · نماز کی جگہ', sd: 'غسلخانو · نماز جي جاءِ', bg: '#12509E',
     icon: (g2, x, y, s) => { g2.fillStyle = '#fff'; g2.beginPath(); g2.arc(x + s * 0.3, y + s * 0.18, s * 0.11, 0, 7); g2.arc(x + s * 0.72, y + s * 0.18, s * 0.11, 0, 7); g2.fill(); g2.fillRect(x + s * 0.2, y + s * 0.34, s * 0.2, s * 0.55); g2.beginPath(); g2.moveTo(x + s * 0.72, y + s * 0.32); g2.lineTo(x + s * 0.88, y + s * 0.7); g2.lineTo(x + s * 0.56, y + s * 0.7); g2.fill(); g2.fillRect(x + s * 0.64, y + s * 0.7, s * 0.16, s * 0.2); } }));
   const wsMat = new THREE.MeshStandardMaterial({ map: wsTex, emissiveMap: wsTex, emissive: 0xffffff, emissiveIntensity: 0.2, roughness: 0.4 });
   wsMat.userData.night = { day: 0.2, night: 0.9 }; nightList.push(wsMat); wsMat.name = 'sign-washrooms';
-  const ws = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 1.1), wsMat); ws.position.set(25, 3.35, -0.36); ws.rotation.y = Math.PI; grp.add(ws);
+  const ws = new THREE.Mesh(new THREE.PlaneGeometry(4.0, 1.0), wsMat); ws.position.set(DOOR_X.wc, 3.35, F - 0.36); ws.rotation.y = Math.PI; grp.add(ws);
 }
 
-/** Rooftop PV: modules with a real cell grid, frames, tilted 15° to the south. */
+/** Rooftop PV: modules with a real cell grid, frames, tilted 15° to the south; the drone pad stays clear. */
 function buildSolar(ctx, grp, k, P) {
   const tex = canvasTex(256, 512, (g, w, h) => {
     g.fillStyle = '#d6dadd'; g.fillRect(0, 0, w, h);
@@ -322,126 +334,130 @@ function buildSolar(ctx, grp, k, P) {
   const geo = new THREE.BoxGeometry(1.0, 0.035, 1.7);
   const spots = [];
   const tilt = 15 * Math.PI / 180;
-  const addArray = (x0, x1, z0, z1) => { for (let z = z0; z <= z1; z += 2.3) for (let x = x0; x <= x1; x += 1.04) spots.push([x, z]); };
-  addArray(-33.6, -9.5, 2.2, 17.2);
-  addArray(19.6, 30.8, 2.2, 13.2);
+  const pad = ZONES.roofPad;
+  const F = FRONT, BK = BACK;
+  const arrays = [
+    [S.x0 + 0.7, S.x1 - 0.9, F + 1.1, BK - 1.3],
+    [V.x0 + 0.6, pad.x - 3.2, F + 1.1, BK - 2.0],
+    [pad.x + 3.2, V.x1 - 3.4, F + 1.1, BK - 2.0],
+    [WR.x0 + 0.6, B.x1 - 0.7, F + 1.1, WR.z1 - 0.3],
+  ];
+  for (const [x0, x1, z0, z1] of arrays) {
+    let n = 0;
+    for (let z = z0; z <= z1; z += 2.3) { for (let x = x0 + 0.5; x <= x1 - 0.5; x += 1.04) { spots.push([x, z]); n++; }
+      k.box(P.steel, x0, ROOF, z - 0.55, x1, ROOF + 0.25, z - 0.5, 1); k.box(P.steel, x0, ROOF, z + 0.5, x1, ROOF + 0.6, z + 0.55, 1); }
+    void n;
+  }
   const im = new THREE.InstancedMesh(geo, mat, spots.length);
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion().setFromEuler(new THREE.Euler(tilt, 0, 0));
   spots.forEach(([x, z], i) => { m4.compose(new THREE.Vector3(x, ROOF + 0.45, z), q, new THREE.Vector3(1, 1, 1)); im.setMatrixAt(i, m4); });
   im.name = 'rooftop-pv'; im.castShadow = true; im.receiveShadow = true; grp.add(im);
-  // mounting rails
-  for (let z = 2.2; z <= 17.2; z += 2.3) { k.box(P.steel, -34.1, ROOF, z - 0.55, -9, ROOF + 0.25, z - 0.5, 1); k.box(P.steel, -34.1, ROOF, z + 0.5, -9, ROOF + 0.6, z + 0.55, 1); }
-  for (let z = 2.2; z <= 13.2; z += 2.3) { k.box(P.steel, 19.1, ROOF, z - 0.55, 31.3, ROOF + 0.25, z - 0.5, 1); k.box(P.steel, 19.1, ROOF, z + 0.5, 31.3, ROOF + 0.6, z + 0.55, 1); }
   // inverter + cable tray
-  k.box(P.whiteIn, -8.6, ROOF, 18.6, -7.6, ROOF + 0.8, 19.2, 1);
-  k.box(P.steel, -33.5, ROOF, 18.9, -8.6, ROOF + 0.1, 19.1, 1);
+  k.box(P.whiteIn, S.x1 - 0.6, ROOF, BK - 0.6, S.x1 + 0.4, ROOF + 0.8, BK - 0.1, 1);
+  k.box(P.steel, S.x0 + 0.5, ROOF, BK - 0.45, S.x1 - 0.6, ROOF + 0.1, BK - 0.25, 1);
   return im;
 }
 
-/** Modern mang (wind-catcher) over the café: scoop faces the SW sea breeze. */
+/** Modern mang (wind-catcher) over the café's back: the scoop faces the SW sea breeze. */
 function buildMang(ctx, grp, k, P, nightList) {
   const g = new THREE.Group(); g.name = 'mang';
-  g.position.set(-1.5, ROOF, 16.2); g.rotation.y = -Math.PI / 4; // opening (+Z local) faces south-west
+  const mx = V.x1 - 1.9, mz = BACK - 2.0;
+  g.position.set(mx, ROOF, mz); g.rotation.y = -Math.PI / 4; // opening (+Z local) faces south-west
   grp.add(g);
   const mk = createKit('mang');
   const w = 2.2, h = 3.4;
-  mk.box(P.white, -w / 2, 0, -w / 2, w / 2, h, -w / 2 + 0.15, 1);           // back
-  mk.box(P.white, -w / 2, 0, -w / 2, -w / 2 + 0.15, h, w / 2, 1);          // sides
+  mk.box(P.white, -w / 2, 0, -w / 2, w / 2, h, -w / 2 + 0.15, 1);
+  mk.box(P.white, -w / 2, 0, -w / 2, -w / 2 + 0.15, h, w / 2, 1);
   mk.box(P.white, w / 2 - 0.15, 0, -w / 2, w / 2, h, w / 2, 1);
-  mk.box(P.white, -w / 2, 0, w / 2 - 0.15, w / 2, 1.0, w / 2, 1);           // low front, opening above
-  // sloped scoop roof (high at the back, open to the breeze)
+  mk.box(P.white, -w / 2, 0, w / 2 - 0.15, w / 2, 1.0, w / 2, 1);
   mk.add(P.psoBlue, new THREE.BoxGeometry(w + 0.3, 0.12, w + 0.7), { pos: [0, h + 0.25, 0.15], rot: [0.32, 0, 0] });
   mk.box(P.hala, -w / 2 - 0.02, 0.4, w / 2, w / 2 + 0.02, 0.85, w / 2 + 0.02, 0.5);
-  // louvres in the opening
   for (let y = 1.25; y < h - 0.1; y += 0.24) mk.add(P.gunmetal, new THREE.BoxGeometry(w - 0.3, 0.03, 0.18), { pos: [0, y, w / 2 - 0.1], rot: [-0.5, 0, 0] });
   mk.build(g);
-  // streamers inside the opening: show the air going down into the café
   const ribMat = new THREE.MeshStandardMaterial({ color: 0x00a65a, roughness: 0.8, side: THREE.DoubleSide }); ribMat.name = 'mang-ribbon';
   const ribbons = [];
   for (let i = 0; i < 3; i++) { const r = new THREE.Mesh(new THREE.PlaneGeometry(0.06, 0.9).translate(0, -0.45, 0), ribMat); r.position.set(-0.6 + i * 0.6, h - 0.1, w / 2 - 0.3); g.add(r); ribbons.push(r); }
   ctx.addSystem('mang', (dt, t) => {
     const s = U.uWind.value.z;
     ribbons.forEach((r, i) => { r.rotation.x = -0.25 - s * 0.9 + Math.sin(t * (2.2 + i * 0.4) + i) * 0.12 * (0.3 + s); r.rotation.z = Math.sin(t * 1.3 + i * 2) * 0.08; });
-  }, { hz: 20, near: { x: -1.5, z: 16, r: 90 } });
+  }, { hz: 20, near: { x: mx, z: mz, r: 90 } });
   void nightList;
 }
 
-/** Terrace outside the café's east/front corner. */
+/** Slim terrace in front of the café, between its door and the washroom block (clear of the service lane). */
 function buildTerrace(ctx, grp, k, P, nightList, rng) {
-  const x0 = 8.6, x1 = 17.4, z0 = -5.4, z1 = -0.8;
-  k.box(P.woodOut, x0, 0, z0, x1, 0.06, z1, 1.2);
-  planter(k, P, x0, z0 - 0.5, x1, z0, 0.55, rng);
-  planter(k, P, x1, z0 - 0.5, x1 + 0.5, z1, 0.55, rng);
-  planter(k, P, x0 - 0.5, z0 - 0.5, x0, -3.2, 0.55, rng);
-  ctx.colliders.addBox(x0 - 0.5, z0 - 0.5, x1 + 0.5, z0, { y1: 0.6, tag: 'planter' });
-  ctx.colliders.addBox(x1, z0 - 0.5, x1 + 0.5, z1, { y1: 0.6, tag: 'planter' });
-  ctx.colliders.addBox(x0 - 0.5, z0 - 0.5, x0, -3.2, { y1: 0.6, tag: 'planter' });
-  // kept clear of the flora tree pits at (10.6,-4.4) and (16,-4.4)
-  const tables = [[13.3, -4.1], [10.9, -2.0], [13.3, -1.9], [15.7, -2.0]];
+  const F = FRONT;
+  const x0 = DOOR_X.vibe + 1.65, x1 = WR.x0 - 0.35, z0 = F - 3.3, z1 = F - 0.3;
+  const SF = surfaces();
+  k.box(SF.stone, x0, 0.018, z0, x1, 0.06, z1, SPAN.stone);
+  planter(k, P, x0, z0 - 0.5, x1 + 0.35, z0, 0.55, rng);
+  ctx.colliders.addBox(x0, z0 - 0.5, x1 + 0.35, z0, { y1: 0.6, tag: 'planter' });
+  const tables = [[x0 + 1.0, z0 + 1.6], [x1 - 1.0, z0 + 1.6]];
   for (const [tx, tz] of tables) {
-    table(k, P, tx, tz, { round: true, w: 0.8, top: P.white, leg: P.darkOut });
-    chair(k, P, tx - 0.62, tz, Math.PI / 2, P.woodOut, P.darkOut); chair(k, P, tx + 0.62, tz, -Math.PI / 2, P.woodOut, P.darkOut);
-    ctx.colliders.addCircle(tx, tz, 0.45, { y1: 0.8, tag: 'table' });
+    table(k, P, tx, tz, { round: true, w: 0.7, top: P.white, leg: P.darkOut });
+    chair(k, P, tx - 0.6, tz, Math.PI / 2, P.woodOut, P.darkOut); chair(k, P, tx + 0.6, tz, -Math.PI / 2, P.woodOut, P.darkOut);
+    ctx.colliders.addCircle(tx, tz, 0.42, { y1: 0.8, tag: 'table' });
   }
-  // shade parasols (VIBE black canvas) — neem shade belongs to the flora workstream
   const canvas = istd({ color: 0x1a1a1c, roughness: 0.9, side: THREE.DoubleSide, wet: 1 });
   canvas.name = 'parasol';
-  for (const [tx, tz] of [[11.8, -3], [14.8, -3]]) {
-    k.cyl(P.darkOut, tx, 0, tz, 0.035, 2.5, 8);
-    k.add(canvas, new THREE.ConeGeometry(1.7, 0.5, 8, 1, true), { pos: [tx, 2.55, tz] });
-  }
-  // misting fans (summer): pole fans with a spray ring
-  for (const [tx, tz] of [[9.2, -1.4], [16.8, -1.4]]) {
-    k.cyl(P.darkOut, tx, 0, tz, 0.04, 2.3, 8); k.cyl(P.darkOut, tx, 0, tz, 0.22, 0.05, 12);
-    k.add(P.steel, new THREE.TorusGeometry(0.32, 0.02, 6, 20), { pos: [tx, 2.35, tz], rot: [0, 0, 0] });
-    k.add(P.darkOut, new THREE.CylinderGeometry(0.12, 0.16, 0.25, 12), { pos: [tx, 2.35, tz + 0.05], rot: [Math.PI / 2, 0, 0] });
-  }
-  pot(k, P, 8.9, -0.95, 1.1, rng); pot(k, P, 17.1, -0.95, 1.1, rng);
-  // A-frame "Fresh today" board
+  const pcx = (x0 + x1) / 2, pcz = z0 + 1.0;
+  k.cyl(P.darkOut, pcx, 0, pcz, 0.035, 2.5, 8);
+  k.add(canvas, new THREE.ConeGeometry(1.5, 0.45, 8, 1, true), { pos: [pcx, 2.55, pcz] });
+  // misting fan (summer)
+  const fx = x1 - 0.3, fz = z1 - 0.2;
+  k.cyl(P.darkOut, fx, 0, fz, 0.04, 2.3, 8); k.cyl(P.darkOut, fx, 0, fz, 0.22, 0.05, 12);
+  k.add(P.steel, new THREE.TorusGeometry(0.32, 0.02, 6, 20), { pos: [fx, 2.35, fz] });
+  k.add(P.darkOut, new THREE.CylinderGeometry(0.12, 0.16, 0.25, 12), { pos: [fx, 2.35, fz - 0.05], rot: [Math.PI / 2, 0, 0] });
+  pot(k, P, x0 + 0.25, z1 - 0.1, 1.0, rng);
+  // A-frame "Fresh today" board beside the café door
   const aTex = canvasTex(256, 384, (g, w, h) => {
     g.fillStyle = '#16181a'; g.fillRect(0, 0, w, h); g.strokeStyle = '#c9a050'; g.lineWidth = 6; g.strokeRect(8, 8, w - 16, h - 16);
-    drawLogo(g, 'vibe', 40, 18, 176, 80); g.fillStyle = '#fff'; g.fillRect(28, 18, 200, 80); drawLogo(g, 'vibe', 40, 20, 176, 76);
+    g.fillStyle = '#fff'; g.fillRect(28, 18, 200, 80); drawLogo(g, 'vibe', 40, 20, 176, 76);
     fitText(g, 'Fresh today', w / 2, 130, w - 40, 30, { color: '#FFD520' });
     ['Karak chai  180', 'Cappuccino  420', 'Paratha roll  390', 'Bun kabab  260', 'Mint lemonade  260'].forEach((t, i) => fitText(g, t, w / 2, 180 + i * 36, w - 40, 22, { color: '#f4efe6', weight: 500 }));
     fitText(g, 'PKR · SIMULATED', w / 2, h - 30, w - 40, 14, { color: '#999', weight: 500 });
   });
   const aMat = istd({ map: aTex, roughness: 0.7, wet: 1 }); aMat.name = 'aboard';
-  k.add(aMat, new THREE.PlaneGeometry(0.6, 0.9), { pos: [7.9, 0.55, -1.75], rot: [-0.18, Math.PI, 0], order: 'YXZ' });
-  k.add(P.darkOut, new THREE.BoxGeometry(0.62, 0.92, 0.03), { pos: [7.9, 0.55, -1.6], rot: [0.18, 0, 0] });
-  ctx.addArea('terrace', 'VIBE Café terrace', { x0: x0 - 0.5, x1: x1 + 0.5, z0: z0 - 0.5, z1 });
+  const ax = DOOR_X.vibe - 1.95, az = F - 1.0;
+  k.add(aMat, new THREE.PlaneGeometry(0.6, 0.9), { pos: [ax, 0.55, az - 0.15], rot: [-0.18, Math.PI, 0], order: 'YXZ' });
+  k.add(P.darkOut, new THREE.BoxGeometry(0.62, 0.92, 0.03), { pos: [ax, 0.55, az], rot: [0.18, 0, 0] });
+  ctx.addArea('terrace', 'VIBE Café terrace', { x0, x1, z0: z0 - 0.5, z1 });
   void grp; void nightList;
 }
 
-/** Blue directional totem with a lit chevron. */
-function buildTotem(grp, k, P, nightList) {
-  const x = 30.2, z = -3.4;
-  const tex = canvasTex(256, 768, (g, w, h) => {
+/** Blue directional totem with a lit chevron, at the east end of the walkway (clear of the east corridor). */
+function buildTotem(ctx, grp, k, P, nightList) {
+  const x = B.x1 - 3.2, z = FRONT - 3.1;
+  const tex = (northFace) => canvasTex(256, 768, (g, w, h) => {
     const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#1560b8'); gr.addColorStop(1, '#0c3c78'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
     g.fillStyle = '#fff'; g.beginPath(); g.arc(w / 2, 92, 74, 0, 7); g.fill(); drawLogo(g, 'roundel', w / 2 - 68, 24, 136, 136);
-    const items = [['Shop Stop', 'شاپ اسٹاپ'], ['VIBE Café', 'وائب کیفے'], ['Washrooms', 'واش روم'], ['Musalla', 'نماز کی جگہ'], ['AutoCare', 'آٹو کیئر'], ['AutoWash', 'آٹو واش'], ['EV hub', 'ای وی چارجنگ']];
-    items.forEach(([en, ur], i) => {
+    // dir: 0 ahead (into the building), -1 west, +1 east (world); the north face sees west on its right
+    const items = [['Shop Stop', 'شاپ اسٹاپ', 0], ['VIBE Café', 'وائب کیفے', 0], ['Washrooms', 'واش روم', 0], ['Musalla', 'نماز کی جگہ', 0], ['AutoCare', 'آٹو کیئر', -1], ['AutoWash', 'آٹو واش', -1], ['EV hub', 'ای وی چارجنگ', 1]];
+    items.forEach(([en, ur, dir], i) => {
       const y = 205 + i * 62;
       g.fillStyle = 'rgba(255,255,255,0.12)'; g.fillRect(14, y - 4, w - 28, 54);
       fitText(g, en, 20, y + 14, 150, 24, { align: 'left', color: '#fff' });
       fitText(g, ur, 20, y + 38, 150, 18, { align: 'left', color: '#cfe3ff', font: FONTS.nastaliq, weight: 400 });
-      const right = i >= 6, left = i >= 4 && i < 6;
+      const right = dir !== 0 && ((dir < 0) === northFace);
       g.fillStyle = '#FFD520'; g.beginPath();
-      if (right) { g.moveTo(w - 50, y + 8); g.lineTo(w - 22, y + 24); g.lineTo(w - 50, y + 40); } else if (left) { g.moveTo(w - 22, y + 8); g.lineTo(w - 50, y + 24); g.lineTo(w - 22, y + 40); } else { g.moveTo(w - 50, y + 36); g.lineTo(w - 36, y + 10); g.lineTo(w - 22, y + 36); }
+      if (dir === 0) { g.moveTo(w - 50, y + 36); g.lineTo(w - 36, y + 10); g.lineTo(w - 22, y + 36); }
+      else if (right) { g.moveTo(w - 50, y + 8); g.lineTo(w - 22, y + 24); g.lineTo(w - 50, y + 40); }
+      else { g.moveTo(w - 22, y + 8); g.lineTo(w - 50, y + 24); g.lineTo(w - 22, y + 40); }
       g.fill();
     });
   });
-  const face = new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: 0.1, roughness: 0.35 });
-  face.userData.night = { day: 0.1, night: 0.75 }; nightList.push(face); face.name = 'totem-face';
+  const mk = (t, name) => { const m = new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: 0.1, roughness: 0.35 }); m.userData.night = { day: 0.1, night: 0.75 }; nightList.push(m); m.name = name; return m; };
+  const faceN = mk(tex(true), 'totem-face-n'), faceS = mk(tex(false), 'totem-face-s');
   k.box(P.psoBlue, x - 0.62, 0, z - 0.18, x + 0.62, 4.3, z + 0.18, 1);
   k.box(P.darkOut, x - 0.72, 0, z - 0.25, x + 0.72, 0.25, z + 0.25, 1);
-  k.add(face, new THREE.PlaneGeometry(1.1, 3.3), { pos: [x, 2.45, z - 0.185], rot: [0, Math.PI, 0] });
-  k.add(face, new THREE.PlaneGeometry(1.1, 3.3), { pos: [x, 2.45, z + 0.185] });
-  // the lit chevron at the base (image 4)
+  k.add(faceN, new THREE.PlaneGeometry(1.1, 3.3), { pos: [x, 2.45, z - 0.185], rot: [0, Math.PI, 0] });
+  k.add(faceS, new THREE.PlaneGeometry(1.1, 3.3), { pos: [x, 2.45, z + 0.185] });
   const chev = nightEmissive(nightList, 0x46f08a, 0.8, 3.2, { name: 'totem-chevron' });
   const s = new THREE.Shape(); s.moveTo(-0.3, 0.32); s.lineTo(0.1, 0); s.lineTo(-0.3, -0.32); s.lineTo(-0.16, -0.32); s.lineTo(0.24, 0); s.lineTo(-0.16, 0.32); s.closePath();
   k.add(chev, new THREE.ShapeGeometry(s), { pos: [x - 0.05, 0.6, z - 0.19], rot: [0, Math.PI, 0] });
   k.add(chev, new THREE.ShapeGeometry(s), { pos: [x + 0.05, 0.6, z + 0.19] });
   k.box(chev, x - 0.62, 4.3, z - 0.19, x + 0.62, 4.36, z + 0.19, 1);
+  ctx.colliders.addBox(x - 0.72, z - 0.25, x + 0.72, z + 0.25, { y1: 4.4, tag: 'totem' });
   void grp; void BRAND;
 }
 

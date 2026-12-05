@@ -1,36 +1,43 @@
-// PSO AUTOWASH hero set piece (WS5.6). Tunnel along ROUTES.washTunnel: cars
-// enter at the south end (z ≈ -8) heading north (-Z) and leave at z ≈ -44.
+// PSO AUTOWASH hero set piece (WS5.6). Tunnel along ROUTES.washTunnel inside
+// ZONES.autowash: cars come in along ROUTES.toWash, enter at the south end
+// heading north (-Z), and leave through the hand-finish bay onto ROUTES.washExit.
 // Pure state machine in src/sim/wash.js; this file moves the car, deforms the
 // foam curtains and cloth brushes around it, fades dirt decals, runs spray /
 // foam / droplet particles, stage lights, the stage display and the water meter.
 import * as THREE from 'three';
 import { ZONES, ROUTES } from '../../site/plan.js';
-import { WASH_STAGES, createWashMachine, stageById, TUNNEL_END } from '../../sim/wash.js';
+import { WASH_STAGES, createWashMachine, stageById, TUNNEL_END, FINISH_S } from '../../sim/wash.js';
+import { surfaces, SPAN } from './surfaces.js';
 import { createKit, canvasTex, fitText, nightEmissive, istd, smooth } from './common.js';
 import { palette, extinguisher, bins, bollard } from './props.js';
 import { createParticles } from './fx.js';
 import { createDemoCar } from './democar.js';
 
-const TX = ROUTES.washTunnel[0][0];       // tunnel centre line x (-76)
-const Z0 = -11;                           // conveyor load point
-const zAt = (s) => Z0 - s;
-const ARCH = { presoak: 1.5, highpressure: 4.75, wax: 17, rinse: 19.75, dryer: 23 };
-const CURTAINS = [7.4, 8.25, 9.1];         // s of the three foam curtains
-const SIDE_BRUSH_S = 11.6, TOP_BRUSH_S = 14.0;
-const T0 = -37.5, T1 = -10;               // tunnel shell z range
+const AW = ZONES.autowash;
+const TX = ROUTES.washTunnel[0][0];       // tunnel centre line x
+const Z0 = ROUTES.washTunnel[0][1] - 3;   // conveyor load point: s = -3 is the tunnel entry point
+const zAt = (s) => Z0 - s;                // zAt(FINISH_S) is the washTunnel exit = washExit[0]
+const ARCH = { presoak: 1.2, highpressure: 4, wax: 14.2, rinse: 16.5, dryer: 19 };
+const CURTAINS = [6.3, 7.0, 7.7];          // s of the three foam curtains
+const SIDE_BRUSH_S = 9.6, TOP_BRUSH_S = 11.6;
+const T0 = zAt(TUNNEL_END + 0.6), T1 = zAt(-1.5);   // tunnel shell z range
+const HALF = Math.min(3.3, (AW.x1 - AW.x0) / 2 - 2.1); // inner half-width (equipment strip west of the wall)
+export const KIOSK = { x: TX + 1.7, z: zAt(-2) };
 const FOAM_COLS = [[1, 0.42, 0.7], [0.35, 0.62, 1], [1, 0.86, 0.3]];
 
 export function buildAutoWash(ctx, root, nightList, rng, { water } = {}) {
-  const P = palette();
+  const P = palette(), SF = surfaces();
   const grp = new THREE.Group(); grp.name = 'autowash'; root.add(grp);
   const k = createKit('wash-tunnel'), glassK = createKit('wash-glass');
   const C = ctx.colliders;
-  const wx0 = TX - 4.5, wx1 = TX + 4.5, H = 5.2;
+  const wx0 = TX - HALF, wx1 = TX + HALF, H = 5.2;
+  const zIn = zAt(-3), zSlab = Math.min(AW.z1 - 0.2, zIn + 0.8);
   // ---------- shell: floor, west wall, glazed east wall (visitors watch from the rainwater corner), roof
-  k.box(P.concrete, wx0, -0.05, T0 - 6.5, wx1, 0.02, T1 + 1.5, 3);
+  k.box(SF.epoxy, wx0, -0.05, T0, wx1, 0.02, zSlab, SPAN.epoxy);
+  k.box(P.concrete, wx0, -0.05, AW.z0, wx1, 0.015, T0, 3);
   const trench = istd({ color: 0x2b2e31, roughness: 0.5, metalness: 0.7 }); trench.name = 'trench-grate';
   k.box(trench, TX - 0.25, 0.02, T0, TX + 0.25, 0.025, T1, 0.25);
-  k.box(P.plaster, wx0 - 0.3, 0, T0, wx0, H, T1, 3);
+  k.box(SF.render, wx0 - 0.3, 0, T0, wx0, H, T1, SPAN.render);
   k.box(P.psoBlue, wx0 - 0.32, 3.4, T0, wx0 - 0.3, 4.6, T1, 1);
   k.box(P.darkOut, wx1, 0, T0, wx1 + 0.25, 0.5, T1, 1);
   for (let z = T0; z <= T1 + 0.01; z += 2.75) k.box(P.gunmetal, wx1, 0.5, z - 0.06, wx1 + 0.2, H, z + 0.06, 1);
@@ -52,8 +59,8 @@ export function buildAutoWash(ctx, root, nightList, rng, { water } = {}) {
   const rollerTex = canvasTex(64, 256, (g, w, h) => { g.fillStyle = '#1a1c1e'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 32) { g.fillStyle = '#7d8388'; g.fillRect(8, y + 4, w - 16, 10); g.fillStyle = '#3a3e42'; g.fillRect(8, y + 14, w - 16, 4); } });
   rollerTex.wrapS = rollerTex.wrapT = THREE.RepeatWrapping; rollerTex.repeat.set(1, (T1 - T0) / 2);
   const roller = istd({ map: rollerTex, roughness: 0.5, metalness: 0.6 }); roller.name = 'conveyor';
-  const conv = new THREE.Mesh(new THREE.PlaneGeometry(0.34, T1 - T0 + 3), roller); conv.rotation.x = -Math.PI / 2; conv.position.set(cx, 0.03, (T0 + T1) / 2 + 1.5); grp.add(conv);
-  for (const dx of [-0.32, 0.32]) k.box(P.psoYellow, cx + dx - 0.04, 0.02, T0, cx + dx + 0.04, 0.14, T1 + 3, 1);
+  const conv = new THREE.Mesh(new THREE.PlaneGeometry(0.34, zIn - T0), roller); conv.rotation.x = -Math.PI / 2; conv.position.set(cx, 0.03, (T0 + zIn) / 2); grp.add(conv);
+  for (const dx of [-0.32, 0.32]) k.box(P.psoYellow, cx + dx - 0.04, 0.02, T0, cx + dx + 0.04, 0.14, zIn, 1);
   // ---------- arches with nozzles and stage LED strips
   const stageMats = {};
   const arch = (s, id, col) => {
@@ -77,9 +84,9 @@ export function buildAutoWash(ctx, root, nightList, rng, { water } = {}) {
   }
   // equipment room on the west outside wall: pumps, chemical drums (labelled), reclaim tanks feed
   const drum = istd({ color: 0x1b6fb8, roughness: 0.5, wet: 1 }); drum.name = 'chem-drum';
-  for (let i = 0; i < 4; i++) k.cyl(i % 2 ? drum : P.psoGreen, wx0 - 1.2, 0, T1 - 2 - i * 0.8, 0.3, 0.9, 14);
+  for (let i = 0; i < 4; i++) k.cyl(i % 2 ? drum : P.psoGreen, (wx0 - 0.3 + AW.x0) / 2, 0, T1 - 2 - i * 0.8, 0.3, 0.9, 14);
   // ---------- pay kiosk at the entrance (driver's side = right = +X for a north-bound car)
-  const kx = TX + 2.0, kz = -7.4;
+  const kx = KIOSK.x, kz = KIOSK.z;
   k.box(P.psoBlue, kx - 0.25, 0, kz - 0.3, kx + 0.25, 1.35, kz + 0.3, 1);
   const kTex = canvasTex(256, 320, (g, w, h) => { g.fillStyle = '#0d1b2e'; g.fillRect(0, 0, w, h); fitText(g, 'PSO AutoWash', w / 2, 34, w - 20, 30); WASH_STAGES.slice(2, 9).forEach((s, i) => fitText(g, s.name, w / 2, 76 + i * 30, w - 30, 18, { color: s.color, weight: 600 })); fitText(g, 'Tap card · Raast QR · Fuelink', w / 2, 300, w - 20, 16, { color: '#9fb4c8', weight: 500 }); });
   const kMat = new THREE.MeshStandardMaterial({ map: kTex, emissiveMap: kTex, emissive: 0xffffff, emissiveIntensity: 0.9 }); kMat.name = 'wash-kiosk';
@@ -87,15 +94,15 @@ export function buildAutoWash(ctx, root, nightList, rng, { water } = {}) {
   C.addBox(kx - 0.25, kz - 0.3, kx + 0.25, kz + 0.3, { y1: 1.4, tag: 'kiosk' });
   bollard(k, P, kx - 0.4, kz + 0.6, 1.0);
   // ---------- hand-finish bay (open canopy at the north exit)
-  const fz0 = -44, fz1 = T0;
+  const fz0 = AW.z0 + 0.3, fz1 = T0;
   for (const [x, z] of [[wx0, fz0], [wx1, fz0], [wx0, fz1 - 0.3], [wx1, fz1 - 0.3]]) k.cyl(P.steel, x, 0, z, 0.12, 3.6, 10);
   k.box(P.psoBlue, wx0 - 0.3, 3.6, fz0 - 0.3, wx1 + 0.3, 3.85, fz1, 1);
   const finishLed = nightEmissive(nightList, 0xffffff, 0.5, 2.2, { name: 'finish-led' });
   k.box(finishLed, TX - 3, 3.58, fz0 + 1, TX + 3, 3.6, fz1 - 1, 1);
-  k.box(P.steel, wx1 - 0.6, 0, -42.8, wx1 - 0.3, 1.4, -40.2, 1);          // towel rack
+  k.box(P.steel, wx1 - 0.6, 0, fz0 + 0.4, wx1 - 0.3, 1.4, fz0 + 3.0, 1);          // towel rack
   const towel = istd({ color: 0x1e88e5, roughness: 0.95 }); towel.name = 'towel';
-  for (let i = 0; i < 5; i++) k.box(i % 2 ? towel : P.psoYellow, wx1 - 0.62, 0.9 + (i % 2) * 0.2, -42.6 + i * 0.5, wx1 - 0.28, 1.25, -42.3 + i * 0.5, 1);
-  extinguisher(k, P, wx1 + 0.15, -9.2, -Math.PI / 2); bins(k, P, wx1 + 1.0, -43, Math.PI / 2);
+  for (let i = 0; i < 5; i++) k.box(i % 2 ? towel : P.psoYellow, wx1 - 0.62, 0.9 + (i % 2) * 0.2, fz0 + 0.6 + i * 0.5, wx1 - 0.28, 1.25, fz0 + 0.9 + i * 0.5, 1);
+  extinguisher(k, P, wx1 + 0.15, T1 - 0.8, -Math.PI / 2); bins(k, P, Math.min(AW.x1 - 0.5, wx1 + 1.0), fz0 + 0.8, Math.PI / 2);
   // ---------- foam curtains + brushes (CPU-deformed around the car)
   const curtains = CURTAINS.map((s, i) => makeCurtain(grp, zAt(s), FOAM_COLS[i]));
   const brushes = [makeSideBrush(grp, -1), makeSideBrush(grp, 1), makeTopBrush(grp)];
@@ -110,8 +117,9 @@ export function buildAutoWash(ctx, root, nightList, rng, { water } = {}) {
     stageDisplay = ctx.screens.create({ id: 'wash-stage', w: 3.2, h: 1.0, px: 512, hz: 3, emissive: 1.3, maxDist: 70, draw: (g, W, Hh) => drawStages(g, W, Hh, current?.job) });
     stageDisplay.mesh.position.set(TX, H - 1.75, T1 + 0.35); grp.add(stageDisplay.mesh);
     meterScreen = ctx.screens.create({ id: 'wash-water-meter', w: 2.0, h: 1.2, px: 400, hz: 2, emissive: 1.2, maxDist: 50, draw: (g, W, Hh) => drawMeter(g, W, Hh, meter, water, current?.job) });
-    meterScreen.mesh.position.set(wx1 + 0.3, 2.3, -22); meterScreen.mesh.rotation.y = Math.PI / 2; grp.add(meterScreen.mesh);
-    k.box(P.darkOut, wx1 + 0.22, 1.65, -23.05, wx1 + 0.28, 2.95, -20.95, 1);
+    const mz = T0 + 2.2;   // opposite the rainwater exhibit
+    meterScreen.mesh.position.set(wx1 + 0.3, 2.3, mz); meterScreen.mesh.rotation.y = Math.PI / 2; grp.add(meterScreen.mesh);
+    k.box(P.darkOut, wx1 + 0.22, 1.65, mz - 1.05, wx1 + 0.28, 2.95, mz + 1.05, 1);
   }
   k.build(grp, { cast: true });
   glassK.build(grp, { cast: false, receive: false });
@@ -162,14 +170,22 @@ export function buildAutoWash(ctx, root, nightList, rng, { water } = {}) {
     },
     get busy() { return machine.busy(); },
     stage: () => current?.job?.stage || null,
-    finishPos: { x: TX, z: zAt(30) },
-    entryPos: { x: TX, z: -8 },
+    finishPos: { x: TX, z: zAt(FINISH_S) },
+    entryPos: { x: TX, z: zAt(-3) },
+    kioskPos: { x: KIOSK.x, y: 1.1, z: KIOSK.z },
   };
 
   ctx.addSystem('autowash', (dt, t) => {
-    const near = Math.hypot(ctx.camera.position.x - TX, ctx.camera.position.z + 25) < 80;
+    const near = Math.hypot(ctx.camera.position.x - TX, ctx.camera.position.z - (AW.z0 + AW.z1) / 2) < 80;
     // demo loop
     if (!machine.busy() && !queue.length && !current && near && !demo) { demoT -= dt; if (demoT <= 0) spawnDemo(); }
+    if (demo && demo.approach) {
+      demo.u += dt * 3.2 / demo.len;
+      const p = along(APPROACH, Math.min(1, demo.u));
+      demo.car.root.position.set(p[0], 0, p[1]); demo.car.root.rotation.y = Math.atan2(p[2], p[3]);
+      for (const w of demo.car.wheels || []) w.rotation.x -= dt * 3.2 / 0.32;
+      if (demo.u >= 1) { demo.approach = false; startJob(demo.car.root, { id: 'demo', plate: null })?.catch(() => {}); }
+    }
     if (demo && demo.exiting) {
       demo.u += dt * 0.12;
       const p = along(ROUTES.washExit, Math.min(1, demo.u));
@@ -235,14 +251,17 @@ export function buildAutoWash(ctx, root, nightList, rng, { water } = {}) {
     if (!car) car = createDemoCar(demoRng, kinds[Math.floor(demoRng() * 3)]);
     car.root.userData.wheels = car.wheels;
     car.root.userData.profile = car.profile;
-    car.root.position.set(TX, 0, -4); car.root.rotation.y = Math.PI;
+    const p0 = along(APPROACH, 0);
+    car.root.position.set(p0[0], 0, p0[1]); car.root.rotation.y = Math.atan2(p0[2], p0[3]);
     grp.add(car.root);
-    demo = { car, started: true };
-    startJob(car.root, { id: 'demo', plate: null }).catch(() => {});
+    demo = { car, started: true, approach: true, u: 0, len: polyLen(APPROACH) };
   }
   return { group: grp, api };
 }
 
+// demo cars drive in along the last legs of ROUTES.toWash (off the service lane, into the queue lane)
+const APPROACH = ROUTES.toWash.slice(1);
+function polyLen(pts) { let L = 0; for (let i = 0; i < pts.length - 1; i++) L += Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]); return L; }
 function lerpN(a, b, t) { return a + (b - a) * t; }
 function lerpA(a, b, t) { let d = b - a; d = Math.atan2(Math.sin(d), Math.cos(d)); return a + d * t; }
 /** Point along a polyline at fraction u; returns [x, z, dx, dz]. */
@@ -406,4 +425,3 @@ function drawMeter(g, W, H, meter, water, job) {
   fitText(g, 'SIMULATED · see the rainwater corner', W / 2, H * 0.93, W * 0.9, 15, { color: '#7a8a9a', weight: 500 });
 }
 export const WASH_ZONE = ZONES.autowash;
-void TUNNEL_END;

@@ -11,10 +11,20 @@ import { palette, extinguisher, bins, chair, pot } from './props.js';
 import { createDemoCar } from './democar.js';
 import { FONTS } from '../../engine/textures.js';
 import { drawLogo } from '../../ui/brandassets.js';
+import { ZONES } from '../../site/plan.js';
+import { surfaces, SPAN } from './surfaces.js';
+import { autocareSign, installHolo } from './signage.js';
 
-const X0 = -72, X1 = -40, Z0 = -1, Z1 = 20, H = 5.6;
-export const BAYS = [-68, -60, -52].map((x, i) => ({ no: i + 1, x, z: 8 }));
-export const WAIT = { x0: -48, x1: -40, z0: Z0, z1: 9 };
+// Everything is derived from ZONES.autocare: walls sit 0.3 m inside the zone, the open front faces
+// south (-Z) onto the service lane, three 4.5 m bays from the west, a glazed waiting room in the
+// south-east corner and an open tyre corner behind it.
+const A = ZONES.autocare;
+const X0 = A.x0 + 0.3, X1 = A.x1 - 0.3, Z0 = A.z0 + 0.3, Z1 = A.z1 - 0.3, H = 5.6;
+const BAY_W = 4.5;
+export const BAYS = [0, 1, 2].map((i) => ({ no: i + 1, x: X0 + 0.3 + BAY_W / 2 + i * BAY_W, z: Z0 + 7 }));
+const BAYS_X1 = X0 + 0.3 + 3 * BAY_W;
+export const WAIT = { x0: BAYS_X1 + 0.3, x1: X1, z0: Z0, z1: Z0 + 8 };
+export const BOARD = { x: (WAIT.x0 + X1) / 2, y: 2.3, z: Z0 + 0.08 };
 const LIFT_H = 1.85;
 
 /** Interior-mapped pit: a flat quad whose shader ray-casts a 1.4 m deep tiled box. */
@@ -72,56 +82,69 @@ function makeTools(P) {
 const POSE = { reach: 'wipe', pour: 'nozzle' };
 
 export function buildAutoCare(ctx, root, nightList, rng) {
-  const P = palette();
+  const P = palette(), SF = surfaces();
   const grp = new THREE.Group(); grp.name = 'autocare'; root.add(grp);
   const detail = new THREE.Group(); detail.name = 'autocare-detail'; grp.add(detail);
   const k = createKit('autocare'), kd = createKit('autocare-detail'), glassK = createKit('autocare-glass');
   const C = ctx.colliders;
-  // ---------- shell
-  k.box(P.concrete, X0, -0.05, Z0, X1, 0.025, Z1, 3);
-  const epoxy = istd({ color: 0x5d6770, roughness: 0.35 }); epoxy.name = 'epoxy';
-  k.box(epoxy, X0 + 0.3, 0.025, Z0 + 0.3, WAIT.x0, 0.03, Z1 - 0.3, 2);
-  k.box(P.plaster, X0, 0, Z1, X1, H, Z1 + 0.3, 3); k.box(P.plaster, X0 - 0.3, 0, Z0, X0, H, Z1 + 0.3, 3); k.box(P.plaster, X1, 0, Z0, X1 + 0.3, H, Z1 + 0.3, 3);
-  k.box(P.membrane, X0 - 0.4, H, Z0 - 1.2, X1 + 0.4, H + 0.3, Z1 + 0.4, 2);
-  k.box(P.psoBlue, X0 - 0.4, H - 1.0, Z0 - 1.3, X1 + 0.4, H + 0.35, Z0 - 0.9, 1);
-  const signTex = canvasTex(2048, 200, (g, w, h) => { g.fillStyle = '#12509E'; g.fillRect(0, 0, w, h); g.fillStyle = '#F26522'; g.fillRect(0, h - 22, w, 22); drawLogo(g, 'roundel', 20, 12, 160, 160); fitText(g, 'PSO AutoCare  ·  آٹو کیئر', 560, 92, 900, 110); fitText(g, 'Oil change with Carient · tyres · battery · diagnostics', 1520, 92, 960, 50, { weight: 500 }); });
-  const signM = new THREE.MeshStandardMaterial({ map: signTex, emissiveMap: signTex, emissive: 0xffffff, emissiveIntensity: 0.3 }); signM.userData.night = { day: 0.3, night: 1.1 }; nightList.push(signM); signM.name = 'autocare-sign';
-  k.add(signM, new THREE.PlaneGeometry(X1 - X0 + 0.6, 1.3), { pos: [(X0 + X1) / 2, H - 0.45, Z0 - 1.31], rot: [0, Math.PI, 0] });
+  // ---------- shell: flake-epoxy bays, render walls with a brick back wall, roof, blue fascia + 3D sign
+  k.box(P.concrete, X0 - 0.3, -0.05, A.z0, X1 + 0.3, 0.025, Z1, 3);
+  k.box(SF.epoxy, X0, 0.025, Z0 + 0.3, BAYS_X1, 0.03, Z1, SPAN.epoxy);
+  k.box(SF.epoxy, WAIT.x0, 0.025, WAIT.z1 + 0.2, X1, 0.03, Z1, SPAN.epoxy);
+  k.box(SF.marble, WAIT.x0, 0.025, Z0, X1, 0.032, WAIT.z1, SPAN.marble);
+  k.box(SF.brick, X0 - 0.3, 0, Z1, X1 + 0.3, H, Z1 + 0.3, SPAN.brick);
+  k.box(SF.render, X0 - 0.3, 0, Z0, X0, H, Z1, SPAN.render); k.box(SF.render, X1, 0, Z0, X1 + 0.3, H, Z1, SPAN.render);
+  k.box(SF.renderIn, X0, 0.03, Z1 - 0.02, X1, 1.2, Z1, SPAN.render);
+  k.box(P.membrane, X0 - 0.3, H, Z0 - 0.3, X1 + 0.3, H + 0.3, Z1 + 0.3, 2);
+  k.box(P.psoBlue, X0 - 0.3, H - 1.0, Z0 - 0.3, X1 + 0.3, H + 0.35, Z0 + 0.05, 1);
+  const orangeBand = nightEmissive(nightList, 0xf26522, 0.25, 1.6, { name: 'autocare-band' });
+  k.box(orangeBand, X0 - 0.3, H - 1.0, Z0 - 0.33, X1 + 0.3, H - 0.88, Z0 - 0.3, 1);
+  // roundel + strapline flat panels either side of the 3D letters
+  const rTex = canvasTex(256, 256, (g, w, h) => { g.clearRect(0, 0, w, h); drawLogo(g, 'roundel', 8, 8, w - 16, h - 16); });
+  const rM = new THREE.MeshStandardMaterial({ map: rTex, transparent: true, emissiveMap: rTex, emissive: 0xffffff, emissiveIntensity: 0.3 }); rM.userData.night = { day: 0.3, night: 1.2 }; nightList.push(rM); rM.name = 'autocare-roundel';
+  k.add(rM, new THREE.PlaneGeometry(1.05, 1.05), { pos: [X0 + 1.0, H - 0.32, Z0 - 0.31], rot: [0, Math.PI, 0] });
+  const subTex = canvasTex(1024, 128, (g, w, h) => { g.fillStyle = '#12509E'; g.fillRect(0, 0, w, h); fitText(g, 'Oil change with Carient · tyres · battery · diagnostics', w / 2, h * 0.36, w - 20, 44, { weight: 600 }); fitText(g, 'آٹو کیئر · کیریئنٹ آئل چینج', w / 2, h * 0.78, w - 20, 34, { font: FONTS.nastaliq, weight: 400, rtl: true, color: '#ffd2b8' }); });
+  const subM = new THREE.MeshStandardMaterial({ map: subTex, emissiveMap: subTex, emissive: 0xffffff, emissiveIntensity: 0.25 }); subM.userData.night = { day: 0.25, night: 0.9 }; nightList.push(subM); subM.name = 'autocare-strap';
+  k.add(subM, new THREE.PlaneGeometry(5.6, 0.7), { pos: [(WAIT.x0 + X1) / 2, H - 0.5, Z0 - 0.31], rot: [0, Math.PI, 0] });
+  installHolo(ctx);
+  const acSign = autocareSign(nightList, { height: 0.82 });
+  acSign.group.position.set((X0 + 2.0 + WAIT.x0 - 0.4) / 2, H - 0.86, Z0 - 0.31); acSign.group.rotation.y = Math.PI; grp.add(acSign.group);
   // piers between bays + rolled-up shutters
-  for (const x of [X0, -64, -56, -48]) k.box(P.darkOut, x - (x === X0 ? 0 : 0.3), 0, Z0 - 0.3, x + 0.3, H - 1.0, Z0 + 0.3, 1);
-  for (const b of BAYS) { k.cyl(P.steel, b.x - 3.7, H - 1.35, Z0, 0.25, 7.4, 16, 0.25, [0, 0, Math.PI / 2]); }
-  // waiting room: glazed front + glazed partition onto the bays
+  const piers = [X0, ...BAYS.map((b) => b.x + BAY_W / 2)];
+  for (const x of piers) k.box(SF.render, Math.max(X0 - 0.3, x - 0.3), 0, Z0 - 0.3, x + 0.3, H - 1.0, Z0 + 0.3, SPAN.render);
+  for (const b of BAYS) k.cyl(P.steel, b.x - (BAY_W - 0.6) / 2, H - 1.3, Z0, 0.22, BAY_W - 0.6, 16, 0.22, [0, 0, Math.PI / 2]);
+  // waiting room: glazed front + glazed partition onto the bays, solid wall to the tyre corner behind
   k.box(P.darkOut, WAIT.x0, 0, Z0 - 0.05, X1, 0.5, Z0 + 0.1, 1);
   glassK.add(P.glass, new THREE.PlaneGeometry(X1 - WAIT.x0 - 2, H - 1.5), { pos: [(WAIT.x0 + X1) / 2 + 1, 0.5 + (H - 1.5) / 2, Z0], rot: [0, Math.PI, 0] });
   glassK.add(P.glass, new THREE.PlaneGeometry(WAIT.z1 - Z0, 2.4), { pos: [WAIT.x0, 1.6, (Z0 + WAIT.z1) / 2], rot: [0, -Math.PI / 2, 0] });
   k.box(P.darkOut, WAIT.x0 - 0.1, 0, Z0, WAIT.x0 + 0.1, 0.4, WAIT.z1, 1); k.box(P.darkOut, WAIT.x0 - 0.1, 2.8, Z0, WAIT.x0 + 0.1, H - 1, WAIT.z1, 1);
-  k.box(P.plasterIn, WAIT.x0, 0, WAIT.z1, X1, H - 1, WAIT.z1 + 0.2, 3);
-  k.box(P.plasterIn, WAIT.x0 - 0.1, 0, WAIT.z1, WAIT.x0 + 0.1, H - 1, Z1, 3);
+  k.box(SF.renderIn, WAIT.x0 - 0.1, 0, WAIT.z1, X1, H - 1, WAIT.z1 + 0.2, SPAN.render);
   k.box(P.whiteIn, WAIT.x0, H - 1.0, Z0, X1, H - 0.95, WAIT.z1, 2);
   C.addBox(WAIT.x0 - 0.1, Z0, WAIT.x0 + 0.1, WAIT.z1, { tag: 'glass' }); C.addBox(WAIT.x0, WAIT.z1, X1, WAIT.z1 + 0.2, { tag: 'wall' });
   C.addBox(X0 - 0.3, Z1, X1 + 0.3, Z1 + 0.3, { tag: 'wall' }); C.addBox(X0 - 0.3, Z0, X0, Z1, { tag: 'wall' }); C.addBox(X1, Z0, X1 + 0.3, Z1, { tag: 'wall' });
   C.addBox(WAIT.x0, Z0 - 0.05, X1 - 2.2, Z0 + 0.1, { tag: 'glass' });
-  for (let i = 0; i < 5; i++) chair(kd, P, -46.6 + i * 1.1, 6.6, Math.PI, P.fabricTeal, P.blackIn);
-  kd.cyl(P.steel, -41.0, 0, 7.8, 0.18, 1.1, 12); kd.cyl(P.blueIn, -41.0, 1.1, 7.8, 0.13, 0.4, 12); // water cooler
-  pot(kd, P, -47.4, 8.4, 1.1, rng);
-  const waitLed = nightEmissive(nightList, 0xfff6ea, 1.0, 2.0, { name: 'wait-led' }); k.box(waitLed, -46.5, H - 1.02, 2, -41.5, H - 1.0, 6.5, 1);
+  for (let i = 0; i < 5; i++) chair(kd, P, WAIT.x0 + 1.0 + i * 1.0, WAIT.z1 - 1.7, Math.PI, P.fabricTeal, P.blackIn);
+  kd.cyl(P.steel, X1 - 0.6, 0, WAIT.z1 - 0.5, 0.18, 1.1, 12); kd.cyl(P.blueIn, X1 - 0.6, 1.1, WAIT.z1 - 0.5, 0.13, 0.4, 12); // water cooler
+  pot(kd, P, WAIT.x0 + 0.6, WAIT.z1 - 0.45, 1.1, rng);
+  const waitLed = nightEmissive(nightList, 0xfff6ea, 1.0, 2.0, { name: 'wait-led' }); k.box(waitLed, WAIT.x0 + 1, H - 1.02, Z0 + 1.7, X1 - 1, H - 1.0, WAIT.z1 - 1.8, 1);
   // ---------- bays: lifts, pit, equipment
   const steelBlue = istd({ color: 0x1d4e9e, roughness: 0.45, metalness: 0.4 }); steelBlue.name = 'lift-blue';
   const lifts = [];
   for (const b of BAYS) {
     // yellow bay markings
-    for (const dx of [-3.4, 3.4]) k.box(P.psoYellow, b.x + dx - 0.06, 0.031, Z0 + 0.5, b.x + dx + 0.06, 0.034, Z1 - 1.5, 1);
-    for (const dx of [-1.7, 1.7]) { k.box(steelBlue, b.x + dx - 0.18, 0, b.z - 0.18, b.x + dx + 0.18, 3.9, b.z + 0.18, 1); k.box(steelBlue, b.x + dx - 0.3, 0, b.z - 0.3, b.x + dx + 0.3, 0.05, b.z + 0.3, 1); }
-    k.box(steelBlue, b.x - 1.9, 3.9, b.z - 0.15, b.x + 1.9, 4.1, b.z + 0.15, 1);
-    C.addBox(b.x - 1.9, b.z - 0.3, b.x - 1.5, b.z + 0.3, { tag: 'lift' }); C.addBox(b.x + 1.5, b.z - 0.3, b.x + 1.9, b.z + 0.3, { tag: 'lift' });
+    for (const dx of [-BAY_W / 2 + 0.12, BAY_W / 2 - 0.12]) k.box(P.psoYellow, b.x + dx - 0.06, 0.031, Z0 + 0.5, b.x + dx + 0.06, 0.034, Z1 - 1.5, 1);
+    for (const dx of [-1.6, 1.6]) { k.box(steelBlue, b.x + dx - 0.18, 0, b.z - 0.18, b.x + dx + 0.18, 3.9, b.z + 0.18, 1); k.box(steelBlue, b.x + dx - 0.3, 0, b.z - 0.3, b.x + dx + 0.3, 0.05, b.z + 0.3, 1); }
+    k.box(steelBlue, b.x - 1.8, 3.9, b.z - 0.15, b.x + 1.8, 4.1, b.z + 0.15, 1);
+    C.addBox(b.x - 1.8, b.z - 0.3, b.x - 1.4, b.z + 0.3, { tag: 'lift' }); C.addBox(b.x + 1.4, b.z - 0.3, b.x + 1.8, b.z + 0.3, { tag: 'lift' });
     const carriage = new THREE.Group(); carriage.position.set(b.x, 0, b.z); grp.add(carriage);
     const ck = createKit(`carriage${b.no}`);
-    for (const dx of [-1.7, 1.7]) { ck.box(P.psoYellow, dx - 0.22, 0.1, -0.22, dx + 0.22, 0.5, 0.22, 1); for (const dz of [-1, 1]) ck.add(P.steel, new THREE.BoxGeometry(1.1, 0.06, 0.1), { pos: [dx * 0.72, 0.12, dz * 0.6], rot: [0, dx * dz * 0.25, 0] }); }
+    for (const dx of [-1.6, 1.6]) { ck.box(P.psoYellow, dx - 0.22, 0.1, -0.22, dx + 0.22, 0.5, 0.22, 1); for (const dz of [-1, 1]) ck.add(P.steel, new THREE.BoxGeometry(1.1, 0.06, 0.1), { pos: [dx * 0.72, 0.12, dz * 0.6], rot: [0, dx * dz * 0.25, 0] }); }
     ck.build(carriage, { cast: true });
     // tool cabinet + Carient oil dispenser on the back wall
-    k.box(P.red, b.x - 3.2, 0, Z1 - 0.7, b.x - 1.8, 1.0, Z1 - 0.1, 1);
-    for (let d = 0; d < 5; d++) k.box(P.steel, b.x - 3.15, 0.15 + d * 0.17, Z1 - 0.72, b.x - 1.85, 0.17 + d * 0.17, Z1 - 0.7, 1);
-    k.box(P.steelIn, b.x + 1.2, 1.2, Z1 - 0.2, b.x + 3.2, 2.6, Z1 - 0.1, 1);   // pegboard
+    k.box(P.red, b.x - 2.0, 0, Z1 - 0.7, b.x - 0.8, 1.0, Z1 - 0.1, 1);
+    for (let d = 0; d < 5; d++) k.box(P.steel, b.x - 1.95, 0.15 + d * 0.17, Z1 - 0.72, b.x - 0.85, 0.17 + d * 0.17, Z1 - 0.7, 1);
+    k.box(P.steelIn, b.x + 0.2, 1.2, Z1 - 0.06, b.x + 2.0, 2.6, Z1, 1);   // pegboard
+    C.addBox(b.x - 2.0, Z1 - 0.7, b.x - 0.8, Z1, { tag: 'cabinet' });
     lifts.push({ bay: b, carriage, lift: 0, target: 0, car: null, carT: 0, mech: null, job: null });
   }
   // the pit (bay 1, between the posts; cars are raised over it on the lift)
@@ -129,29 +152,30 @@ export function buildAutoCare(ctx, root, nightList, rng) {
   for (const dx of [-0.56, 0.56]) k.box(P.psoYellow, BAYS[0].x + dx - 0.06, 0.03, BAYS[0].z - 1.96, BAYS[0].x + dx + 0.06, 0.05, BAYS[0].z + 1.96, 1);
   C.addBox(BAYS[0].x - 0.5, BAYS[0].z - 1.9, BAYS[0].x + 0.5, BAYS[0].z + 1.9, { y1: 0.5, tag: 'pit' });
   // Carient bulk dispensers (oil bar) + waste-oil tank (bunded)
-  for (let i = 0; i < 3; i++) { k.cyl(i === 2 ? P.psoGreen : P.psoBlue, -70.6, 0, 14 + i * 1.1, 0.42, 1.2, 16); k.cyl(P.steel, -70.6, 1.2, 14 + i * 1.1, 0.1, 0.25, 8); }
+  const oz = Z1 - 7.5, ox = X0 + 0.55;
+  for (let i = 0; i < 3; i++) { k.cyl(i === 2 ? P.psoGreen : P.psoBlue, ox, 0, oz + i * 1.1, 0.42, 1.2, 16); k.cyl(P.steel, ox, 1.2, oz + i * 1.1, 0.1, 0.25, 8); }
   const carTex = canvasTex(512, 128, (g, w, h) => { g.fillStyle = '#12509E'; g.fillRect(0, 0, w, h); fitText(g, 'Carient · Blaze 4T · DEO', w / 2, h * 0.4, w - 20, 50); fitText(g, 'PSO lubricants on tap', w / 2, h * 0.8, w - 20, 26, { weight: 500 }); });
-  k.add(istd({ map: carTex }), new THREE.PlaneGeometry(2.6, 0.65), { pos: [-71.68, 2.4, 15.1], rot: [0, Math.PI / 2, 0] });
-  k.box(P.darkOut, -71.6, 0, 18.0, -70.0, 1.1, 19.6, 1); k.box(P.psoYellow, -71.7, 0, 17.9, -69.9, 0.15, 19.7, 1);
-  C.addBox(-71.7, 13.5, -70.1, 19.7, { tag: 'tanks' });
+  k.add(istd({ map: carTex }), new THREE.PlaneGeometry(2.6, 0.65), { pos: [X0 + 0.02, 2.4, oz + 1.1], rot: [0, Math.PI / 2, 0] });
+  k.box(P.darkOut, X0 + 0.1, 0, oz + 3.1, X0 + 1.1, 1.1, oz + 4.7, 1); k.box(P.psoYellow, X0, 0, oz + 3.0, X0 + 1.2, 0.15, oz + 4.8, 1);   // bunded waste-oil tank
+  C.addBox(X0, oz - 0.5, X0 + 1.2, oz + 4.8, { tag: 'tanks' });
   // tyre changer + wheel balancer (bay 3 corner), battery tester cart, drain caddy, OBD stand
-  const tcx = -46.2, tcz = 15.0;
+  const tcx = WAIT.x0 + 1.6, tcz = WAIT.z1 + 2.6;   // tyre corner behind the waiting room
   k.box(P.red, tcx - 0.45, 0, tcz - 0.4, tcx + 0.45, 0.9, tcz + 0.4, 1); k.cyl(P.steel, tcx, 0.9, tcz, 0.35, 0.08, 18); k.box(P.steel, tcx + 0.35, 0.9, tcz - 0.05, tcx + 0.45, 1.7, tcz + 0.05, 1);
   const wheelOnChanger = new THREE.Group(); wheelOnChanger.position.set(tcx, 1.12, tcz); grp.add(wheelOnChanger);
   const tyreM = istd({ color: 0x151515, roughness: 0.9 });
   wheelOnChanger.add(new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.1, 10, 22).rotateX(Math.PI / 2), tyreM));
-  const bx = -46.2, bz = 17.8;
+  const bx = X1 - 1.2, bz = WAIT.z1 + 2.6;
   k.box(P.red, bx - 0.4, 0, bz - 0.35, bx + 0.4, 1.0, bz + 0.35, 1); k.cyl(P.steel, bx - 0.4, 0.75, bz, 0.04, 0.3, 8, 0.04, [0, 0, Math.PI / 2]);
   const balWheel = new THREE.Group(); balWheel.position.set(bx - 0.7, 0.75, bz); grp.add(balWheel);
   balWheel.add(new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.1, 10, 22).rotateY(Math.PI / 2), tyreM));
   k.box(P.darkIn, bx - 0.1, 1.0, bz - 0.2, bx + 0.3, 1.3, bz + 0.2, 1);
   C.addBox(tcx - 0.5, tcz - 0.45, tcx + 0.5, tcz + 0.45, { tag: 'equipment' }); C.addBox(bx - 1.0, bz - 0.4, bx + 0.45, bz + 0.4, { tag: 'equipment' });
   for (const b of BAYS) { kd.cyl(P.psoYellow, b.x + 2.4, 0, b.z + 2.6, 0.3, 0.75, 14); kd.cyl(P.darkIn, b.x + 2.4, 0.75, b.z + 2.6, 0.32, 0.05, 14, 0.18); } // drain caddies
-  kd.box(P.red, -58.6, 0, 16.5, -58.0, 0.9, 17.0, 1);  // battery tester cart
-  extinguisher(k, P, -63.8, 19.75, 0); extinguisher(k, P, -48.2, 19.75, 0); bins(k, P, -42, -2.2, 0);
-  k.boxC(P.red, -55.8, 1.6, 19.75, 0.3, 0.38, 0.06, 0);   // fire blanket
+  kd.box(P.red, BAYS[1].x + 1.2, 0, Z1 - 2.6, BAYS[1].x + 1.8, 0.9, Z1 - 2.1, 1);  // battery tester cart
+  extinguisher(k, P, BAYS[0].x + 1.6, Z1 - 0.25, 0); extinguisher(k, P, BAYS[2].x + 1.6, Z1 - 0.25, 0); bins(k, P, X1 - 0.6, A.z0 + 0.0, 0);
+  k.boxC(P.red, BAYS[1].x - 0.3, 1.6, Z1 - 0.05, 0.3, 0.38, 0.06, 0);   // fire blanket
   const tyreRack = istd({ color: 0x151515, roughness: 0.85 });
-  for (let i = 0; i < 8; i++) kd.add(tyreRack, new THREE.TorusGeometry(0.3, 0.1, 8, 18), { pos: [-44.5 + (i % 4) * 0.25, 0.42 + Math.floor(i / 4) * 0.0, 19.2 - Math.floor(i / 4) * 0.6], rot: [0, 0, Math.PI / 2] });
+  for (let i = 0; i < 8; i++) kd.add(tyreRack, new THREE.TorusGeometry(0.3, 0.1, 8, 18), { pos: [WAIT.x0 + 3.2 + (i % 4) * 0.25, 0.42, Z1 - 0.5 - Math.floor(i / 4) * 0.6], rot: [0, 0, Math.PI / 2] });
   // ---------- lighting: high-bay emissive strips
   const hb = nightEmissive(nightList, 0xf4f8ff, 1.0, 2.6, { name: 'autocare-highbay' });
   for (const b of BAYS) for (const dz of [3, 13]) k.box(hb, b.x - 1.5, H - 0.08, b.z + dz - 8 - 0.12, b.x + 1.5, H - 0.04, b.z + dz - 8 + 0.12, 1);
@@ -160,8 +184,8 @@ export function buildAutoCare(ctx, root, nightList, rng) {
   let board = null;
   if (ctx.screens) {
     board = ctx.screens.create({ id: 'autocare-board', w: 2.6, h: 1.46, px: 512, hz: 1, emissive: 1.3, maxDist: 60, draw: (g, W, Hh) => drawBoard(g, W, Hh, shop) });
-    board.mesh.position.set(-43.6, 2.3, Z0 + 0.08); board.mesh.rotation.y = Math.PI; grp.add(board.mesh);
-    k.box(P.darkOut, -44.95, 1.5, Z0 + 0.1, -42.25, 3.1, Z0 + 0.16, 1);
+    board.mesh.position.set(BOARD.x, BOARD.y, BOARD.z); board.mesh.rotation.y = Math.PI; grp.add(board.mesh);
+    k.box(P.darkOut, BOARD.x - 1.35, 1.5, Z0 + 0.1, BOARD.x + 1.35, 3.1, Z0 + 0.16, 1);
   }
   k.build(grp, { cast: true }); kd.build(detail, { cast: false }); glassK.build(grp, { cast: false, receive: false });
 
@@ -170,9 +194,9 @@ export function buildAutoCare(ctx, root, nightList, rng) {
   const tools = [];
   lifts.forEach((L, i) => {
     const h = createHumanoid({ rng: mechRng, outfit: { top: 0x12509e, bottom: 0x12509e }, kameez: false, cap: i === 1 ? 0x00a65a : null, beard: i === 0, vest: null });
-    h.root.position.set(L.bay.x + 2.2, 0.03, 4); grp.add(h.root);
+    h.root.position.set(L.bay.x + 1.9, 0.03, Z0 + 3.7); grp.add(h.root);
     const set = makeTools(P); for (const t of Object.values(set)) h.hand('R').add(t); tools.push(set);
-    L.mech = { h, tools: set, target: new THREE.Vector3(L.bay.x + 2.2, 0.03, 4), face: 0, tool: null, pose: 'idle' };
+    L.mech = { h, tools: set, target: new THREE.Vector3(L.bay.x + 1.9, 0.03, Z0 + 3.7), face: 0, tool: null, pose: 'idle' };
   });
   // fluid streams (oil pour / drain)
   const oilM = new THREE.MeshStandardMaterial({ color: 0x8a5a10, emissive: 0x3a2400, roughness: 0.1, transparent: true, opacity: 0.85 }); oilM.name = 'oil';
@@ -188,7 +212,7 @@ export function buildAutoCare(ctx, root, nightList, rng) {
     const b = L.bay, len = L.car?.length || 4.4, front = b.z + len / 2;
     switch (at) {
       case 'front': return [b.x + 1.2, Z0 + 1.2, Math.PI];
-      case 'post': return [b.x + 2.15, b.z + 0.6, -Math.PI / 2];
+      case 'post': return [b.x + 1.95, b.z + 0.6, -Math.PI / 2];
       case 'under': return [b.x + 0.2, b.z + 0.9, 0];
       case 'bonnet': return [b.x, front + 0.45, Math.PI];
       case 'windscreen': return [b.x - 0.55, front - 1.3, Math.PI / 2];
@@ -196,7 +220,7 @@ export function buildAutoCare(ctx, root, nightList, rng) {
       case 'door': return [b.x - 1.25, b.z, Math.PI / 2];
       case 'changer': return [tcx - 0.8, tcz, Math.PI / 2];
       case 'balancer': return [bx - 0.7, bz - 0.75, 0];
-      default: return [b.x + 2.2, 4, Math.PI];
+      default: return [b.x + 1.9, Z0 + 3.7, Math.PI];
     }
   };
   function applyStep(L, step, job) {
@@ -218,7 +242,7 @@ export function buildAutoCare(ctx, root, nightList, rng) {
       else if (e.type === 'step') applyStep(L, e.step, e.job);
       else if (e.type === 'done') { L.leaving = 1; for (const tl of Object.values(L.mech.tools)) tl.visible = false; ctx.bus.emit('care:stage', { bay: L.bay.no, job: e.job.id, type: e.job.type, step: 'done', name: 'Ready for collection' }); }
     }
-    const near = Math.hypot(ctx.camera.position.x + 56, ctx.camera.position.z - 9) < 75;
+    const near = Math.hypot(ctx.camera.position.x - (X0 + X1) / 2, ctx.camera.position.z - (Z0 + Z1) / 2) < 75;
     for (const L of lifts) {
       L.lift += Math.sign(L.target - L.lift) * Math.min(Math.abs(L.target - L.lift), dt * 0.35);
       L.carriage.position.y = L.lift;
@@ -252,7 +276,7 @@ export function buildAutoCare(ctx, root, nightList, rng) {
     board: () => shop.board(),
     lifts,
   };
-  ctx.addArea('autocare', 'PSO AutoCare', { x0: X0, x1: X1, z0: Z0 - 5, z1: Z1 });
+  ctx.addArea('autocare', 'PSO AutoCare', { x0: A.x0, x1: A.x1, z0: A.z0, z1: A.z1 });
   return { group: grp, detail, api, board };
 }
 

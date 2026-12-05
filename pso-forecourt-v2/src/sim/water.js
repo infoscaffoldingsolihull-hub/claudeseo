@@ -4,18 +4,22 @@
 //   1. Rainwater harvested from CLEAN roofs only (shop building, main canopy, wash tunnel roof).
 //      Forecourt run-off is never harvested: it goes to the oil-water interceptor (§3.4).
 //   2. Wash-water reclaim: the tunnel's floor drains go to settling tanks, an oil separator and
-//      filtration, then back to the pre-soak, high-pressure, foam, brush and wax arches.
+//      filtration, then back to the pre-soak, high-pressure, foam and brush arches — each only up to
+//      its stage's `reuse` share (chemistry and the final passes need fresh make-up water).
+//   Rainwater is soft (low TDS), so it is plumbed to the RO spot-free rinse only (`soft` stages).
 // Hyderabad (Sindh) is arid (long-term mean ~170 mm/yr, most of it in July-August), so the honest
 // result is that recycling, not rain, delivers most of the saving. The model shows both.
 //
 //   const w = createWaterModel(opts)
 //   w.tick(dtGameSeconds, { rainMmPerH })   harvest + first flush + tank
-//   w.wash(stageLitres[])                   one car: [{ litres, reclaimable }] -> {fresh, reclaimed, rain}
+//   w.wash(stages[])                        one car: [{ litres, reuse, soft }] -> {fresh, reclaimed, rain, applied, reused}
 //   w.state                                  counters for the screen
 //   annualEstimate(opts)                     yearly balance used by the exhibit screen and docs
 
+import { LITRES_PER_CAR, RECLAIM_SHARE, SOFT_SHARE } from './wash.js';
+
 export const DEFAULTS = {
-  catchment: { roof: 1340, canopy: 1800, washRoof: 260 },  // m², clean roofs only
+  catchment: { roof: 760, canopy: 1160, washRoof: 180 },   // m², clean roofs only (20-kanal plot)
   runoffCoeff: 0.8,          // metal/membrane roofs, after evaporation + splash losses
   firstFlushMm: 1.0,         // first 1 mm of each event diverted (dust, bird droppings)
   dryResetH: 6,              // a new "event" starts after this many dry hours
@@ -68,16 +72,17 @@ export function createWaterModel(opts = {}) {
       return into;
     },
     /**
-     * One car through the wash. stages: [{ litres, reclaimable }]. Reclaimable arches draw on the
-     * reclaim pool first, then rainwater, then fresh. The spot-free rinse needs low-TDS water:
-     * rainwater (soft) feeds the RO unit first, then fresh.
+     * One car through the wash. stages: [{ litres, reuse, soft }] (legacy { reclaimable } = reuse 1).
+     * A stage draws at most litres × reuse from the reclaim pool; soft stages (RO rinse) draw on the
+     * rain tank; everything else is fresh (mains / tanker). reused = reclaimed + rain < applied.
      */
     wash(stages) {
       let fresh = 0, reclaimed = 0, rain = 0, applied = 0;
       for (const s of stages) {
-        let need = s.litres; applied += need; if (need <= 0) continue;
-        if (s.reclaimable) { const r = Math.min(st.reclaimL, need); st.reclaimL -= r; reclaimed += r; need -= r; }
-        const rw = Math.min(st.tankL, need); st.tankL -= rw; rain += rw; need -= rw;
+        let need = s.litres || 0; applied += need; if (need <= 0) continue;
+        const share = s.reuse !== undefined ? s.reuse : s.reclaimable ? 1 : 0;
+        if (share > 0) { const r = Math.min(st.reclaimL, need * share); st.reclaimL -= r; reclaimed += r; need -= r; }
+        if (s.soft) { const rw = Math.min(st.tankL, need); st.tankL -= rw; rain += rw; need -= rw; }
         fresh += need;
       }
       // the floor drains return most of the applied water to the settling tanks
@@ -85,7 +90,7 @@ export function createWaterModel(opts = {}) {
       st.tankFrac = st.tankL / st.tankCap;
       st.reclaimedToday += reclaimed; st.rainUsedToday += rain; st.freshToday += fresh; st.demandToday += applied; st.carsToday++;
       st.freshSavedPct = st.demandToday > 0 ? 100 * (st.reclaimedToday + st.rainUsedToday) / st.demandToday : 0;
-      return { fresh, reclaimed, rain, applied };
+      return { fresh, reclaimed, rain, applied, reused: reclaimed + rain };
     },
     /** Reset the daily counters (midnight). Tank keeps its water. */
     newDay() {
@@ -102,15 +107,15 @@ export function createWaterModel(opts = {}) {
  * Honest yearly estimate. Returns m³ and the share of wash demand each source covers.
  * litresPerCar defaults to the AutoWash stage table total.
  */
-export function annualEstimate({ annualRainMm = DEFAULTS.annualRainMm, carsPerDay = DEFAULTS.carsPerDay, litresPerCar = 158,
-  reclaimableShare = 0.85, recovery = DEFAULTS.reclaimRecovery * (1 - DEFAULTS.reclaimLossFilter), catchment = DEFAULTS.catchment,
+export function annualEstimate({ annualRainMm = DEFAULTS.annualRainMm, carsPerDay = DEFAULTS.carsPerDay, litresPerCar = LITRES_PER_CAR,
+  reclaimableShare = RECLAIM_SHARE, softShare = SOFT_SHARE, recovery = DEFAULTS.reclaimRecovery * (1 - DEFAULTS.reclaimLossFilter), catchment = DEFAULTS.catchment,
   runoffCoeff = DEFAULTS.runoffCoeff, eventsPerYear = 14, firstFlushMm = DEFAULTS.firstFlushMm } = {}) {
   const area = catchment.roof + catchment.canopy + catchment.washRoof;
   const demand = carsPerDay * 365 * litresPerCar / 1000;                       // m³
   const harvest = Math.max(0, (annualRainMm - eventsPerYear * firstFlushMm) * area * runoffCoeff / 1000);
   // recycling can cover at most the reclaimable arches, and only what the drains recover
   const recycle = Math.min(demand * reclaimableShare, demand * recovery);
-  const rainUsed = Math.min(harvest, demand - recycle);
+  const rainUsed = Math.min(harvest, demand * softShare, demand - recycle);   // rain feeds the RO rinse only
   const fresh = demand - recycle - rainUsed;
   return {
     demandM3: demand, harvestM3: harvest, recycleM3: recycle, rainUsedM3: rainUsed, freshM3: fresh,

@@ -11,17 +11,17 @@ import { el } from '../../ui/hud.js';
 import { createHumanoid } from '../../people/humanoid.js';
 import { createCleaningLog, fmtMin, JOB_TYPES, JOB_IDS, nextService } from '../../sim/care.js';
 import { createWaterModel, rainToMmPerH, annualEstimate } from '../../sim/water.js';
-import { WASH_STAGES, LITRES_PER_CAR } from '../../sim/wash.js';
+import { WASH_STAGES, LITRES_PER_CAR, RECLAIM_SHARE, SOFT_SHARE } from '../../sim/wash.js';
 import { itemsIn, toOrderItems, priceCart, addToCart, fmtPKR, PRICE_LABEL } from '../../sim/menu.js';
 import { createLOD, updateNight, fitText } from './common.js';
 import { palette } from './props.js';
-import { buildShell, updateDoors, FL } from './shell.js';
-import { buildShop, createCCTV, CHECKOUT } from './shop.js';
+import { buildShell, updateDoors, FL, FRONT, BACK } from './shell.js';
+import { buildShop, createCCTV, CHECKOUT, CHILL, OFFICE, SHOP } from './shop.js';
 import { buildCafe, ORDER_SPOT, PICKUP_SPOT, STATIONS } from './cafe.js';
 import { buildWashrooms, LOG_SCREEN, SABEEL, ROUND, ROOMS } from './washroom.js';
 import { buildAutoWash } from './autowash.js';
-import { buildAutoCare } from './autocare.js';
-import { buildRainwater, RW_SCREEN } from './rainwater.js';
+import { buildAutoCare, BOARD } from './autocare.js';
+import { buildRainwater, RW_INSIGHT } from './rainwater.js';
 
 const STATION_RATE = 12;               // game seconds per real second when the weather clock is not auto-cycling
 const WASH_EVERY = 86400 / 120;        // background throughput: ~120 cars/day (game seconds per car)
@@ -58,10 +58,12 @@ export async function installBuildings(ctx) {
   const cctv = createCCTV(ctx, shop.group);
   await ctx.yield();
 
-  lod.add(shop.detail, -20.5, 10, 45);
-  lod.add(cafe.detail, 6, 8, 45);
-  lod.add(wc.detail, 25, 10, 45);
-  if (care.detail) lod.add(care.detail, -56, 9, 50);
+  const mid = (z) => [(z.x0 + z.x1) / 2, (z.z0 + z.z1) / 2];
+  const B = ZONES.building;
+  lod.add(shop.detail, ...mid(ZONES.shopStop), 45);
+  lod.add(cafe.detail, ...mid(ZONES.vibe), 45);
+  lod.add(wc.detail, ...mid(ZONES.washrooms), 45);
+  if (care.detail) lod.add(care.detail, ...mid(ZONES.autocare), 50);
 
   // ---------- people
   const npcs = [];
@@ -75,7 +77,7 @@ export async function installBuildings(ctx) {
   const baristaStops = [[STATIONS.espresso, 'wipe', 6], [STATIONS.grinder, 'idle', 3], [STATIONS.chai, 'wipe', 6], [STATIONS.pickup, 'carry', 3], [STATIONS.pastry, 'wipe', 4], [STATIONS.sink, 'wipe', 5]];
   barista.walker = walker(barista.h, baristaStops.map(([s, a, t]) => [s.x, s.z, a, t, Math.PI]), true);
   const cafeCashier = human({ outfit: { top: 0x1b1b1b, bottom: 0x2a2a2a }, hijab: true, gender: 'f' }, STATIONS.pos.x, STATIONS.pos.z, Math.PI, cafe.detail);
-  const shopCashier = human({ outfit: { top: 0x12509e, bottom: 0x1d2530 }, gender: 'm', beard: true }, CHECKOUT.cashier.x, CHECKOUT.cashier.z, -Math.PI / 2, shop.detail);
+  const shopCashier = human({ outfit: { top: 0x12509e, bottom: 0x1d2530 }, gender: 'm', beard: true }, CHECKOUT.cashier.x, CHECKOUT.cashier.z, CHECKOUT.cashier.yaw, shop.detail);
   // café customers (count scales with the quality tier)
   const nCust = Math.max(2, Math.min(7, Math.round((ctx.tier?.npc || 24) / 5)));
   const freeSeats = cafe.seats.filter((s) => s.h < 0.5);
@@ -90,8 +92,9 @@ export async function installBuildings(ctx) {
   }
   // AutoWash hand-finish staff wiping mirrors
   for (const sd of [-1, 1]) {
-    const n = human({ outfit: { top: 0x00a65a, bottom: 0x1d2530 }, cap: 0x12509e, gender: 'm' }, -76 + sd * 1.45, -39.6, sd > 0 ? -Math.PI / 2 : Math.PI / 2, root, 'wipe');
-    n.near = { x: -76, z: -40 }; n.r = 55; n.h.prop?.('squeegee', 'R');
+    const fp = wash.api.finishPos;
+    const n = human({ outfit: { top: 0x00a65a, bottom: 0x1d2530 }, cap: 0x12509e, gender: 'm' }, fp.x + sd * 1.45, fp.z + 0.4, sd > 0 ? -Math.PI / 2 : Math.PI / 2, root, 'wipe');
+    n.near = { x: fp.x, z: fp.z }; n.r = 55; n.h.prop?.('squeegee', 'R');
   }
   // washroom cleaner on the 30-minute round
   const cleaner = human({ outfit: { top: 0x2c6e6a, bottom: 0x2c6e6a }, hijab: true, gender: 'f' }, ROUND[0][0], ROUND[0][1], Math.PI, wc.detail);
@@ -155,11 +158,11 @@ export async function installBuildings(ctx) {
     updateDoors(ctx, shell.doors, dt, [cleaner.h.root.position, barista.h.root.position]);
     shop.chiller?.update(dt);
     // interior fill lights: constant count, intensity by proximity + night
-    const nearB = Math.hypot(c.x + 2, c.z - 10) < 55;
+    const nearB = Math.hypot(c.x - (B.x0 + B.x1) / 2, c.z - (B.z0 + B.z1) / 2) < 55;
     shop.light.intensity = nearB ? 30 + 20 * n : 0;
     cafe.light.intensity = nearB ? 30 + 18 * n : 0;
     void t; void tmp;
-  }, { order: 12, near: { x: -10, z: 0, r: 140 } });
+  }, { order: 12, near: { x: (B.x0 + B.x1) / 2, z: (B.z0 + B.z1) / 2, r: 140 } });
   ctx.addSystem('buildings-night', () => updateNight(nightList), { hz: 4 });
 
   // ---------- sitting (first-person seated camera until a move key)
@@ -271,8 +274,8 @@ export async function installBuildings(ctx) {
     use: () => { cups++; const av = ctx.player?.avatar; av?.setAnim?.('drink'); ctx.toast(`Free chilled water from the sabeel — ${cups === 1 ? 'stay cool!' : `cup ${cups}.`} Filtered, chilled to 12 °C.`, 'good'); } });
 
   // ---------- chiller doors
-  ctx.addInteractable({ id: 'chiller', pos: () => ({ x: Math.max(-22.6, Math.min(-7.8, ctx.playerPos.x)), y: 1.2, z: 14.4 }), r: 1.7, modes: ['foot'], label: 'Open the chiller door',
-    enabled: () => !!shop.chiller && ctx.playerPos.x > -23.5 && ctx.playerPos.x < -7, use: () => { const i = shop.chiller.doorAt(ctx.playerPos.x); shop.chiller.open(i); ctx.toast('Door open — the condensation clears; it closes itself after 6 s to save energy.'); } });
+  ctx.addInteractable({ id: 'chiller', pos: () => ({ x: Math.max(CHILL.x0 + 0.4, Math.min(CHILL.x1 - 0.4, ctx.playerPos.x)), y: 1.2, z: CHILL.z - 0.4 }), r: 1.7, modes: ['foot'], label: 'Open the chiller door',
+    enabled: () => !!shop.chiller && ctx.playerPos.x > CHILL.x0 - 0.9 && ctx.playerPos.x < CHILL.x1 + 0.9 && ctx.playerPos.z > FRONT && ctx.playerPos.z < BACK, use: () => { const i = shop.chiller.doorAt(ctx.playerPos.x); shop.chiller.open(i); ctx.toast('Door open — the condensation clears; it closes itself after 6 s to save energy.'); } });
 
   // ---------- AutoCare board + booking
   ctx.panels.register('autocare', {
@@ -292,10 +295,10 @@ export async function installBuildings(ctx) {
     const r = care.api.book({ type, customer: 'You', source: 'board' }); ctx.panels.close();
     ctx.toast(`${JOB_TYPES[type].name} booked (${r.job.id}) · about ${Math.max(1, Math.round(r.eta))} game min · watch the board. <small>SIMULATED</small>`, 'good');
   }
-  ctx.addInteractable({ id: 'autocare-board', pos: { x: -43.6, y: 2.0, z: -1.6 }, r: 3.0, modes: ['foot'], label: 'Watch the AutoCare job board', use: () => ctx.panels.open('autocare') });
+  ctx.addInteractable({ id: 'autocare-board', pos: { x: BOARD.x, y: 2.0, z: BOARD.z - 1.6 }, r: 3.0, modes: ['foot'], label: 'Watch the AutoCare job board', use: () => ctx.panels.open('autocare') });
 
   // ---------- AutoWash kiosk
-  ctx.addInteractable({ id: 'autowash-kiosk', pos: { x: -74, y: 1.1, z: -7.4 }, r: 3.2, modes: ['foot', 'vehicle'],
+  ctx.addInteractable({ id: 'autowash-kiosk', pos: wash.api.kioskPos, r: 3.2, modes: ['foot', 'vehicle'],
     label: () => (wash.api.busy ? `AutoWash busy — ${WASH_STAGES.find((s) => s.id === wash.api.stage())?.name || 'in use'}` : ctx.mode === 'vehicle' ? 'Pay and drive into the AutoWash' : 'AutoWash kiosk'),
     use: () => {
       const cur = ctx.mode === 'vehicle' ? ctx.services.vehicles?.current?.() : null;
@@ -303,16 +306,16 @@ export async function installBuildings(ctx) {
       if (v && v.isObject3D && cur?.kind !== 'bike') {
         wash.api.start(v, { plate: cur?.plate || 'Your car' }).then((r) => ctx.toast(`Wash complete · ${Math.round(r.litres)} L used, ${Math.round(r.reused)} L of it recycled or rainwater. <small>SIMULATED</small>`, 'good')).catch((e) => ctx.toast(`AutoWash: ${e.message}`, 'warn'));
         ctx.toast('Paid · hands off the wheel — the conveyor takes over.', 'good');
-      } else ctx.toast(`AutoWash: about ${LITRES_PER_CAR} L per car, ~78 % of it recycled through the reclaim tanks. Drive in by car, or watch the demo car. <small>SIMULATED</small>`);
+      } else ctx.toast(`AutoWash: about ${LITRES_PER_CAR} L per car — up to ${Math.round(RECLAIM_SHARE * 100)} % comes back through the reclaim tanks and ${Math.round(SOFT_SHARE * 100)} % (the spot-free rinse) from harvested rain when the tank has water. Drive in by car, or watch the demo car. <small>SIMULATED</small>`);
     } });
 
   // ---------- insights + areas
   const I = (id, x, y, z) => ctx.addInsight(id, { x, y, z });
-  I('washroom', LOG_SCREEN.x, 2.6, LOG_SCREEN.z - 0.4); I('complaints', LOG_SCREEN.x + 1.6, 2.6, LOG_SCREEN.z - 0.4); /* QR feedback → 24 h complaint clock */ I('vibe', ORDER_SPOT.x, 2.6, ORDER_SPOT.z); I('shopstop', -19, 2.8, -1.2);
-  I('oil-change', -43.6, 3.2, -1.6); I('water', RW_SCREEN.x, 3.3, RW_SCREEN.z - 0.4);
+  I('washroom', LOG_SCREEN.x, 2.6, LOG_SCREEN.z - 0.4); I('complaints', LOG_SCREEN.x + 1.6, 2.6, LOG_SCREEN.z - 0.4); /* QR feedback → 24 h complaint clock */ I('vibe', ORDER_SPOT.x, 2.6, ORDER_SPOT.z); I('shopstop', (SHOP.x0 + SHOP.x1) / 2, 2.8, FRONT - 3.2);
+  I('oil-change', BOARD.x, 3.2, BOARD.z - 1.6); I('water', RW_INSIGHT.x, RW_INSIGHT.y, RW_INSIGHT.z);
   ctx.addArea('shopstop', 'Shop Stop', ZONES.shopStop); ctx.addArea('vibe', 'VIBE café', ZONES.vibe);
   ctx.addArea('washrooms', 'Washrooms', ZONES.washrooms); ctx.addArea('musalla', 'Musalla and wudu', ZONES.musalla);
-  ctx.addArea('office', 'Back office', { x0: -35, x1: -29, z0: 16, z1: 20 }); ctx.addArea('autowash', 'PSO AutoWash', ZONES.autowash);
+  ctx.addArea('office', 'Back office', OFFICE); ctx.addArea('autowash', 'PSO AutoWash', ZONES.autowash);
 
   return {
     root,

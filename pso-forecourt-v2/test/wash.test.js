@@ -54,3 +54,12 @@ test('stage water use adds up to the litres-per-car constant', () => {
   assert.ok(LITRES_PER_CAR > 100 && LITRES_PER_CAR < 250, 'in the range reported for tunnel washes');
   assert.equal(WASH_STAGES.find((s) => s.id === 'rinse').reclaimable, false, 'spot-free rinse never uses reclaimed water');
 });
+
+test('reuse shares: only wash arches take reclaim; only the RO rinse is soft', () => {
+  for (const s of WASH_STAGES) {
+    assert.ok((s.reuse || 0) >= 0 && (s.reuse || 0) <= 1, s.id);
+    if (s.soft) assert.equal(s.reuse || 0, 0, `${s.id}: soft stage cannot use reclaim`);
+  }
+  const share = WASH_STAGES.reduce((a, s) => a + s.litres * (s.reuse || 0), 0) / LITRES_PER_CAR;
+  assert.ok(share > 0.4 && share < 0.8, `reclaim share ${share.toFixed(2)}`);
+});

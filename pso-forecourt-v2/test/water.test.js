@@ -66,3 +66,27 @@ test('rain mapping is monotonic and zero when dry', () => {
   let last = 0; for (let r = 0.1; r <= 1; r += 0.1) { const v = rainToMmPerH(r); assert.ok(v > last); last = v; }
   assert.ok(rainToMmPerH(1) <= 40);
 });
+
+test('one car: reused water is less than water used and in a believable range (bug: 158/158)', () => {
+  const w = createWaterModel();
+  const r = w.wash(WASH_STAGES);
+  assert.ok(Math.abs(r.applied - LITRES_PER_CAR) < 1e-9);
+  assert.equal(r.reused, r.reclaimed + r.rain);
+  assert.ok(r.reused < r.applied, `reused ${r.reused} < used ${r.applied}`);
+  assert.ok(r.fresh > 0, 'chemistry and final passes always need some fresh water');
+  const pct = 100 * r.reused / r.applied;
+  assert.ok(pct > 40 && pct < 85, `reuse ${pct.toFixed(0)} % is in the range reported for reclaim tunnels`);
+  // rain only goes to the soft (RO rinse) stage
+  const soft = WASH_STAGES.filter((s) => s.soft).reduce((a, s) => a + s.litres, 0);
+  assert.ok(r.rain <= soft + 1e-9);
+  // reclaim never exceeds each stage's reuse share
+  const cap = WASH_STAGES.reduce((a, s) => a + s.litres * (s.reuse || 0), 0);
+  assert.ok(r.reclaimed <= cap + 1e-9);
+});
+
+test('dry tank: reuse falls back to the reclaim share alone, still below 100 %', () => {
+  const w = createWaterModel({ tankLevel0: 0 });
+  for (let i = 0; i < 50; i++) w.wash(WASH_STAGES);
+  assert.equal(w.state.rainUsedToday, 0);
+  assert.ok(w.state.freshSavedPct > 45 && w.state.freshSavedPct < 70, `${w.state.freshSavedPct.toFixed(0)} %`);
+});
