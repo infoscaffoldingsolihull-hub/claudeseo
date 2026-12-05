@@ -35,7 +35,7 @@ varying vec3 vFWorld; varying float vFLeaf;
 #ifdef LOD_FADE
 attribute vec2 aInst; varying float vFade; varying float vUplit;
 #endif
-` + WIND_GLSL;
+` + WIND_GLSL + "\n";
 
 const VERT_BODY = /* glsl */`
 {

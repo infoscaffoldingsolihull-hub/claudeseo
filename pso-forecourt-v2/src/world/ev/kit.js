@@ -115,7 +115,7 @@ export function createAtlas(W = 2048, H = 2048, name = 'atlas') {
   const A = {
     canvas: c,
     add(pw, ph, draw) {
-      if (x + pw + pad > W) { x = 0; y += rowH + pad; rowH = 0; }
+      if (x + pw > W) { x = 0; y += rowH + pad; rowH = 0; }
       if (y + ph > H) throw new Error(`${name}: atlas full`);
       const r = { x, y, w: pw, h: ph, u0: (x + 0.5) / W, u1: (x + pw - 0.5) / W, v1: 1 - (y + 0.5) / H, v0: 1 - (y + ph - 0.5) / H };
       g.save(); g.translate(x, y); g.beginPath(); g.rect(0, 0, pw, ph); g.clip(); draw(g, pw, ph); g.restore();

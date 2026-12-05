@@ -17,7 +17,7 @@ const DEG = 180 / Math.PI;
 const CSS = `
 #dronehud{position:fixed;inset:0;pointer-events:none;z-index:4;font:12px/1.3 Inter,Segoe UI,sans-serif;color:#eaf6ff;text-shadow:0 1px 2px #000a}
 #dronehud .blk{position:absolute;padding:7px 10px;border-radius:10px;background:rgba(4,10,18,.42);border:1px solid rgba(160,220,255,.18)}
-#dronehud .tl{left:14px;top:58px;min-width:176px}#dronehud .bl{left:14px;bottom:14px;min-width:200px}#dronehud .br{right:14px;bottom:14px;min-width:150px;text-align:right}
+#dronehud .tl{left:14px;top:58px;min-width:176px}#dronehud .bl{left:14px;bottom:14px;min-width:200px;max-width:250px}#dronehud .br{right:14px;bottom:14px;min-width:150px;text-align:right}
 #dronehud .big{font:700 18px Inter,Segoe UI,sans-serif}#dronehud .lab{opacity:.6;font-size:10px;letter-spacing:.06em}
 #dronehud .grid{display:grid;grid-template-columns:auto auto;gap:2px 12px}
 #dronehud .bat{height:6px;border-radius:3px;background:rgba(255,255,255,.15);overflow:hidden;margin:4px 0}#dronehud .bat i{display:block;height:100%}
@@ -158,7 +158,7 @@ export async function installDrone(ctx, vehicles) {
     const camPitch = view === 'fpv' ? gimbalPitch : -0.15;
     const off = Math.tan(-camPitch) / Math.tan(vf) * (H / 2);
     if (Math.abs(off) < H * 0.45) {
-      hg.save(); hg.translate(cx, cy + off * -1 * -1); hg.rotate(-d.roll * 0.8);
+      hg.save(); hg.translate(cx, cy - off); hg.rotate(-d.roll * 0.8);
       hg.beginPath(); hg.moveTo(-W * 0.16, 0); hg.lineTo(-W * 0.04, 0); hg.moveTo(W * 0.04, 0); hg.lineTo(W * 0.16, 0); hg.stroke();
       hg.restore();
     }
@@ -166,7 +166,7 @@ export async function installDrone(ctx, vehicles) {
     hg.beginPath(); hg.moveTo(cx - 22, cy); hg.lineTo(cx - 8, cy); hg.lineTo(cx, cy + 6); hg.lineTo(cx + 8, cy); hg.lineTo(cx + 22, cy); hg.stroke();
     // compass tape (top centre)
     const hdg = ((-d.yaw * DEG) % 360 + 360) % 360;
-    const tw = Math.min(360, W * 0.36), ty = 26;
+    const tw = Math.min(300, W * 0.3), ty = 26;
     hg.fillStyle = 'rgba(4,10,18,0.35)'; hg.fillRect(cx - tw / 2, ty - 13, tw, 30); hg.fillStyle = 'rgba(220,245,255,0.9)';
     for (let a = -60; a <= 60; a += 5) {
       const deg = Math.round(hdg / 5) * 5 + a; const x = cx + (deg - hdg) / 60 * (tw / 2);

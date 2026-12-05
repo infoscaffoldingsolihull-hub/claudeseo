@@ -100,7 +100,7 @@ P[TILE.gulFlower] = (g, T, r) => {
     const a = r() * Math.PI * 2, d = Math.sqrt(r()) * T * 0.36;
     const x = T * 0.5 + Math.cos(a) * d, y = T * 0.45 + Math.sin(a) * d * 0.85;
     const reds = [hsl(4 + r() * 8, 92, 47), hsl(8 + r() * 8, 95, 52), hsl(2, 88, 42)];
-    flower5(g, x, y, T * (0.06 + r() * 0.025), [reds[0], reds[1], reds[2], reds[0], i % 3 ? reds[1] : 'hsl(45,85,88)'], null, { rot: r() * 6.28, w: 0.62, inner: hsl(0, 80, 35), stamens: 'rgba(150,20,10,0.9)' });
+    flower5(g, x, y, T * (0.06 + r() * 0.025), [reds[0], reds[1], reds[2], reds[0], i % 3 ? reds[1] : 'hsl(45,85%,88%)'], null, { rot: r() * 6.28, w: 0.62, inner: hsl(0, 80, 35), stamens: 'rgba(150,20,10,0.9)' });
   }
 };
 P[TILE.peepal] = (g, T, r) => {
@@ -154,7 +154,7 @@ P[TILE.whiteFl] = (g, T, r) => {
     const x = T * (0.2 + r() * 0.6), y = T * (0.12 + r() * 0.45), a = (r() - 0.5) * 1.2;
     g.save(); g.translate(x, y); g.rotate(a);
     g.strokeStyle = 'rgba(250,250,240,1)'; g.lineWidth = T * 0.012; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, T * 0.09); g.stroke();
-    flower5(g, 0, T * 0.09, T * 0.03, 'hsl(55,40,96)', 'hsl(50,60,80)', { w: 0.7, rot: r() });
+    flower5(g, 0, T * 0.09, T * 0.03, 'hsl(55,40%,96%)', 'hsl(50,60%,80%)', { w: 0.7, rot: r() });
     g.restore();
   }
 };
@@ -191,7 +191,7 @@ P[TILE.bougain] = (g, T, r) => {
     const x = T * (0.12 + r() * 0.76), y = T * (0.1 + r() * 0.75);
     g.save(); g.translate(x, y); g.rotate(r() * 6.28);
     for (let k = 0; k < 3; k++) leaf(g, 0, 0, k * 2.09, T * 0.075, T * 0.05, [hsl(318 + r() * 10, 78, 44), hsl(322, 85, 58), hsl(318, 78, 48)], { tip: 0.4, base: 0.6, ribCol: 'rgba(255,190,230,0.4)' });
-    g.fillStyle = 'hsl(50,60,92)'; g.beginPath(); g.arc(0, 0, T * 0.008, 0, 6.28); g.fill();
+    g.fillStyle = 'hsl(50,60%,92%)'; g.beginPath(); g.arc(0, 0, T * 0.008, 0, 6.28); g.fill();
     g.restore();
   }
 };
@@ -216,7 +216,7 @@ P[TILE.rose] = (g, T, r) => {
 };
 P[TILE.jasmine] = (g, T, r) => {
   for (let i = 0; i < 22; i++) leaf(g, T * (0.1 + r() * 0.8), T * (0.2 + r() * 0.75), (r() - 0.5) * 3, T * 0.12, T * 0.055, greenCols(r, 105, 50, 26), { tip: 0.45, ribCol: 'rgba(200,240,180,0.5)' });
-  for (let i = 0; i < 20; i++) flower5(g, T * (0.12 + r() * 0.76), T * (0.1 + r() * 0.6), T * (0.035 + r() * 0.015), 'hsl(60,30,97)', 'hsl(55,60,80)', { n: 6 + Math.floor(r() * 3), w: 0.45, rot: r() * 6 });
+  for (let i = 0; i < 20; i++) flower5(g, T * (0.12 + r() * 0.76), T * (0.1 + r() * 0.6), T * (0.035 + r() * 0.015), 'hsl(60,30%,97%)', 'hsl(55,60%,80%)', { n: 6 + Math.floor(r() * 3), w: 0.45, rot: r() * 6 });
 };
 const barkTile = (g, T, r, base, dark) => {
   g.fillStyle = base; g.fillRect(0, 0, T, T);
@@ -237,7 +237,7 @@ P[TILE.wildflower] = (g, T, r) => {
     stem(g, [[x + (r() - 0.5) * T * 0.1, T], [x, y]], T * 0.008, hsl(95, 35, 32));
     leaf(g, x, T * 0.85, (r() - 0.5) * 1.5, T * 0.12, T * 0.025, greenCols(r, 95, 40, 32));
     const kind = r();
-    if (kind < 0.4) flower5(g, x, y, T * 0.05, 'hsl(55,25,96)', 'hsl(45,90,55)', { n: 11, w: 0.28, rot: r() });
+    if (kind < 0.4) flower5(g, x, y, T * 0.05, 'hsl(55,25%,96%)', 'hsl(45,90%,55%)', { n: 11, w: 0.28, rot: r() });
     else if (kind < 0.7) flower5(g, x, y, T * 0.045, hsl(48, 95, 58), hsl(35, 90, 40), { n: 6, w: 0.5, rot: r() });
     else flower5(g, x, y, T * 0.04, hsl(270 + r() * 20, 55, 62), hsl(50, 80, 70), { n: 5, w: 0.55, rot: r() });
   }

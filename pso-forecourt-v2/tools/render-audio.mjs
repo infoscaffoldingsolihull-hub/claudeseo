@@ -86,10 +86,10 @@ for (const name of Object.keys(RECIPES)) {
     if (r.purr) { row.envelopeHz = +envelopeRate(data, sr, 12, 60).toFixed(1); row.ok = row.ok && row.envelopeHz > 21 && row.envelopeHz < 30; }
     if (!row.ok) failures++;
   }
-  if (WAV) { const clip = r.loop ? data.subarray(0, Math.min(data.length, sr * 4)) : data; wav(resolve(OUT, 'sfx', `${name}.wav`), [clip], sr); }
-  if (r.band || ['weather', 'forecourt'].includes(r.cat)) {
+  if (WAV && (r.band || args.includes('--all-wav'))) { const clip = r.loop ? data.subarray(0, Math.min(data.length, sr * 4)) : data; wav(resolve(OUT, 'sfx', `${name}.wav`), [clip], sr); }
+  if (r.band) {
     const fmax = r.band ? (r.band[1] > 6000 ? 12000 : r.band[1] > 3000 ? 8000 : r.band[1] > 1200 ? 4000 : 2000) : 8000;
-    const sp = spectrogram(data.subarray(0, Math.min(data.length, sr * 6)), sr, { fmax: Math.min(fmax, sr / 2), label: `${name} ${fmax / 1000}k`, band: r.band });
+    const sp = spectrogram(data.subarray(0, Math.min(data.length, sr * 6)), sr, { w: 360, h: 140, fmax: Math.min(fmax, sr / 2), label: `${name} ${fmax / 1000}k`, band: r.band });
     png(resolve(OUT, 'spectrograms', `${name}.png`), sp.w, sp.h, sp.rgb);
     if (r.band) sheet.push(sp);
   }
@@ -98,7 +98,7 @@ for (const name of Object.keys(RECIPES)) {
 }
 // contact sheet of bird/animal spectrograms (4 columns)
 if (sheet.length) {
-  const cols = 4, sw = 260, sh = 100, rows = Math.ceil(sheet.length / cols), W = cols * sw, H = rows * sh, rgb = Buffer.alloc(W * H * 3);
+  const cols = 4, sw = 240, sh = 90, rows = Math.ceil(sheet.length / cols), W = cols * sw, H = rows * sh, rgb = Buffer.alloc(W * H * 3);
   sheet.forEach((sp, i) => { const ox = (i % cols) * sw, oy = Math.floor(i / cols) * sh; for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) { const sx = Math.floor(x * sp.w / sw), sy = Math.floor(y * sp.h / sh), s = (sy * sp.w + sx) * 3, d = ((oy + y) * W + ox + x) * 3; rgb[d] = sp.rgb[s]; rgb[d + 1] = sp.rgb[s + 1]; rgb[d + 2] = sp.rgb[s + 2]; } });
   png(resolve(OUT, 'spectrograms', '_contact_sheet.png'), W, H, rgb);
 }
@@ -128,9 +128,9 @@ if (!only || only.includes('music')) {
   music.ok = peakDb < -1 && dc < 1e-3 && dupBlocks === 0 && ngr === 0;
   if (!music.ok) failures++;
   console.log(`${music.ok ? 'ok  ' : 'FAIL'} music ${MINUTES} min: peak ${music.peakDbfs} dBFS, DC ${music.dcOffset}, repeated blocks ${dupBlocks}, repeated 12-grams ${ngr}, ${music.phrases} phrases, ${music.events} events`);
-  if (WAV) { const n = Math.min(total, sr * 60); wav(resolve(OUT, 'music_excerpt_60s.wav'), [L.subarray(0, n), R.subarray(0, n)], sr); const n2 = Math.round(0.65 * MINUTES * 60 * sr); wav(resolve(OUT, 'music_night_excerpt_30s.wav'), [L.subarray(n2, n2 + sr * 30), R.subarray(n2, n2 + sr * 30)], sr); }
+  if (WAV) { const n = Math.min(total, sr * 30); wav(resolve(OUT, 'music_excerpt_30s.wav'), [L.subarray(0, n), R.subarray(0, n)], sr); }
   const sp = spectrogram(L.subarray(0, sr * 60), sr, { w: 900, h: 220, fmax: 5000, label: 'music 60 s calm golden hour' }); png(resolve(OUT, 'spectrograms', '_music_60s.png'), sp.w, sp.h, sp.rgb);
-  for (const inst of Object.keys(INSTRUMENTS)) { const d = renderNote(inst, inst.startsWith('drum') || inst === 'shaker' ? 0 : 62); if (WAV) wav(resolve(OUT, 'sfx', `music_${inst}.wav`), [d], sr); }
+  if (args.includes('--all-wav')) for (const inst of Object.keys(INSTRUMENTS)) { const d = renderNote(inst, inst.startsWith('drum') || inst === 'shaker' ? 0 : 62); if (WAV) wav(resolve(OUT, 'sfx', `music_${inst}.wav`), [d], sr); }
 }
 
 // ---------------------------------------------------------------- report

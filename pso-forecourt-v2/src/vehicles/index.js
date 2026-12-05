@@ -111,7 +111,7 @@ export async function installVehicles(ctx) {
   function unseatAvatar(v) {
     const av = avatar(); if (!av) return;
     scene.add(av.root); av.root.rotation.set(0, 0, 0);
-    av.head.scale.setScalar(1);
+    av.head.scale.setScalar(1); av.root.visible = true; if (av.mesh) av.mesh.visible = true;
     av.setSeat?.({ hip: 0.46 * (av.height / 1.72) });
     av.setAnim('idle');
     if (v.kind === 'bike') parkHelmet();
@@ -363,7 +363,7 @@ export async function installVehicles(ctx) {
     const av = avatar();
     if (av) {
       if (av.root.parent !== (v.kind === 'car' ? v.model.body : v.model.lean)) seatAvatar(v);
-      av.root.visible = true; av.speed = 0; av.setAnim(v.kind === 'car' ? 'drive' : 'ride');
+      av.root.visible = view !== 'cockpit'; if (av.mesh) av.mesh.visible = view !== 'cockpit'; av.speed = 0; // hidden in the cockpit so the eye never clips the body av.setAnim(v.kind === 'car' ? 'drive' : 'ride');
       av.head.scale.setScalar(view === 'cockpit' ? 0.001 : 1);
       av.update(dt);
     }

@@ -6,6 +6,8 @@ import { materials, std, BRAND, U } from '../../engine/materials.js';
 import { mkCanvas, canvasTexture } from '../../engine/textures.js';
 import { drawLogo } from '../../ui/brandassets.js';
 import { createBatch } from './batch.js';
+import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js';
+let rectInit = false;
 
 function latticeTexture() {
   const S = 512, c = mkCanvas(S, S), g = c.getContext('2d');
@@ -105,16 +107,13 @@ export function buildCanopy(ctx, parent, r, trees, { name = 'canopy', fasciaText
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(f.len + 0.12, fH), m);
     mesh.position.set(...f.pos); mesh.rotation.y = f.ry; mesh.name = name + ':fascia'; grp.add(mesh);
   }
-  // light: down-lights, count scaled by tier (no shadows; the sun owns shadows)
+  // light: the whole soffit is the light source -> one rect area light facing down (no shadows)
   const spots = [];
+  let area = null;
   if (lights) {
-    const n = Math.max(1, Math.min(trees.length * 2, (ctx.tier?.maxLights || 4) - 2));
-    for (let i = 0; i < n; i++) {
-      const t = trees[i % trees.length], sx = i < trees.length ? -1 : 1;
-      const L = new THREE.SpotLight(0xfff4e6, 0, 26, 1.15, 0.7, 1.4);
-      L.position.set(t.x + sx * W * 0.22, r.soffit - 0.1, t.z); L.target.position.set(t.x + sx * W * 0.22, 0, t.z);
-      grp.add(L, L.target); spots.push(L);
-    }
+    if (!rectInit) { RectAreaLightUniformsLib.init(); rectInit = true; }
+    area = new THREE.RectAreaLight(0xfff3e4, 0, W * 0.92, D * 0.92);
+    area.position.set(cx, r.soffit - 0.05, cz); area.lookAt(cx, 0, cz); grp.add(area);
   }
   const reduced = () => ctx.settings.reducedMotion;
   ctx.addSystem(name + ':light', (dt, time) => {
@@ -122,7 +121,7 @@ export function buildCanopy(ctx, parent, r, trees, { name = 'canopy', fasciaText
     const breathe = reduced() ? 1 : 0.93 + 0.07 * Math.sin(time * Math.PI * 2 * 0.1); // 0.1 Hz
     soffitMat.emissiveIntensity = (0.75 - 0.47 * night) * breathe; // night exposure is ~4x day: keep LEDs from blowing out
     for (const m of fasciaMats) m.emissiveIntensity = 0.03 + 0.1 * night;
-    for (const L of spots) L.intensity = night * 12;
+    if (area) area.intensity = 0.02 + night * 0.14;
   }, { hz: 15 });
   ctx.colliders.addBox && trees.forEach((t) => ctx.colliders.addCircle(t.x, t.z, 0.5, { y1: 7, tag: 'column' }));
   return { group: grp, nodes, soffit, spots };

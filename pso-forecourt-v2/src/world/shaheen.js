@@ -51,12 +51,12 @@ export async function installShaheen(ctx) {
     lamp: new THREE.MeshStandardMaterial({ color: 0x111111, emissive: 0xfff2f6, emissiveIntensity: 0.3 }),
   };
   sm.roofTop.name = 'shaheen-rooftop'; sm.led.name = 'shaheen-led'; sm.cctv.name = 'cctv-glass'; sm.bayPink.name = 'shaheen-bay'; sm.line.name = 'shaheen-lines'; sm.walk.name = 'shaheen-walk'; sm.lamp.name = 'shaheen-lamp';
-  glow.push([sm.led, 0.35, 2.4], [sm.lamp, 0.2, 3.2]);
+  glow.push([sm.led, 0.35, 1.5], [sm.lamp, 0.2, 2.2]);
 
   // ---------- signs atlas
-  const atlas = createAtlas(2048, 2048, 'shaheen-signs');
+  const atlas = createAtlas(2080, 3072, 'shaheen-signs');
   const R = drawSigns(atlas);
-  const AM = atlas.materials(); glow.push([AM.lit, 0.22, 1.0]);
+  const AM = atlas.materials(); glow.push([AM.lit, 0.22, 0.42]);
   const sign = (r, w, h, x, y, z, yaw = 0, mat = AM.lit) => B.add(atlas.quad(r, w, h), mat, T(x, y, z, yaw));
   const signBox = (r, w, h, x, y, z, yaw, back = r, frameMat = M.white, d = 0.14) => {
     B.add(rboxG(w + 0.12, h + 0.12, d, 0.04), frameMat, T(x, y, z, yaw));
@@ -67,7 +67,7 @@ export async function installShaheen(ctx) {
 
   // ---------- canopy and arch
   const can = buildCanopy(ctx, B, M, sm);
-  glow.push([can.soffit, 0.08, 2.2]);
+  glow.push([can.soffit, 0.08, 0.95]);
   await ctx.yield();
   // wordmark sign boxes standing on the roof (north face for the forecourt, south face for the lounge)
   const yTop = CANOPY.soffit + CANOPY.k * 4.6 + CANOPY.thick;
@@ -86,7 +86,7 @@ export async function installShaheen(ctx) {
   B.add(boxAt(ck.x - 0.85, 0, ck.z - 0.3, ck.x + 0.85, 0.1, ck.z + 0.3), M.concrete);
   ctx.colliders.addBox(ck.x - 0.8, ck.z - 0.2, ck.x + 0.8, ck.z + 0.2, { tag: 'shaheen-checkin' });
   const checkState = { name: null, plate: null, optedIn: false, t: -99 };
-  const checkScreen = ctx.screens.create({ id: 'shaheen-checkin', w: 1.3, h: 1.0, px: 512, hz: 3, emissive: 1.3,
+  const checkScreen = ctx.screens.create({ id: 'shaheen-checkin', w: 1.3, h: 1.0, px: 512, hz: 3, emissive: 0.9,
     draw: (g, W, H, t) => drawCheckin(g, W, H, t, ctx, checkState, api) });
   checkScreen.mesh.position.set(ck.x, 1.45, ck.z - 0.16); checkScreen.mesh.rotation.y = Math.PI; group.add(checkScreen.mesh);
 
@@ -167,7 +167,7 @@ export async function installShaheen(ctx) {
     light: emissive(0xfff1e6, 0.6),
   };
   lm.frosted.name = 'shaheen-frost'; lm.light.name = 'shaheen-ceiling';
-  glow.push([lm.light, 0.7, 2.6]);
+  glow.push([lm.light, 0.7, 1.6]);
   buildPavilion(ctx, B, { x0: L.x0, x1: L.x1, z0: L.z0, z1: L.z1, h: 3.6, frost: true, tag: 'shaheen-lounge', mats: lm,
     doors: [{ side: 'n', a: 57.0, b: 58.8 }, { side: 's', a: 55.0, b: 56.6 }] });
   // lounge sign over the north entrance + over the fascia south side
@@ -243,7 +243,7 @@ export async function installShaheen(ctx) {
   // the lounge live-card screen (on the mothers' room partition, faces west)
   const lastRes = { r: null };
   const loungeScreen = ctx.screens.create({ id: 'shaheen-lounge-card', w: 1.3, h: 0.74, px: 512, hz: 2, emissive: 1.1, draw: (g, W, H) => drawLoungeCard(g, W, H, api, lastRes) });
-  loungeScreen.mesh.position.set(61.42, 1.7, -22.05); loungeScreen.mesh.rotation.y = -Math.PI / 2; group.add(loungeScreen.mesh);
+  loungeScreen.mesh.position.set(61.33, 1.7, -22.05); loungeScreen.mesh.rotation.y = -Math.PI / 2; group.add(loungeScreen.mesh);
   B.add(rboxG(0.06, 0.84, 1.4, 0.02), M.black, T(61.4, 1.7, -22.05));
   await ctx.yield();
 
@@ -497,7 +497,7 @@ export async function installShaheen(ctx) {
   const lc = new THREE.Color();
   ctx.addSystem('shaheen', (dt, t) => {
     const n = U.uNight.value;
-    canopyLight.intensity = n * 26; if (loungeLight) loungeLight.intensity = n * 8 + 1.5;
+    canopyLight.intensity = n * 5; if (loungeLight) loungeLight.intensity = n * 3 + 1;
     kit.update(dt, t); cars.update(dt, t); scooters.update(dt, t);
     stepCabinet(cabinet, dt * SIM);
     for (let i = 0; i < 8; i++) { leds.setColorAt(i, lc.copy(LEDCOL[slotState(cabinet.slots[i])])); }

@@ -254,10 +254,8 @@ export async function installFlora(ctx) {
         sh.fragmentShader = 'varying vec3 vPC;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb *= vPC;');
       };
       mat.customProgramCacheKey = () => 'petals';
-      const im = new THREE.InstancedMesh(g, mat, 1); // geometry instancing via InstancedBufferGeometry semantics
       const ig = new THREE.InstancedBufferGeometry().copy(g); ig.instanceCount = Np; track(ig);
       const mesh = new THREE.Mesh(ig, mat); mesh.frustumCulled = false; mesh.name = 'falling-petals';
-      im.dispose();
       group.add(mesh); out.petals = mesh;
     }
     // paper lanterns in the park cherries (glow at night)
@@ -315,7 +313,9 @@ export async function installFlora(ctx) {
       group.add(im);
       if (m.lod0.bark.triCount && species === 'bougainvillea') {
         const bg = track(toGeometry(m.lod0.bark));
-        const bm = new THREE.InstancedMesh(bg, sys?.models?.[0]?.lod0?.[0]?.material || leafMat, list.length);
+        const bset = barkSet('generic');
+        const bmat = track(makeTreeMaterial({ map: bset.map, normalMap: bset.normalMap }, { staticFade: fadeFar }));
+        const bm = new THREE.InstancedMesh(bg, bmat, list.length);
         list.forEach((p, k) => { q.setFromAxisAngle(Y, p.rot || 0); m4.compose(new THREE.Vector3(p.x, ctx.groundAt(p.x, p.z), p.z), q, new THREE.Vector3(1, 1, 1)); bm.setMatrixAt(k, m4); });
         bm.name = 'low-bougainvillea-stems'; group.add(bm);
       }

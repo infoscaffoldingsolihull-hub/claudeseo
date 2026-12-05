@@ -22,8 +22,8 @@ export function drawElectro(g, W, H, accent = null) {
   if (accent) { g.fillStyle = accent; g.fillRect(0, H - H * 0.12, W, H * 0.12); }
   drawLogo(g, 'roundel', H * 0.08, H * 0.1, H * 0.8, H * 0.8);
   g.save(); g.translate(H * 1.0, H * 0.64);
-  g.font = `italic 900 ${H * 0.5}px Inter, Arial, sans-serif`; g.textAlign = 'left'; g.lineJoin = 'round';
-  g.lineWidth = H * 0.06; g.strokeStyle = '#fff'; g.strokeText('Electro', 0, 0); g.fillStyle = '#1B4FA0'; g.fillText('Electro', 0, 0);
+  g.font = `italic 900 ${H * 0.42}px Inter, Arial, sans-serif`; const mw = W - H * 1.85; g.textAlign = 'left'; g.lineJoin = 'round';
+  g.lineWidth = H * 0.06; g.strokeStyle = '#fff'; g.strokeText('Electro', 0, 0, mw); g.fillStyle = '#1B4FA0'; g.fillText('Electro', 0, 0, mw);
   g.restore();
   g.fillStyle = '#fff'; g.beginPath(); g.arc(W - H * 0.42, H * 0.46, H * 0.28, 0, 7); g.fill();
   icon(g, 'bolt', W - H * 0.42, H * 0.46, H * 0.42, '#1B4FA0');

@@ -2,7 +2,7 @@
 // lounge and the EV lounge. Everything goes through a batcher (merged per material).
 import * as THREE from 'three';
 import { T, boxG, boxAt, rboxG, cylG, rodBetween } from './kit.js';
-import { std, U } from '../../engine/materials.js';
+import { std } from '../../engine/materials.js';
 
 /** Interior material: no rain, gently self-lit at night so interiors read through the glass. */
 export function interiorMats(ctx, name) {
@@ -134,4 +134,3 @@ export function counter(B, m, x, z, yaw, { len = 2.6, y = 0.06 } = {}) {
   put(B, boxG(len, 0.08, 0.02), m.glow, x, y + 0.12, z, yaw, 0, 0.33);
   return new THREE.Vector3(x + Math.sin(yaw) * 0.8, 1.1, z + Math.cos(yaw) * 0.8);
 }
-export const _unused = U;

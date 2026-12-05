@@ -34,7 +34,7 @@ function mats() {
     rimSteel: std({ color: 0x3a3d40, roughness: 0.5, metalness: 0.6 }),
     chrome: std({ color: 0xe6e8ea, roughness: 0.1, metalness: 1 }),
     interior: new THREE.MeshStandardMaterial({ color: 0x2a2724, roughness: 0.85 }),
-    glass: wetify(new THREE.MeshPhysicalMaterial({ color: 0x1c262c, roughness: 0.04, metalness: 0.1, transparent: true, opacity: 0.58, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1.6, depthWrite: false })),
+    glass: wetify(new THREE.MeshPhysicalMaterial({ color: 0x1c262c, roughness: 0.04, metalness: 0.1, transparent: true, opacity: 0.7, side: THREE.DoubleSide, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1.6, depthWrite: false })),
     glassFar: std({ color: 0x1a2328, roughness: 0.1, metalness: 0.3 }),
     headOff: new THREE.MeshStandardMaterial({ color: 0xdfe6ec, roughness: 0.08, metalness: 0.3 }),
     headOn: em(0xfff2dc, 3.2, 0xffffff),
@@ -269,7 +269,7 @@ function assemble(type, parts, o) {
     h.setAnim(st.anim || 'sit'); h.setSeat({ hip: st.hip ?? 0.3, feet: st.feet || null, hands: st.hands || null });
     body.add(h.root); v.occupants.push(h); h.update(0.016); return h;
   };
-  v.update = (dt, speed = 0, steer = 0) => {
+  v.update = (dt, speed = 0, steer = 0, cheap = false) => {
     tickShared();
     t += dt; v.speed = speed;
     // wheels
@@ -295,10 +295,10 @@ function assemble(type, parts, o) {
     if (L2.indR) L2.indR.material = rOn ? MM.indOn : MM.indOff;
     if (L2.beacon) { const ph = (U.uTime.value * (o.photoSafe ? 0.5 : 2.5)) % 1; L2.beacon[0].material = v.lights.beacon && ph < 0.5 ? MM.beaconR : MM.beaconOff; L2.beacon[1].material = v.lights.beacon && ph >= 0.5 ? MM.beaconB : MM.beaconOff; }
     // wipers
-    if (wiperObjs.length) { if (v.wipers || wipeT % 1 > 0.02) wipeT += dt * 0.9; const a = Math.sin((wipeT % 1) * Math.PI) * 1.45; for (const w of wiperObjs) w.rotation.y = a; }
+    if (wiperObjs.length && !cheap) { if (v.wipers || wipeT % 1 > 0.02) wipeT += dt * 0.9; const a = Math.sin((wipeT % 1) * Math.PI) * 1.45; for (const w of wiperObjs) w.rotation.y = a; }
     for (const s of swayers) s.rotation.x = Math.sin(t * 2.3 + s.id) * (0.08 + Math.min(0.25, Math.abs(acc) * 0.06)) - pitch * 3;
     if (parts.anim) parts.anim(dt, speed, t);
-    for (const h of v.occupants) if (h.root.visible) h.update(dt);
+    if (!cheap) for (const h of v.occupants) if (h.root.visible) h.update(dt);
   };
   v.dispose = () => { for (const h of v.occupants) h.dispose(); o.plateSlot?.release(); for (const g of parts.ownGeos || []) g.dispose(); root.removeFromParent(); };
   return v;

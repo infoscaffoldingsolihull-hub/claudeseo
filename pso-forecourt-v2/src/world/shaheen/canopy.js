@@ -166,4 +166,3 @@ export function buildArch(ctx, B, M, sm, { x0 = 59.7, x1 = 67.3, z = -40.6, h = 
   for (const dx of [-1.6, 1.6]) B.add(rodBetween([cx + dx, 5.35, z], [cx + dx, Math.sqrt(Math.max(0, 1 - (dx / a) ** 2)) * h - 0.15, z], 0.02, 6), M.steel);
   return { signPos: new THREE.Vector3(cx, 5.0, z), cx };
 }
-export const _box = boxAt;

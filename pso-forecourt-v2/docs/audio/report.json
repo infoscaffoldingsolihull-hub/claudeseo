@@ -1,0 +1,1270 @@
+{
+ "results": [
+  {
+   "name": "koel",
+   "cat": "bird",
+   "label": "Asian koel — rising \"ko-el\" bouts",
+   "seconds": 4.98,
+   "renderMs": 21,
+   "sr": 32000,
+   "finite": true,
+   "band": [
+    700,
+    2600
+   ],
+   "frac": 0.913,
+   "peak": 1188,
+   "centroid": 1527,
+   "ok": true
+  },
+  {
+   "name": "cuckoo",
+   "cat": "bird",
+   "label": "Common cuckoo — falling \"cu-ckoo\"",
+   "seconds": 4.1,
+   "renderMs": 5,
+   "sr": 32000,
+   "finite": true,
+   "band": [
+    450,
+    900
+   ],
+   "frac": 0.989,
+   "peak": 563,
+   "centroid": 636,
+   "ok": true
+  },
+  {
+   "name": "hawkCuckoo",
+   "cat": "bird",
+   "label": "Common hawk-cuckoo — \"pee-pee-ah\"",
+   "seconds": 5.85,
+   "renderMs": 11,
+   "sr": 32000,
+   "finite": true,
+   "band": [
+    1000,
+    3300
+   ],
+   "frac": 0.986,
+   "peak": 1734,
+   "centroid": 1784,
+   "ok": true
+  },
+  {
+   "name": "parakeet",
+   "cat": "bird",
+   "label": "Rose-ringed parakeet — screech",
+   "seconds": 1.45,
+   "renderMs": 15,
+   "sr": 32000,
+   "finite": true,
+   "band": [
+    1500,
+    9000
+   ],
+   "frac": 0.906,
+   "peak": 3609,
+   "centroid": 4803,
+   "ok": true
+  },
+  {
+   "name": "crow",
+   "cat": "bird",
+   "label": "House crow — \"kaa\"",
+   "seconds": 1.7,
+   "renderMs": 32,
+   "sr": 32000,
+   "finite": true,
+   "band": [
+    400,
+    3200
+   ],
+   "frac": 0.982,
+   "peak": 609,
+   "centroid": 1132,
+   "ok": true
+  },
+  {
+   "name": "myna",
+   "cat": "bird",
+   "label": "Common myna — gurgles and whistles",
+   "seconds": 1.9,
+   "renderMs": 16,
+   "sr": 32000,
+   "finite": true,
+   "band": [
+    600,
+    4500
+   ],
+   "frac": 0.978,
+   "peak": 1000,
+   "centroid": 2087,
+   "ok": true
+  },
+  {
+   "name": "bulbul",
+   "cat": "bird",
+   "label": "Red-vented bulbul — cheery phrase",
+   "seconds": 0.99,
+   "renderMs": 3,
+   "sr": 32000,
+   "finite": true,
+   "band": [
+    1000,
+    4200
+   ],
+   "frac": 0.961,
+   "peak": 2875,
+   "centroid": 2568,
+   "ok": true
+  },
+  {
+   "name": "magpieRobin",
+   "cat": "bird",
+   "label": "Oriental magpie-robin — song",
+   "seconds": 1.9,
+   "renderMs": 4,
+   "sr": 32000,
+   "finite": true,
+   "band": [
+    1500,
+    6500
+   ],
+   "frac": 0.983,
+   "peak": 2813,
+   "centroid": 3362,
+   "ok": true
+  },
+  {
+   "name": "sparrow",
+   "cat": "bird",
+   "label": "House sparrow — chirps",
+   "seconds": 2.46,
+   "renderMs": 4,
+   "sr": 32000,
+   "finite": true,
+   "band": [
+    2400,
+    8000
+   ],
+   "frac": 0.923,
+   "peak": 4375,
+   "centroid": 4636,
+   "ok": true
+  },
+  {
+   "name": "laughingDove",
+   "cat": "bird",
+   "label": "Laughing dove — soft \"coo-coo-rru\"",
+   "seconds": 1.56,
+   "renderMs": 3,
+   "sr": 32000,
+   "finite": true,
+   "band": [
+    300,
+    800
+   ],
+   "frac": 0.994,
+   "peak": 500,
+   "centroid": 506,
+   "ok": true
+  },
+  {
+   "name": "hoopoe",
+   "cat": "bird",
+   "label": "Hoopoe — \"oop-oop-oop\"",
+   "seconds": 3.05,
+   "renderMs": 3,
+   "sr": 32000,
+   "finite": true,
+   "band": [
+    350,
+    800
+   ],
+   "frac": 0.99,
+   "peak": 531,
+   "centroid": 538,
+   "ok": true
+  },
+  {
+   "name": "peafowl",
+   "cat": "bird",
+   "label": "Indian peafowl — \"may-awe\"",
+   "seconds": 3.15,
+   "renderMs": 25,
+   "sr": 32000,
+   "finite": true,
+   "band": [
+    400,
+    3000
+   ],
+   "frac": 0.981,
+   "peak": 750,
+   "centroid": 1078,
+   "ok": true
+  },
+  {
+   "name": "owlet",
+   "cat": "bird",
+   "label": "Spotted owlet — dusk chatter",
+   "seconds": 2.32,
+   "renderMs": 8,
+   "sr": 32000,
+   "finite": true,
+   "band": [
+    1000,
+    4500
+   ],
+   "frac": 0.932,
+   "peak": 2109,
+   "centroid": 2676,
+   "ok": true
+  },
+  {
+   "name": "kite",
+   "cat": "bird",
+   "label": "Black kite — whinnying whistle",
+   "seconds": 1.49,
+   "renderMs": 4,
+   "sr": 32000,
+   "finite": true,
+   "band": [
+    1500,
+    4500
+   ],
+   "frac": 0.994,
+   "peak": 3203,
+   "centroid": 2914,
+   "ok": true
+  },
+  {
+   "name": "pigeon",
+   "cat": "bird",
+   "label": "Rock pigeon — \"oo-roo-coo\"",
+   "seconds": 1.42,
+   "renderMs": 3,
+   "sr": 32000,
+   "finite": true,
+   "band": [
+    200,
+    1300
+   ],
+   "frac": 0.998,
+   "peak": 406,
+   "centroid": 472,
+   "ok": true
+  },
+  {
+   "name": "duck",
+   "cat": "bird",
+   "label": "Mallard duck — quack series",
+   "seconds": 1.9,
+   "renderMs": 9,
+   "sr": 32000,
+   "finite": true,
+   "band": [
+    300,
+    2800
+   ],
+   "frac": 0.964,
+   "peak": 1156,
+   "centroid": 1243,
+   "ok": true
+  },
+  {
+   "name": "swan",
+   "cat": "bird",
+   "label": "Swan — soft honk",
+   "seconds": 2.1,
+   "renderMs": 7,
+   "sr": 32000,
+   "finite": true,
+   "band": [
+    350,
+    2400
+   ],
+   "frac": 0.976,
+   "peak": 1125,
+   "centroid": 1130,
+   "ok": true
+  },
+  {
+   "name": "dogChow",
+   "cat": "animal",
+   "label": "Chow Chow — deep gruff bark",
+   "seconds": 1.94,
+   "renderMs": 21,
+   "sr": 32000,
+   "finite": true,
+   "band": [
+    100,
+    1900
+   ],
+   "frac": 0.97,
+   "peak": 297,
+   "centroid": 672,
+   "ok": true
+  },
+  {
+   "name": "dogHuskyHowl",
+   "cat": "animal",
+   "label": "Siberian Husky — howl",
+   "seconds": 2.22,
+   "renderMs": 10,
+   "sr": 32000,
+   "finite": true,
+   "band": [
+    250,
+    1600
+   ],
+   "frac": 0.994,
+   "peak": 625,
+   "centroid": 610,
+   "ok": true
+  },
+  {
+   "name": "dogHuskyTalk",
+   "cat": "animal",
+   "label": "Siberian Husky — \"talking\"",
+   "seconds": 1.59,
+   "renderMs": 11,
+   "sr": 32000,
+   "finite": true,
+   "band": [
+    250,
+    2200
+   ],
+   "frac": 0.997,
+   "peak": 641,
+   "centroid": 848,
+   "ok": true
+  },
+  {
+   "name": "dogCorgi",
+   "cat": "animal",
+   "label": "Pembroke Corgi — sharp bark",
+   "seconds": 1.01,
+   "renderMs": 4,
+   "sr": 32000,
+   "finite": true,
+   "band": [
+    400,
+    3200
+   ],
+   "frac": 0.968,
+   "peak": 750,
+   "centroid": 1273,
+   "ok": true
+  },
+  {
+   "name": "dogPug",
+   "cat": "animal",
+   "label": "Pug — snorts",
+   "seconds": 1.75,
+   "renderMs": 11,
+   "sr": 32000,
+   "finite": true,
+   "band": [
+    100,
+    1600
+   ],
+   "frac": 0.984,
+   "peak": 547,
+   "centroid": 608,
+   "ok": true
+  },
+  {
+   "name": "dogRetriever",
+   "cat": "animal",
+   "label": "Golden Retriever — soft woof",
+   "seconds": 1.56,
+   "renderMs": 5,
+   "sr": 32000,
+   "finite": true,
+   "band": [
+    150,
+    1500
+   ],
+   "frac": 0.956,
+   "peak": 328,
+   "centroid": 687,
+   "ok": true
+  },
+  {
+   "name": "dogBeagle",
+   "cat": "animal",
+   "label": "Beagle — bay",
+   "seconds": 1.45,
+   "renderMs": 5,
+   "sr": 32000,
+   "finite": true,
+   "band": [
+    300,
+    1900
+   ],
+   "frac": 0.994,
+   "peak": 500,
+   "centroid": 607,
+   "ok": true
+  },
+  {
+   "name": "dogGSD",
+   "cat": "animal",
+   "label": "German Shepherd — alert bark",
+   "seconds": 1.5,
+   "renderMs": 7,
+   "sr": 32000,
+   "finite": true,
+   "band": [
+    250,
+    2600
+   ],
+   "frac": 0.956,
+   "peak": 484,
+   "centroid": 1038,
+   "ok": true
+  },
+  {
+   "name": "dogLab",
+   "cat": "animal",
+   "label": "Labrador — woof",
+   "seconds": 1.22,
+   "renderMs": 4,
+   "sr": 32000,
+   "finite": true,
+   "band": [
+    200,
+    1900
+   ],
+   "frac": 0.968,
+   "peak": 391,
+   "centroid": 763,
+   "ok": true
+  },
+  {
+   "name": "catMeow",
+   "cat": "animal",
+   "label": "Cat — meow",
+   "seconds": 0.66,
+   "renderMs": 4,
+   "sr": 32000,
+   "finite": true,
+   "band": [
+    400,
+    2600
+   ],
+   "frac": 0.991,
+   "peak": 750,
+   "centroid": 1010,
+   "ok": true
+  },
+  {
+   "name": "catChirp",
+   "cat": "animal",
+   "label": "Cat — chirp",
+   "seconds": 0.16,
+   "renderMs": 1,
+   "sr": 32000,
+   "finite": true,
+   "band": [
+    400,
+    2800
+   ],
+   "frac": 1,
+   "peak": 813,
+   "centroid": 962,
+   "ok": true
+  },
+  {
+   "name": "catTrill",
+   "cat": "animal",
+   "label": "Cat — trill",
+   "seconds": 0.45,
+   "renderMs": 1,
+   "sr": 32000,
+   "finite": true,
+   "band": [
+    250,
+    1600
+   ],
+   "frac": 0.999,
+   "peak": 516,
+   "centroid": 566,
+   "ok": true
+  },
+  {
+   "name": "catPurr",
+   "cat": "animal",
+   "label": "Cat — purr (~25 Hz)",
+   "seconds": 4.2,
+   "renderMs": 25,
+   "sr": 32000,
+   "finite": true,
+   "band": [
+    15,
+    800
+   ],
+   "frac": 0.998,
+   "peak": 31,
+   "centroid": 121,
+   "ok": true,
+   "envelopeHz": 26
+  },
+  {
+   "name": "horseWhinny",
+   "cat": "animal",
+   "label": "Horse — whinny",
+   "seconds": 1.39,
+   "renderMs": 8,
+   "sr": 32000,
+   "finite": true,
+   "band": [
+    300,
+    3600
+   ],
+   "frac": 0.984,
+   "peak": 938,
+   "centroid": 1134,
+   "ok": true
+  },
+  {
+   "name": "horseNicker",
+   "cat": "animal",
+   "label": "Horse — nicker",
+   "seconds": 0.9,
+   "renderMs": 8,
+   "sr": 32000,
+   "finite": true,
+   "band": [
+    60,
+    1000
+   ],
+   "frac": 0.975,
+   "peak": 313,
+   "centroid": 339,
+   "ok": true
+  },
+  {
+   "name": "horseSnort",
+   "cat": "animal",
+   "label": "Horse — snort",
+   "seconds": 0.54,
+   "renderMs": 2,
+   "sr": 32000,
+   "finite": true,
+   "band": [
+    80,
+    2600
+   ],
+   "frac": 0.963,
+   "peak": 766,
+   "centroid": 972,
+   "ok": true
+  },
+  {
+   "name": "hoofHard",
+   "cat": "animal",
+   "label": "Hoofbeats — paving",
+   "seconds": 1.9,
+   "renderMs": 4,
+   "sr": 32000,
+   "finite": true,
+   "band": [
+    200,
+    4500
+   ],
+   "frac": 0.992,
+   "peak": 750,
+   "centroid": 970,
+   "ok": true
+  },
+  {
+   "name": "hoofSoft",
+   "cat": "animal",
+   "label": "Hoofbeats — grass/earth",
+   "seconds": 1.9,
+   "renderMs": 1,
+   "sr": 32000,
+   "finite": true,
+   "band": [
+    40,
+    1200
+   ],
+   "frac": 0.977,
+   "peak": 94,
+   "centroid": 104,
+   "ok": true
+  },
+  {
+   "name": "deerBleat",
+   "cat": "animal",
+   "label": "Deer — bleat",
+   "seconds": 0.35,
+   "renderMs": 8,
+   "sr": 32000,
+   "finite": true,
+   "band": [
+    300,
+    2600
+   ],
+   "frac": 0.965,
+   "peak": 578,
+   "centroid": 1071,
+   "ok": true
+  },
+  {
+   "name": "fawnMew",
+   "cat": "animal",
+   "label": "Fawn — mew",
+   "seconds": 0.33,
+   "renderMs": 2,
+   "sr": 32000,
+   "finite": true,
+   "band": [
+    500,
+    3200
+   ],
+   "frac": 1,
+   "peak": 969,
+   "centroid": 1059,
+   "ok": true
+  },
+  {
+   "name": "parrotSquawk",
+   "cat": "animal",
+   "label": "Parrot — squawk",
+   "seconds": 1.35,
+   "renderMs": 4,
+   "sr": 32000,
+   "finite": true,
+   "band": [
+    900,
+    5500
+   ],
+   "frac": 0.958,
+   "peak": 1766,
+   "centroid": 2721,
+   "ok": true
+  },
+  {
+   "name": "parrotWhistle",
+   "cat": "animal",
+   "label": "Parrot — whistle",
+   "seconds": 1,
+   "renderMs": 3,
+   "sr": 32000,
+   "finite": true,
+   "band": [
+    1400,
+    3600
+   ],
+   "frac": 0.997,
+   "peak": 2922,
+   "centroid": 2416,
+   "ok": true
+  },
+  {
+   "name": "parrotMimic",
+   "cat": "animal",
+   "label": "Parrot — mimics the kiosk beep",
+   "seconds": 0.5,
+   "renderMs": 1,
+   "sr": 32000,
+   "finite": true,
+   "band": [
+    1400,
+    3600
+   ],
+   "frac": 0.982,
+   "peak": 1797,
+   "centroid": 2203,
+   "ok": true
+  },
+  {
+   "name": "goatBleat",
+   "cat": "animal",
+   "label": "Goat — bleat",
+   "seconds": 0.71,
+   "renderMs": 5,
+   "sr": 32000,
+   "finite": true,
+   "band": [
+    250,
+    2600
+   ],
+   "frac": 0.976,
+   "peak": 844,
+   "centroid": 941,
+   "ok": true
+  },
+  {
+   "name": "rabbitThump",
+   "cat": "animal",
+   "label": "Rabbit — thump",
+   "seconds": 0.6,
+   "renderMs": 0,
+   "sr": 32000,
+   "finite": true,
+   "band": [
+    30,
+    500
+   ],
+   "frac": 0.99,
+   "peak": 78,
+   "centroid": 86,
+   "ok": true
+  },
+  {
+   "name": "windRumble",
+   "cat": "weather",
+   "label": "Wind — low rumble",
+   "seconds": 8,
+   "renderMs": 8,
+   "sr": 24000,
+   "finite": true
+  },
+  {
+   "name": "windWhoosh",
+   "cat": "weather",
+   "label": "Wind — gust whoosh",
+   "seconds": 8,
+   "renderMs": 9,
+   "sr": 24000,
+   "finite": true
+  },
+  {
+   "name": "windWhistle",
+   "cat": "weather",
+   "label": "Wind — whistle in canopy ribs",
+   "seconds": 8,
+   "renderMs": 30,
+   "sr": 24000,
+   "finite": true
+  },
+  {
+   "name": "leavesNeem",
+   "cat": "weather",
+   "label": "Leaves — neem (fine)",
+   "seconds": 6,
+   "renderMs": 12,
+   "sr": 24000,
+   "finite": true
+  },
+  {
+   "name": "leavesGulmohar",
+   "cat": "weather",
+   "label": "Leaves — gulmohar (soft)",
+   "seconds": 6,
+   "renderMs": 7,
+   "sr": 24000,
+   "finite": true
+  },
+  {
+   "name": "leavesPeepal",
+   "cat": "weather",
+   "label": "Leaves — peepal (flutter)",
+   "seconds": 6,
+   "renderMs": 29,
+   "sr": 24000,
+   "finite": true
+  },
+  {
+   "name": "leavesPalm",
+   "cat": "weather",
+   "label": "Leaves — palm (clatter)",
+   "seconds": 6,
+   "renderMs": 9,
+   "sr": 24000,
+   "finite": true
+  },
+  {
+   "name": "leavesBamboo",
+   "cat": "weather",
+   "label": "Leaves — bamboo (clack)",
+   "seconds": 6,
+   "renderMs": 7,
+   "sr": 24000,
+   "finite": true
+  },
+  {
+   "name": "rainCanopy",
+   "cat": "weather",
+   "label": "Rain — drumming on the metal canopy",
+   "seconds": 6,
+   "renderMs": 20,
+   "sr": 24000,
+   "finite": true
+  },
+  {
+   "name": "rainLeaves",
+   "cat": "weather",
+   "label": "Rain — on leaves",
+   "seconds": 6,
+   "renderMs": 20,
+   "sr": 24000,
+   "finite": true
+  },
+  {
+   "name": "rainRoof",
+   "cat": "weather",
+   "label": "Rain — on car roofs",
+   "seconds": 6,
+   "renderMs": 16,
+   "sr": 24000,
+   "finite": true
+  },
+  {
+   "name": "rainGlass",
+   "cat": "weather",
+   "label": "Rain — on glass",
+   "seconds": 6,
+   "renderMs": 9,
+   "sr": 24000,
+   "finite": true
+  },
+  {
+   "name": "rainGround",
+   "cat": "weather",
+   "label": "Rain — on paving",
+   "seconds": 6,
+   "renderMs": 9,
+   "sr": 24000,
+   "finite": true
+  },
+  {
+   "name": "rainLake",
+   "cat": "weather",
+   "label": "Rain — on the lake",
+   "seconds": 6,
+   "renderMs": 7,
+   "sr": 24000,
+   "finite": true
+  },
+  {
+   "name": "thunderNear",
+   "cat": "weather",
+   "label": "Thunder — near crack and roll",
+   "seconds": 7,
+   "renderMs": 31,
+   "sr": 24000,
+   "finite": true
+  },
+  {
+   "name": "thunderFar",
+   "cat": "weather",
+   "label": "Thunder — distant rumble",
+   "seconds": 8,
+   "renderMs": 31,
+   "sr": 24000,
+   "finite": true
+  },
+  {
+   "name": "cicadas",
+   "cat": "weather",
+   "label": "Cicadas — daytime heat",
+   "seconds": 7,
+   "renderMs": 26,
+   "sr": 24000,
+   "finite": true
+  },
+  {
+   "name": "cricket",
+   "cat": "weather",
+   "label": "Cricket chirp (rate by temperature)",
+   "seconds": 0.12,
+   "renderMs": 0,
+   "sr": 32000,
+   "finite": true,
+   "band": [
+    3500,
+    6000
+   ],
+   "frac": 0.998,
+   "peak": 4328,
+   "centroid": 4358,
+   "ok": true
+  },
+  {
+   "name": "frog",
+   "cat": "weather",
+   "label": "Frogs — after rain by the lake",
+   "seconds": 2.8,
+   "renderMs": 9,
+   "sr": 32000,
+   "finite": true,
+   "band": [
+    150,
+    1500
+   ],
+   "frac": 0.955,
+   "peak": 484,
+   "centroid": 678,
+   "ok": true
+  },
+  {
+   "name": "lakeLap",
+   "cat": "ambience",
+   "label": "Lake — lapping water",
+   "seconds": 6,
+   "renderMs": 9,
+   "sr": 24000,
+   "finite": true
+  },
+  {
+   "name": "waterfall",
+   "cat": "ambience",
+   "label": "Lake — small waterfall",
+   "seconds": 6,
+   "renderMs": 15,
+   "sr": 24000,
+   "finite": true
+  },
+  {
+   "name": "cityMurmur",
+   "cat": "ambience",
+   "label": "City — crowd murmur (walla)",
+   "seconds": 8,
+   "renderMs": 57,
+   "sr": 24000,
+   "finite": true
+  },
+  {
+   "name": "trafficBed",
+   "cat": "ambience",
+   "label": "City — traffic bed",
+   "seconds": 8,
+   "renderMs": 36,
+   "sr": 24000,
+   "finite": true
+  },
+  {
+   "name": "hornCar",
+   "cat": "ambience",
+   "label": "Horn tap — car",
+   "seconds": 0.6,
+   "renderMs": 3,
+   "sr": 32000,
+   "finite": true
+  },
+  {
+   "name": "hornMoto",
+   "cat": "ambience",
+   "label": "Horn tap — motorcycle",
+   "seconds": 0.52,
+   "renderMs": 1,
+   "sr": 32000,
+   "finite": true
+  },
+  {
+   "name": "hornBus",
+   "cat": "ambience",
+   "label": "Horn tap — bus",
+   "seconds": 0.47,
+   "renderMs": 2,
+   "sr": 32000,
+   "finite": true
+  },
+  {
+   "name": "hornRickshaw",
+   "cat": "ambience",
+   "label": "Horn tap — rickshaw",
+   "seconds": 0.67,
+   "renderMs": 2,
+   "sr": 32000,
+   "finite": true
+  },
+  {
+   "name": "engineCar",
+   "cat": "ambience",
+   "label": "Engine — car (Doppler)",
+   "seconds": 2.5,
+   "renderMs": 13,
+   "sr": 24000,
+   "finite": true
+  },
+  {
+   "name": "engineMoto",
+   "cat": "ambience",
+   "label": "Engine — 70 cc motorcycle",
+   "seconds": 2.5,
+   "renderMs": 8,
+   "sr": 24000,
+   "finite": true
+  },
+  {
+   "name": "engineRickshaw",
+   "cat": "ambience",
+   "label": "Engine — two-stroke rickshaw",
+   "seconds": 2.5,
+   "renderMs": 8,
+   "sr": 24000,
+   "finite": true
+  },
+  {
+   "name": "engineDiesel",
+   "cat": "ambience",
+   "label": "Engine — bus/truck diesel",
+   "seconds": 2.5,
+   "renderMs": 4,
+   "sr": 24000,
+   "finite": true
+  },
+  {
+   "name": "pumpHum",
+   "cat": "forecourt",
+   "label": "Dispenser pump motor hum",
+   "seconds": 3.5,
+   "renderMs": 10,
+   "sr": 24000,
+   "finite": true
+  },
+  {
+   "name": "nozzleClick",
+   "cat": "forecourt",
+   "label": "Nozzle lift / hang-up click",
+   "seconds": 0.25,
+   "renderMs": 0,
+   "sr": 32000,
+   "finite": true
+  },
+  {
+   "name": "shutoffClick",
+   "cat": "forecourt",
+   "label": "Nozzle auto shut-off click",
+   "seconds": 0.3,
+   "renderMs": 0,
+   "sr": 32000,
+   "finite": true
+  },
+  {
+   "name": "hoseDrag",
+   "cat": "forecourt",
+   "label": "Hose dragging on paving",
+   "seconds": 1.3,
+   "renderMs": 2,
+   "sr": 32000,
+   "finite": true
+  },
+  {
+   "name": "receiptPrinter",
+   "cat": "forecourt",
+   "label": "Receipt printer",
+   "seconds": 2.4,
+   "renderMs": 6,
+   "sr": 32000,
+   "finite": true
+  },
+  {
+   "name": "kioskBeep",
+   "cat": "forecourt",
+   "label": "Kiosk beep",
+   "seconds": 0.3,
+   "renderMs": 0,
+   "sr": 32000,
+   "finite": true
+  },
+  {
+   "name": "washBrushes",
+   "cat": "forecourt",
+   "label": "AutoWash — brushes",
+   "seconds": 4.5,
+   "renderMs": 13,
+   "sr": 24000,
+   "finite": true
+  },
+  {
+   "name": "washDryer",
+   "cat": "forecourt",
+   "label": "AutoWash — dryers",
+   "seconds": 3.5,
+   "renderMs": 5,
+   "sr": 24000,
+   "finite": true
+  },
+  {
+   "name": "washSpray",
+   "cat": "forecourt",
+   "label": "AutoWash — spray arches",
+   "seconds": 3.5,
+   "renderMs": 5,
+   "sr": 24000,
+   "finite": true
+  },
+  {
+   "name": "compressor",
+   "cat": "forecourt",
+   "label": "Air compressor",
+   "seconds": 2.5,
+   "renderMs": 7,
+   "sr": 24000,
+   "finite": true
+  },
+  {
+   "name": "impactWrench",
+   "cat": "forecourt",
+   "label": "AutoCare — impact wrench",
+   "seconds": 1.4,
+   "renderMs": 5,
+   "sr": 32000,
+   "finite": true
+  },
+  {
+   "name": "espressoGrinder",
+   "cat": "forecourt",
+   "label": "VIBE — espresso grinder",
+   "seconds": 3,
+   "renderMs": 9,
+   "sr": 32000,
+   "finite": true
+  },
+  {
+   "name": "espressoSteam",
+   "cat": "forecourt",
+   "label": "VIBE — steam wand",
+   "seconds": 3.2,
+   "renderMs": 6,
+   "sr": 32000,
+   "finite": true
+  },
+  {
+   "name": "cupClink",
+   "cat": "forecourt",
+   "label": "VIBE — cup clink",
+   "seconds": 0.7,
+   "renderMs": 0,
+   "sr": 32000,
+   "finite": true
+  },
+  {
+   "name": "evChime",
+   "cat": "forecourt",
+   "label": "EV charger chime",
+   "seconds": 1.3,
+   "renderMs": 1,
+   "sr": 32000,
+   "finite": true
+  },
+  {
+   "name": "gateChime",
+   "cat": "forecourt",
+   "label": "Gate welcome chime",
+   "seconds": 1.2,
+   "renderMs": 1,
+   "sr": 32000,
+   "finite": true
+  },
+  {
+   "name": "stepPavers",
+   "cat": "player",
+   "label": "Footstep — pavers",
+   "seconds": 0.05,
+   "renderMs": 0,
+   "sr": 32000,
+   "finite": true
+  },
+  {
+   "name": "stepAsphalt",
+   "cat": "player",
+   "label": "Footstep — asphalt",
+   "seconds": 0.1,
+   "renderMs": 0,
+   "sr": 32000,
+   "finite": true
+  },
+  {
+   "name": "stepGrass",
+   "cat": "player",
+   "label": "Footstep — grass",
+   "seconds": 0.18,
+   "renderMs": 1,
+   "sr": 32000,
+   "finite": true
+  },
+  {
+   "name": "stepGravel",
+   "cat": "player",
+   "label": "Footstep — gravel",
+   "seconds": 0.2,
+   "renderMs": 0,
+   "sr": 32000,
+   "finite": true
+  },
+  {
+   "name": "stepTile",
+   "cat": "player",
+   "label": "Footstep — tile",
+   "seconds": 0.09,
+   "renderMs": 0,
+   "sr": 32000,
+   "finite": true
+  },
+  {
+   "name": "stepWood",
+   "cat": "player",
+   "label": "Footstep — wood deck",
+   "seconds": 0.15,
+   "renderMs": 0,
+   "sr": 32000,
+   "finite": true
+  },
+  {
+   "name": "stepCarpet",
+   "cat": "player",
+   "label": "Footstep — carpet",
+   "seconds": 0.1,
+   "renderMs": 0,
+   "sr": 32000,
+   "finite": true
+  },
+  {
+   "name": "stepWet",
+   "cat": "player",
+   "label": "Footstep — wet",
+   "seconds": 0.22,
+   "renderMs": 2,
+   "sr": 32000,
+   "finite": true
+  },
+  {
+   "name": "uiClick",
+   "cat": "ui",
+   "label": "UI click",
+   "seconds": 0.08,
+   "renderMs": 0,
+   "sr": 32000,
+   "finite": true
+  },
+  {
+   "name": "uiChime",
+   "cat": "ui",
+   "label": "UI chime",
+   "seconds": 0.7,
+   "renderMs": 0,
+   "sr": 32000,
+   "finite": true
+  },
+  {
+   "name": "babble",
+   "cat": "voice",
+   "label": "Wordless speech murmur (under captions)",
+   "seconds": 3.2,
+   "renderMs": 12,
+   "sr": 32000,
+   "finite": true
+  }
+ ],
+ "music": {
+  "minutes": 10,
+  "events": 1028,
+  "melodyNotes": 189,
+  "phrases": 35,
+  "distinctNoteBuffers": 87,
+  "peakDbfs": -6.11,
+  "dcOffset": 0.0000271,
+  "repeatedBlocks": 0,
+  "repeated12grams": 0,
+  "renderMs": 2115,
+  "ok": true
+ }
+}

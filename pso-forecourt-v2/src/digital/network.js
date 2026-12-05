@@ -8,8 +8,8 @@ import { materials, emissive, BRAND } from '../engine/materials.js';
 import { drawLogo } from '../ui/brandassets.js';
 import { C, box, text, ur, wrap, weatherGlyph, ease, clamp01 } from './draw.js';
 import { SCHEDULE, drawScheduled, slideOrders, slideWeather } from './slides.js';
-import { welcomeMessage, farewellMessage, PRIVACY_NOTICE } from '../sim/recognition.js';
-import { drawQR } from './qr.js';
+import { PRIVACY_NOTICE } from '../sim/recognition.js';
+import { drawQR, encodeQR } from './qr.js';
 import FACTS from '../data/facts.json';
 import PRICES from '../data/prices.json';
 
@@ -236,7 +236,6 @@ function drawCompanion(g, w, h, url) {
   text(g, 'Same Wi-Fi as this laptop', w / 2, 64 + s + 52, 14, { align: 'center', color: '#9fb0c4', weight: 500, maxW: w - 20 });
 }
 let _q = null, _qu = '';
-import { encodeQR } from './qr.js';
 function app_qr(url) { if (url !== _qu) { _qu = url; _q = encodeQR(url); } return _q; }
 
 /* ---------- pylon price board ---------- */

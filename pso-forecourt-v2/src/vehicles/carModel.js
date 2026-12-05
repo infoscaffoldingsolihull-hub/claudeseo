@@ -62,8 +62,8 @@ export function buildCar({ color = 0x1c4f86, plate, tier } = {}) {
   const trimBlack = B.m(std({ color: 0x0d0e10, roughness: 0.45, metalness: 0.2 }));
   const plastic = B.m(std({ color: 0x1a1b1e, roughness: 0.8 }));
   const chrome = L.chrome;
-  const glass = B.m(new THREE.MeshPhysicalMaterial({ color: 0x9fb6c2, metalness: 0, roughness: 0.04, transparent: true, opacity: 0.28, envMapIntensity: 1.5, side: THREE.DoubleSide, depthWrite: false }));
-  const tint = B.m(new THREE.MeshPhysicalMaterial({ color: 0x2a3640, metalness: 0.1, roughness: 0.05, transparent: true, opacity: 0.5, envMapIntensity: 1.5, side: THREE.DoubleSide, depthWrite: false }));
+  const glass = B.m(new THREE.MeshPhysicalMaterial({ color: 0x9fb6c2, metalness: 0, roughness: 0.04, transparent: true, opacity: 0.18, envMapIntensity: 0.35, side: THREE.DoubleSide, depthWrite: false }));
+  const tint = B.m(new THREE.MeshPhysicalMaterial({ color: 0x2a3640, metalness: 0.1, roughness: 0.05, transparent: true, opacity: 0.5, envMapIntensity: 0.6, side: THREE.DoubleSide, depthWrite: false }));
   const dash = B.m(std({ color: 0x202226, roughness: 0.85, wet: 0 }));
   const fabric = B.m(std({ color: 0x3a3a40, roughness: 0.95, wet: 0 }));
   const fabricAccent = B.m(std({ color: 0x5a4a3c, roughness: 0.95, wet: 0 }));
@@ -77,7 +77,11 @@ export function buildCar({ color = 0x1c4f86, plate, tier } = {}) {
     [0.0, 0.97], [1.3, 0.99], [1.55, 1.0], [2.05, 0.97], [2.2, 0.88], [2.23, 0.62], [2.2, 0.36], [2.12, 0.27],
     [1.74, 0.27], ...arch(1.32), [0.9, 0.24], [-0.9, 0.24], ...arch(-1.32), [-1.74, 0.27],
   ];
-  body.add(extrudeProfile(B, lower, 1.8, paint, { bevel: 0.07, segs: 3 }));
+  // the cabin stays open: two door/side panels + a bonnet block + a boot block (no lid over the seats)
+  for (const sx of [-1, 1]) { const side = extrudeProfile(B, lower, 0.14, paint, { bevel: 0.05, segs: 3 }); side.position.x = sx * 0.83; body.add(side); }
+  body.add(extrudeProfile(B, [[-2.12, 0.27], [-2.2, 0.34], [-2.23, 0.5], [-2.2, 0.64], [-2.08, 0.74], [-1.7, 0.82], [-1.3, 0.88], [-0.98, 0.94], [-0.98, 0.72], [-1.74, 0.72], [-1.74, 0.27]], 1.8, paint, { bevel: 0.07, segs: 3 }));
+  body.add(extrudeProfile(B, [[1.45, 0.99], [1.55, 1.0], [2.05, 0.97], [2.2, 0.88], [2.23, 0.62], [2.2, 0.36], [2.12, 0.27], [1.74, 0.27], [1.74, 0.72], [1.45, 0.72]], 1.8, paint, { bevel: 0.07, segs: 3 }));
+  { const fw = B.mesh(new THREE.BoxGeometry(1.62, 0.66, 0.04), trimBlack); fw.position.set(0, 0.62, -0.99); body.add(fw); const rb = B.mesh(new THREE.BoxGeometry(1.62, 0.45, 0.04), trimBlack); rb.position.set(0, 0.5, 1.47); body.add(rb); }
   // sill / underbody shadow catcher
   const under = B.mesh(new THREE.BoxGeometry(1.6, 0.1, 3.9), trimBlack); under.position.set(0, 0.3, 0); body.add(under);
   // roof slab
@@ -165,9 +169,9 @@ export function buildCar({ color = 0x1c4f86, plate, tier } = {}) {
   const interior = new THREE.Group(); interior.name = 'car-interior'; body.add(interior);
   const floor = B.mesh(new THREE.PlaneGeometry(1.6, 3.0), fabric, { shadow: false }); floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0.32, 0.2); interior.add(floor);
   for (const sx of [-1, 1]) {
-    const trim = B.mesh(new THREE.PlaneGeometry(2.45, 0.66), fabricAccent, { shadow: false }); trim.rotation.y = -sx * Math.PI / 2; trim.position.set(sx * 0.84, 0.64, 0.25); interior.add(trim);
-    const sill = B.mesh(new THREE.BoxGeometry(0.06, 0.05, 2.4), dash, { shadow: false }); sill.position.set(sx * 0.8, 0.95, 0.25); interior.add(sill);
-    const pull = B.mesh(new THREE.BoxGeometry(0.05, 0.04, 0.3), silver, { shadow: false }); pull.position.set(sx * 0.8, 0.82, -0.2); interior.add(pull);
+    const trim = B.mesh(new THREE.PlaneGeometry(2.45, 0.66), fabricAccent, { shadow: false }); trim.rotation.y = -sx * Math.PI / 2; trim.position.set(sx * 0.755, 0.64, 0.25); interior.add(trim);
+    const sill = B.mesh(new THREE.BoxGeometry(0.06, 0.05, 2.4), dash, { shadow: false }); sill.position.set(sx * 0.74, 0.95, 0.25); interior.add(sill);
+    const pull = B.mesh(new THREE.BoxGeometry(0.05, 0.04, 0.3), silver, { shadow: false }); pull.position.set(sx * 0.74, 0.82, -0.2); interior.add(pull);
   }
   // dashboard (extruded profile, full width)
   interior.add(extrudeProfile(B, [[-1.0, 0.95], [-0.62, 1.0], [-0.5, 0.97], [-0.46, 0.84], [-0.5, 0.6], [-0.72, 0.42], [-1.0, 0.5]], 1.56, dash, { bevel: 0.03, segs: 2 }));
