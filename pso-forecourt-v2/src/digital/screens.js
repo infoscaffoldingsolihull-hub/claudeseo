@@ -37,6 +37,21 @@ export function createScreens(ctx) {
     },
     setBudget(ms) { budgetMs = ms; },
   };
+  // Draw distance for small screens (draw calls): a screen under ~1.8 m across stops being drawn once it is only a few
+  // pixels tall; the device housing behind it stays. Distance per metre of screen radius scales with the tier.
+  let visAcc = 0; const visK = () => ({ low: 70, medium: 100 }[ctx.tier?.id] ?? 150);
+  ctx.addSystem('screens:vis', (dt) => {
+    visAcc += dt; if (visAcc < 0.25) return; visAcc = 0;
+    const cam = ctx.camera.position, k = visK();
+    for (const s of list) {
+      if (s.alwaysOn || !s.mesh.parent) continue;
+      if (s.visR === undefined) { const g = s.mesh.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); s.mesh.getWorldScale(tmp); s.visR = g.boundingSphere ? g.boundingSphere.radius * Math.max(tmp.x, tmp.y, tmp.z) : 9; }
+      if (s.visR > 0.9) continue;
+      s.mesh.getWorldPosition(tmp); const d = tmp.distanceTo(cam), lim = 18 + k * s.visR;
+      if (!s._far && d > lim + 2) { if (s.mesh.visible) { s.mesh.visible = false; s._far = true; } }
+      else if (s._far && d < lim) { s.mesh.visible = true; s._far = false; }
+    }
+  }, { order: 49 });
   ctx.addSystem('screens', (dt, t) => {
     pm.multiplyMatrices(ctx.camera.projectionMatrix, ctx.camera.matrixWorldInverse); frustum.setFromProjectionMatrix(pm);
     const t0 = performance.now(); const n = list.length;

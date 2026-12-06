@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 
 const CFG = {
-  low: { shadowR: 2.5, cullK: 40, minD: 16, maxR: 7, interiorD: 12 },
+  low: { shadowR: 2.5, cullK: 30, minD: 16, maxR: 7, interiorD: 12 },
   medium: { shadowR: 0.9, cullK: 70, minD: 22, maxR: 5, interiorD: 18 },
   exhibition: { shadowR: 0.4, cullK: 110, minD: 30 },
   high: { shadowR: 0.25, cullK: 160, minD: 40 },

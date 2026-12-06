@@ -108,7 +108,9 @@ await step('xray', async () => {
 });
 
 await step('decanting', async () => {
-  await clearEv(); await page.evaluate(() => window.__pso.act('decant')); await page.waitForFunction(() => window.__ev.filter((e) => e.type === 'tanker:decant').length >= 4, null, { timeout: 90000 }).catch(() => {});
+  await clearEv(); await page.evaluate(() => window.__pso.act('decant'));
+  // step the simulation directly (headless rendering runs ~0.1x real time): up to 10 game-minutes
+  await page.evaluate(() => { const c = window.__pso; c.paused = true; for (let k = 0; k < 6000 && window.__ev.filter((e) => e.type === 'tanker:decant').length < 4; k++) { c.dt = 0.1; c.time += 0.1; c.frame++; c.runSystems(0.1, c.time); } c.paused = false; });
   const e = await ev('tanker:decant'); await placeCamera(page, { weather: 'golden', pos: [-8, 5, -12], look: [-20, 0, -2] }); await shot('decanting');
   assert(e.length >= 4, `only ${e.length} decanting stages`); return { detail: `${e.length} stages so far (${(await has('traffic')) ? 'tanker from traffic' : 'no tanker vehicle: traffic service missing'})` };
 });
@@ -165,7 +167,9 @@ for (const [name, svc] of [['digital-kiosks-phone', 'digital'], ['people-journey
 await step('safety-drill', async () => {
   await clearEv(); await placeCamera(page, { weather: 'evening', pos: [30, 14, -52], look: [0, 0, -20] }); await page.evaluate(() => window.__pso.act('drill'));
   await page.waitForTimeout(2000); const es = await page.evaluate(() => window.__pso.services.forecourt.estop); await shot('drill');
-  await page.waitForFunction(() => window.__ev.some((e) => e.type === 'drill:end'), null, { timeout: 240000 });
+  // the drill runs on game time: step the simulation directly (headless rendering runs ~0.1x real time)
+  await page.evaluate(() => { const c = window.__pso; c.paused = true; for (let k = 0; k < 6000 && !window.__ev.some((e) => e.type === 'drill:end'); k++) { c.dt = 0.1; c.time += 0.1; c.frame++; c.runSystems(0.1, c.time); } c.paused = false; });
+  await page.waitForFunction(() => window.__ev.some((e) => e.type === 'drill:end'), null, { timeout: 60000 });
   const st = (await ev('drill:step')).length;
   assert(es && st === 6, `estop ${es}, steps ${st}`); return { detail: 'e-stop isolates all MPDs, 6 steps, all clear' };
 });
