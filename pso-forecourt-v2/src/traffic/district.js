@@ -522,7 +522,9 @@ export async function buildDistrict(ctx) {
     // shared point lights: the nearest heads to the camera (re-picked 4x per second)
     pick -= dt;
     if (pick < 0) { pick = 0.25; for (const e of near) { const h = heads[e.i]; e.d = (h[0] - cam.x) ** 2 + (h[2] - cam.z) ** 2; } near.sort((a, b) => a.d - b.d); lights.forEach((l, k) => { const h = heads[near[k].i]; l.position.set(h[0], h[1] - 0.35, h[2]); }); }
-    for (const l of lights) l.intensity = on * 85 * fl;
+    // gentle fill only (the decal pools carry the look); fade with distance so a light re-picked to another pole is
+    // already dim when it moves -- no white discs, no popping while driving or walking
+    for (const l of lights) { const d = Math.hypot(l.position.x - cam.x, l.position.z - cam.z); l.intensity = on * 24 * fl * (1 - THREE.MathUtils.smoothstep(d, 10, 30)); }
     // size culling: railings and signboards off beyond ~170 m
     for (const d of detail) { const bx = Math.max(d.box.min.x - cam.x, 0, cam.x - d.box.max.x), bz = Math.max(d.box.min.z - cam.z, 0, cam.z - d.box.max.z); d.mesh.visible = bx * bx + bz * bz < 170 * 170; }
   }, { hz: 15 });

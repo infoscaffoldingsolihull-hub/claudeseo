@@ -80,7 +80,7 @@ let nightFrame = -1;
 function tickShared() { // once per frame: headlight pool fades with night
   if (nightFrame === U.uTime.value) return; nightFrame = U.uTime.value;
   const n = U.uNight.value, mm = mats();
-  mm.pool.opacity = 0.05 + 0.6 * n;
+  mm.pool.opacity = 0.02 + 0.16 * n; // soft road spill; bright cones washed out the night road
   mm.lampsMid.color.setScalar(0.25 + 1.6 * n);
 }
 

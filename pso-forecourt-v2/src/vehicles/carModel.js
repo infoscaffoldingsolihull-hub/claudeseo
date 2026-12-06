@@ -225,10 +225,10 @@ export function buildCar({ color = 0x1c4f86, plate, tier } = {}) {
   // ---------- headlight pool (+ a spot light on capable tiers)
   const poolTex = B.t(lightPoolTexture());
   const poolMat = B.m(new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: true }));
-  const pool = B.mesh(new THREE.PlaneGeometry(4.2, 9), poolMat, { shadow: false }); pool.rotation.x = -Math.PI / 2; pool.position.set(0, 0.03, -6.6); pool.renderOrder = 2; root.add(pool);
+  const pool = B.mesh(new THREE.PlaneGeometry(5.2, 20), poolMat, { shadow: false }); pool.rotation.x = -Math.PI / 2; pool.position.set(0, 0.03, -13.5); pool.renderOrder = 2; root.add(pool);
   let spot = null;
   if (!tier || (tier.maxLights || 4) >= 6) {
-    spot = new THREE.SpotLight(0xfff1dc, 0, 38, 0.55, 0.55, 1.4); spot.position.set(0, 0.7, -2.0); spot.target.position.set(0, 0, -14); root.add(spot, spot.target);
+    spot = new THREE.SpotLight(0xfff1dc, 0, 48, 0.4, 0.85, 1.5); spot.position.set(0, 0.75, -2.0); spot.target.position.set(0, 0, -26); // low beam: narrow, soft, aimed long root.add(spot, spot.target);
   }
 
   const clusterG = clusterCanvas.getContext('2d'), phoneGfx = phoneCanvas.getContext('2d');
@@ -258,8 +258,8 @@ export function buildCar({ color = 0x1c4f86, plate, tier } = {}) {
       const blink = Math.floor(ui.time * 3) % 2 === 0; // 1.5 Hz (well under 3 flashes/s)
       for (const m of lamps.amberL) m.emissiveIntensity = (ui.indicator === 'left' || ui.hazard) && blink ? 3 : 0.02;
       for (const m of lamps.amberR) m.emissiveIntensity = (ui.indicator === 'right' || ui.hazard) && blink ? 3 : 0.02;
-      poolMat.opacity = ui.lights ? 0.22 + night * 0.4 : 0;
-      if (spot) spot.intensity = ui.lights ? 260 * (0.3 + night) : 0;
+      poolMat.opacity = ui.lights ? 0.04 + night * 0.12 : 0; // faint fill only; the spot does the real lighting
+      if (spot) spot.intensity = ui.lights ? 85 * (0.3 + night) : 0;
       // air-freshener swings with lateral acceleration (a damped pendulum)
       const lat = s.turnRate * s.speed;
       fVel += (-fSwing * 30 - lat * 0.25 - fVel * 2.2) * dt; fSwing += fVel * dt;

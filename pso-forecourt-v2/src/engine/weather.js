@@ -8,6 +8,7 @@ import { createWind } from '../sim/wind.js';
 import { PRESETS, byId, resolveHour, mixConditions, hourLerp, smootherstep, DEFAULT_DOY, KEYS, forecast } from '../sim/weathermodel.js';
 import { U } from './materials.js';
 import { createSky } from './sky.js';
+import { createStars } from './stars.js';
 import { createPrecip } from './precip.js';
 import { LOCATION } from '../site/plan.js';
 
@@ -23,6 +24,7 @@ const kelvinRGB = (k) => {
 export function createWeather(ctx) {
   const { scene, bus } = ctx;
   const sky = createSky(ctx);
+  const stars = createStars(ctx, sky.uniforms);
   const rnd = ctx.rng('weather');
   const wind = createWind();
   const precip = createPrecip(ctx, wind);
@@ -125,6 +127,7 @@ export function createWeather(ctx) {
     sky.setLutMoon(nightK * mp.fraction * 0.02 * S.uMoonVis.value);
     S.uFlash.value = state.flash; if (state.flashPos) S.uFlashPos.value.copy(state.flashPos).normalize();
     sky.update(dt);
+    stars.update(dt, { night: nightK, cover: c.cover * Math.min(1, c.cloudDensity + 0.2), haze: c.haze, mist: c.mist, rain: c.rain, dust: c.dust, moon: mp.fraction * S.uMoonVis.value * 0.55 });
     const col = sky.colours;
     S.uSkyZenith.value.copy(col.zenith); S.uSkyHorizon.value.copy(col.horizon);
     const oc = THREE.MathUtils.clamp((c.cover - 0.5) / 0.5, 0, 1) * Math.min(1.3, c.cloudDensity);
@@ -150,6 +153,13 @@ export function createWeather(ctx) {
     // hemisphere fill
     hemi.color.copy(col.zenith).multiplyScalar(day * 1.6 + 0.04).lerp(new THREE.Color(0.7, 0.72, 0.75), oc * 0.5);
     hemi.groundColor.setRGB(0.22, 0.19, 0.15).multiplyScalar(day * 0.9 + 0.03);
+    // urban night: city sky-glow (cool, brighter under cloud) + moonlight from above, warm sodium/LED bounce from below,
+    // so unlit corners read as deep blue-grey rather than pure black
+    const nightFill = 1 - day, glow = 1 + oc * 0.8 + c.mist * 0.5;
+    hemi.color.r += 0.055 * nightFill * glow + 0.03 * nightFill * mp.fraction * S.uMoonVis.value;
+    hemi.color.g += 0.062 * nightFill * glow + 0.034 * nightFill * mp.fraction * S.uMoonVis.value;
+    hemi.color.b += 0.085 * nightFill * glow + 0.045 * nightFill * mp.fraction * S.uMoonVis.value;
+    hemi.groundColor.r += 0.05 * nightFill; hemi.groundColor.g += 0.04 * nightFill; hemi.groundColor.b += 0.03 * nightFill;
     hemi.intensity = 0.55 + oc * 0.6;
     scene.environmentIntensity = (0.45 + day * 0.65) * (1 - c.mist * 0.2);
     // fog / aerial perspective

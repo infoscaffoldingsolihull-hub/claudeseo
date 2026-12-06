@@ -6,6 +6,7 @@ import { installShaheen } from './world/shaheen.js';
 import { installEVHub } from './world/evhub.js';
 import { installFlora } from './world/flora/index.js';
 import { installPark } from './world/park/index.js';
+import { installYardLights } from './world/yardlights.js';
 import { installTraffic } from './traffic/index.js';
 import { installPeople } from './people/index.js';
 import { installDigital } from './digital/index.js';
@@ -20,6 +21,7 @@ export const INSTALLERS = [
   ['evhub', 'Energising the EV hub', installEVHub],
   ['flora', 'Planting neem, gulmohar and the park', installFlora],
   ['park', 'Filling the lake at PSO Bagh', installPark],
+  ['yardlights', 'Wiring the yard lights', installYardLights],
   ['traffic', 'Opening the Hyderabad road', installTraffic],
   ['people', 'Staff arriving for the shift', installPeople],
   ['digital', 'Booting kiosks, screens and the PSO app', installDigital],

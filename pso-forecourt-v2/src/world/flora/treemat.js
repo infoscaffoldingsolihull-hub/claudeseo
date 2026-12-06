@@ -131,8 +131,8 @@ export function makeTreeMaterial(params, opts = {}) {
       }`);
     fs = fs.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
       #ifdef LOD_FADE
-        { float hk = clamp(1.0 - vFWorld.y / 12.0, 0.25, 1.0);
-          totalEmissiveRadiance += diffuseColor.rgb * vUplit * uNight * vec3(1.0, 0.78, 0.5) * 0.9 * hk; }
+        { float hk = clamp(1.0 - vFWorld.y / 8.0, 0.0, 1.0); hk = 0.06 + 0.94 * hk * hk; // uplight: strong at the trunk, fading up the crown
+          totalEmissiveRadiance += diffuseColor.rgb * vUplit * uNight * vec3(1.0, 0.78, 0.5) * 0.38 * hk; }
       #endif`);
     shader.fragmentShader = fs;
   };
@@ -183,7 +183,7 @@ export function makeImpostorMaterial(map) {
       .replace('#include <map_fragment>', `vec4 sampledDiffuseColor = texture2D(map, vImpUv); diffuseColor *= sampledDiffuseColor;`)
       .replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('normal *= faceDirection;', ''))
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        totalEmissiveRadiance += diffuseColor.rgb * vUplit * uNight * vec3(1.0, 0.78, 0.5) * 0.6;`);
+        totalEmissiveRadiance += diffuseColor.rgb * vUplit * uNight * vec3(1.0, 0.78, 0.5) * 0.2;`);
   };
   mat.customProgramCacheKey = () => 'treeimpostor';
   return mat;
